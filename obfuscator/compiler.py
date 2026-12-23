@@ -43,6 +43,8 @@ class FunctionCompiler:
             self.declare(param)
         for index in range(1, len(params) + 1):
             self.emit(vm.VARARG, index, index)
+        for key in (1, 6, 7):
+            self.box_key(key)
 
     def new_label(self, prefix="L"):
         self.label_id += 1
@@ -414,10 +416,14 @@ class FunctionCompiler:
         condition = self.compile_expr(stat["condition"])
         self.jump(vm.JMPIFNOT, otherwise, condition)
         self.compile_block(stat["thenbody"])
-        if stat.get("elsebody"):
+        elsebody = stat.get("elsebody")
+        if elsebody:
             self.jump(vm.JMP, end)
             self.mark(otherwise)
-            self.compile_block(stat["elsebody"])
+            if isinstance(elsebody, dict) and elsebody.get("type") == "AstStatIf":
+                self.compile_if(elsebody)
+            else:
+                self.compile_block(elsebody)
         self.mark(end)
 
     def compile_while(self, stat):

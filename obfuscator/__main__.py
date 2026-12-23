@@ -24,6 +24,7 @@ def main(argv=None):
     ap.add_argument("--no-junk", action="store_true", help="disable unreachable junk dispatch branches")
     ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
     ap.add_argument("--anti-devirt", action="store_true", help="enable deobfuscator-compatible anti-devirtualization register prologues")
+    ap.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="compile the payload decoder, verifier and lazy-string decoder into loader VM protos (default: enabled)")
     args = ap.parse_args(argv)
 
     if args.bytecode:
@@ -45,6 +46,8 @@ def main(argv=None):
             junk=not args.no_junk,
             randomize=not args.no_randomize,
             anti_devirt=args.anti_devirt,
+            self_host=args.self_host,
+            luau_ast=args.luau_ast,
         )
         size = len(program.protos[program.root].instructions) * 4
     else:

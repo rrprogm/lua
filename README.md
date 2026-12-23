@@ -26,7 +26,13 @@ obfuscator, developed against the public deobfuscation projects:
 - Versioned binary prototype serialization inside an encrypted `LPH:` payload.
 - Lazy per-string decryption through a metatable `__index` decoder and caching.
 - Self-modifying `LOADK` operands with in-place decode and re-dispatch.
-- Payload checksum verification and numeric LCG trap factories.
+- Self-hosted runtime support: the payload decoder, checksum verifier, trap,
+  and lazy-string decoder are compiled into loader VM protos, so the
+  plaintext output no longer contains the stream cipher, checksum, payload
+  parser, or lazy decoder as readable Lua. `--no-self-host` restores the
+  previous plaintext decoder for debugging.
+- Correct if/elseif/else chains and unconditional box-key initialization for
+  loop variables and loop-local declarations.
 - Linear or balanced opcode dispatch, unreachable junk branches, and
   identifier randomization that preserves strings and comments.
 - Optional `--anti-devirt` register prologue guards in both program VM
@@ -51,6 +57,7 @@ python3 -m obfuscator input.lua -o output.lua --dispatch linear
 python3 -m obfuscator input.lua -o output.lua --no-encrypt
 python3 -m obfuscator input.lua -o output.lua --no-randomize
 python3 -m obfuscator input.lua -o output.lua --anti-devirt
+python3 -m obfuscator input.lua -o output.lua --no-self-host
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
 
@@ -58,8 +65,9 @@ python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 
 All protections can be enabled together: encrypted payload, self-modifying
 instructions, lazy strings, checksum verification with its trap factory,
-balanced dispatch, junk branches, identifier randomization, and
-`--anti-devirt`. The last option adds a transient root-prototype value to
+balanced dispatch, junk branches, identifier randomization, the self-hosted
+runtime decoder (default), and `--anti-devirt`. The last option adds a
+transient root-prototype value to
 register 1 and clears it before dispatch in both program VM makers; the
 loader is unchanged. It deliberately emits no harness-specific crash
 branches, so maximum-settings output stays deobfuscator-compatible instead of
@@ -80,10 +88,12 @@ both public deobfuscators. `tests/regression.py` runs every fixture in
 `tests/cases/` through the same round trip and rejects deobfuscator recovery
 errors. `tests/strong_parity.py` repeats that matrix with every protection
 enabled and additionally executes each deobfuscated program, requiring the
-original stdout from the obfuscated and the restored code alike.
-`LARPCORRUPT`, `CAOMOD2077`, `LUAU_BIN`, and `LUAU_AST` can override the
-default tool locations. Add `--loaders` to `tests/roundtrip.py` to lift
-loader VMs in larpcorrupt as well.
+original stdout from the obfuscated and the restored code alike. Both
+scripts default to the self-hosted runtime; pass `--no-self-host` to check
+the legacy plaintext decoder path as well. `LARPCORRUPT`, `CAOMOD2077`,
+`LUAU_BIN`, and `LUAU_AST` can override the default tool locations. Add
+`--loaders` to `tests/roundtrip.py` to lift loader VMs in larpcorrupt as
+well.
 
 ## Format compatibility
 

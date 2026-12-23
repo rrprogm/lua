@@ -6,6 +6,7 @@ from . import ir
 from . import obfuscation
 from . import payload as payload_codec
 from . import protections
+from . import runtime as runtime_codec
 from . import vm
 from .emitter import HEADER, GLOBALS
 
@@ -24,6 +25,8 @@ LOADER_GLOBALS = [
 
 
 def lua_value(value):
+    if value is None:
+        return "nil"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
@@ -223,7 +226,89 @@ def program_register_prologue(reg_count, anti_devirt=False):
     return prologue
 
 
-def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False):
+def runtime_proto_lua(proto):
+    code = ir.instruction_stream(proto)
+    constants = ",".join(lua_value(value) for value in proto.constants)
+    return "{[1]=2,[2]={%s},[3]={%s},[4]=%d,[5]=%d,[6]=%d,[7]=%d}" % (
+        ",".join(str(value) for value in code),
+        constants,
+        proto.params,
+        1 if proto.vararg else 0,
+        proto.depth,
+        proto.reg_count,
+    )
+
+
+def self_host_loader_parts(program, luau_ast, balanced, junk):
+    runtime_program, bootstrap, lazy = runtime_codec.compile_runtime(luau_ast)
+    root_loader = runtime_codec.root_loader_proto()
+    protos = [bootstrap, root_loader, lazy]
+    keys = [
+        runtime_codec.BOOTSTRAP_KEY,
+        runtime_codec.ROOT_LOADER_KEY,
+        runtime_codec.LAZY_KEY,
+    ]
+    loader_program = ir.Program(
+        protos=protos,
+        global_ops=runtime_program.global_ops,
+        table_shapes=runtime_program.table_shapes,
+    )
+    combined = runtime_codec.combined_proto(protos)
+    dispatch = vm.render_dispatch(
+        combined,
+        loader_program,
+        handler_overrides={
+            vm.CALLROOT: loader_call_handler(program),
+            vm.NEWTABX: "regs[code[pc+1]]=K[%d+code[pc+2]]();pc+=4" % runtime_codec.SHAPE_BASE,
+        },
+        balanced=balanced,
+        junk=junk,
+    )
+    parts = []
+    for shape_id, items in enumerate(runtime_program.table_shapes):
+        parts.append(
+            "[%d]=%s," % (runtime_codec.SHAPE_BASE + shape_id, table_shape_factory(shape_id, items))
+        )
+    for key, proto in zip(keys, protos):
+        parts.append("[%d]=%s," % (key, runtime_proto_lua(proto)))
+    parts.extend([
+        "[2001]=function(K,P,U)",
+        "local code=P[P[1]]",
+        "local const=P[3]",
+        "local original_tostring=tostring",
+        "local call_results={}",
+        "local S,h",
+        "S,h=1,function(...)",
+        "local regs=table.create(P[7] or 32)",
+        "local pc=1",
+        dispatch,
+        "end",
+        "return h",
+        "end,",
+    ])
+    return parts
+
+
+def self_host_entry():
+    return [
+        "K[1500][9]=K[2001]",
+        "K[1501][9]=K[2001]",
+        "K[1502][9]=K[2001]",
+        "local decode=K[2001](K,K[1500],nil)",
+        "local decoded=decode(K,K.Payload)",
+        "for i=1,#decoded do",
+        "local proto=decoded[i]",
+        "if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end",
+        "K[999+i]=proto",
+        "end",
+        "local loader=K[2001](K,K[1501],nil)",
+        "return loader",
+    ]
+
+
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None):
+    if self_host and not encrypt:
+        raise ValueError("self_host requires an encrypted payload")
     if self_modifying:
         program = protections.apply_self_modifying(program)
     materialized = [materialize_proto(program, index) for index in range(len(program.protos))]
@@ -257,15 +342,20 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         parts.append("Payload=%s," % crypto.lua_payload(encrypted))
         if integrity:
             parts.append("Checksum=%d," % crypto.payload_checksum(encrypted))
-            parts.append("[3002]=%s," % payload_codec.trap_factory())
-            parts.append("[3003]=%s," % payload_codec.verifier_function())
-        parts.append("[3000]=%s," % payload_codec.decoder_function())
-        if lazy_strings:
-            parts.append("[3001]=%s," % payload_codec.lazy_index_function())
+            if not self_host:
+                parts.append("[3002]=%s," % payload_codec.trap_factory())
+                parts.append("[3003]=%s," % payload_codec.verifier_function())
+        if not self_host:
+            parts.append("[3000]=%s," % payload_codec.decoder_function())
+            if lazy_strings:
+                parts.append("[3001]=%s," % payload_codec.lazy_index_function())
     else:
         for index, proto in enumerate(materialized):
             parts.append("[%d]=%s," % (proto_key(index), proto_lua(proto)))
-    parts.extend(loader_maker_parts(program))
+    if self_host:
+        parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk))
+    else:
+        parts.extend(loader_maker_parts(program))
     parts.extend([
         "[%d]=function(K,A,B,C,D,E,F,G)" % maker_key(),
         "local P={A,B,C,D,E,F,G}",
@@ -296,16 +386,23 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "end,",
         "%s=function(K)" % entry_name,
     ])
-    if encrypt:
-        parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
+    if self_host:
+        parts.extend(self_host_entry())
+        parts.extend([
+            "end",
+            "},{ }):%s()(...)" % entry_name,
+        ])
     else:
-        parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
-    parts.extend([
-        "local loader=K[2001](K,K[1500],nil)",
-        "return loader",
-        "end",
-        "},{ }):%s()(...)" % entry_name,
-    ])
+        if encrypt:
+            parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
+        else:
+            parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
+        parts.extend([
+            "local loader=K[2001](K,K[1500],nil)",
+            "return loader",
+            "end",
+            "},{ }):%s()(...)" % entry_name,
+        ])
     source = "\n".join(parts) + "\n"
     if randomize:
         source = obfuscation.randomize_identifiers(

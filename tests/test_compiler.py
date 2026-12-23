@@ -57,6 +57,7 @@ class CompilerTests(unittest.TestCase):
             lazy_strings=False,
             anti_tamper=False,
             randomize=False,
+            self_host=False,
         )
         self.assertIn("return function(U)", source)
         self.assertIn("[2002]=function(K,P,U)", source)
@@ -74,6 +75,7 @@ class CompilerTests(unittest.TestCase):
             anti_tamper=False,
             randomize=False,
             anti_devirt=True,
+            self_host=False,
         )
         guard = "regs[1]=K[1000];regs[1]=nil"
         self.assertEqual(source.count(guard), 2)
@@ -114,6 +116,37 @@ class CompilerTests(unittest.TestCase):
         )
         self.assertEqual(len(program.protos), 1)
         self.assertIn(vm.FLOORDIV, {ins.op for ins in program.protos[0].instructions})
+
+    def test_elseif_chain_is_compiled(self):
+        program = self.compile(
+            "local tag=2 if tag==0 then print('zero') elseif tag==2 then print('two') "
+            "elseif tag==3 then print('three') else print('other') end"
+        )
+        constants = [value for proto in program.protos for value in proto.constants]
+        for expected in ("zero", "two", "three", "other"):
+            self.assertIn(expected, constants)
+
+    def test_box_keys_are_initialized_at_function_entry(self):
+        program = self.compile(
+            "local K={} if K.Checksum then for i=1,2 do local x=i print(x) end end "
+            "for i=1,2 do local y=i print(y) end"
+        )
+        root = program.protos[program.root]
+        loaded = {
+            root.constants[ins.b - 1]
+            for ins in root.instructions
+            if ins.op == vm.LOADK
+        }
+        self.assertTrue({1, 6, 7}.issubset(loaded))
+
+    def test_self_host_removes_plaintext_decoder(self):
+        program = self.compile("print('hello')")
+        source = emit_program(program, self_host=True, luau_ast=LUAU_AST, randomize=False)
+        self.assertNotIn("state=(state*257+101)", source)
+        self.assertNotIn("hash=(hash*33", source)
+        self.assertNotIn("function(K,s)", source)
+        self.assertIn("[1500]=", source)
+        self.assertIn("Payload=", source)
 
 
 if __name__ == "__main__":

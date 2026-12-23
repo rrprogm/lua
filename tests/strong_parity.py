@@ -39,6 +39,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("cases", nargs="*", help="fixture file names; defaults to every tests/cases/*.lua")
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="emit with the self-hosted runtime decoder (default: enabled)")
     args = parser.parse_args()
 
     luau_ast = os.environ.get("LUAU_AST")
@@ -59,7 +60,10 @@ def main():
         tmp = Path(tempfile.mkdtemp(prefix="luraph-strong-"))
         obfuscated = tmp / "obfuscated.lua"
         program = compile_file(str(case), luau_ast)
-        obfuscated.write_text(emit_program(program, anti_devirt=True), encoding="utf-8")
+        obfuscated.write_text(
+            emit_program(program, anti_devirt=True, self_host=args.self_host, luau_ast=luau_ast),
+            encoding="utf-8",
+        )
 
         original = sh([luau, str(case)])
         produced = sh([luau, str(obfuscated)])

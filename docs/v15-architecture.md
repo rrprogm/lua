@@ -272,3 +272,30 @@ also raised `LPH_CRASH` when the harness `__PID` global was present; that
 branch was removed because deliberately breaking the research deobfuscators
 is outside the project's compatibility target. Thirty-five strong-mode option
 variants also passed runtime equivalence.
+
+## Self-hosted runtime decoder
+
+The payload decoder, checksum verifier, trap, and lazy-string decoder are
+written as Luau source in `obfuscator/runtime.py`, compiled with the same
+frontend as user programs, and emitted as plain proto data at keys `[1500]`
+(bootstrap), `[1501]` (root loader), and `[1502]` (lazy strings). The loader
+maker `[2001]` executes those protos; its dispatch is generated over the
+combined loader instruction set, with loader table shapes at
+`[6000+shape]`. The entry function only creates the bootstrap closure, calls
+it with `(K, K.Payload)`, assigns program makers, and starts the root loader.
+The stream cipher, checksum, payload parser, and lazy decoder therefore no
+longer appear as readable plaintext Lua. `--no-self-host` restores the
+previous plaintext `[3000]`–`[3003]` decoder functions.
+
+Two compiler bugs were fixed while bringing this up:
+
+- luau-ast represents `elseif` as an `AstStatIf` in `elsebody`; the compiler
+  previously passed it to `compile_block`, which emitted nothing and silently
+  dropped every elseif chain. `compile_if` now compiles nested `AstStatIf`
+  else-bodies recursively.
+- Box key constants (1, 6, 7) were cached at their first use site, which could
+  be inside a skipped branch and leave later box operations with nil keys.
+  They are now initialized unconditionally at function entry.
+
+Fixtures `tests/cases/elseif_chain.lua` and `tests/cases/box_key_scope.lua`
+cover both regressions.
