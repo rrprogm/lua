@@ -265,7 +265,10 @@ proprietary 128-bias format. `--no-luraph-outer` selects the previous outer
 representation. The experimental `--numeric-vm` backend stores instructions in
 parallel `L/K/q/o` arrays with one PC slot per instruction and supports numeric
 payload round trips; its opcode assignments and serialization are still
-clean-room formats rather than byte-identical Luraph output.
+clean-room formats rather than byte-identical Luraph output. The experimental
+`--reference-vm` backend implements the recovered mode-0 hello subset, including
+its exact initial `B/M/X/h` arrays and self-decode transforms. It is not yet a
+complete VM-mode, archive, payload, or byte-for-byte implementation.
 
 The optional `anti_devirt` emitter mode adds a transient root-prototype value
 to register 1 and clears it before dispatch in both program VM makers. It is

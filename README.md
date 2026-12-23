@@ -28,6 +28,9 @@ obfuscator, developed against the public deobfuscation projects:
 - Experimental `--numeric-vm` output with parallel numeric `L/K/q/o` instruction
   arrays, one PC slot per instruction, numeric payload round trips, and the same
   runtime semantics as the fixed-width backend.
+- Experimental `--reference-vm` output for the recovered mode-0 subset: exact
+  `B/M/X/h` array encoding, self-decoding vararg and buffer-slot handlers, and
+  the observed global-load, constant-call, no-op, and return operations.
 - Lazy per-string decryption through a metatable `__index` decoder and caching.
 - Self-modifying `LOADK` operands with in-place decode and re-dispatch.
 - Self-hosted runtime support: the outer and payload decoders, checksum
@@ -64,6 +67,7 @@ python3 -m obfuscator input.lua -o output.lua --anti-devirt
 python3 -m obfuscator input.lua -o output.lua --no-self-host
 python3 -m obfuscator input.lua -o output.lua --no-luraph-outer
 python3 -m obfuscator input.lua -o output.lua --numeric-vm
+python3 -m obfuscator input.lua -o output.lua --reference-vm
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
 
@@ -124,7 +128,10 @@ complete proprietary format; `--no-luraph-outer` retains the previous outer
 representation for compatibility testing. `--numeric-vm` changes the program
 instruction storage to parallel numeric arrays, but its opcode assignments and
 payload serialization remain clean-room formats; it is not a byte-for-byte copy
-of Luraph's complete proprietary format.
+of Luraph's complete proprietary format. `--reference-vm` implements only the
+recovered mode-0 hello subset and its self-decode transforms; it does not yet
+cover the other VM modes, archive metadata, payload serialization, or complete
+byte-for-byte output.
 
 See `docs/v15-architecture.md` for the sample/deobfuscator compatibility
 notes.

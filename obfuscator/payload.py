@@ -147,6 +147,6 @@ def decoder_entry(anti_tamper=True, outer=False):
     return payload + check + """local decoded=K[3000](K,payload)
 for i=1,#decoded do
 local proto=decoded[i]
-if proto[14] then proto[9]=K[2002] elseif K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end
+if proto[14]==0 then proto[9]=K[2003] elseif proto[14] then proto[9]=K[2002] elseif K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end
 K[999+i]=proto
 end"""
