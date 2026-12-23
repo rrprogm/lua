@@ -77,7 +77,10 @@ def closure_handler(program):
         captures = []
         for depth, parent_reg in site["captures"]:
             if depth == 1:
-                captures.append("{[7]=regs,[6]=%d}" % parent_reg)
+                if isinstance(parent_reg, ir.BoxRef):
+                    captures.append("regs[%d]" % parent_reg.reg)
+                else:
+                    captures.append("{[7]=regs,[6]=%d}" % parent_reg)
             else:
                 slot = parent.capture_slots.get((depth - 1, parent_reg))
                 if slot is None:
@@ -95,6 +98,61 @@ def closure_handler(program):
 
 def root_upvalues():
     return "{}"
+
+
+def table_shape_factory(shape_id, items):
+    fields = []
+    clears = []
+    array_index = 0
+    for item_index, item in enumerate(items):
+        kind = item.get("kind")
+        if kind == "item":
+            array_index += 1
+            fields.append("false")
+            clears.append("t[%d]=nil;" % array_index)
+            continue
+        if kind not in ("record", "general"):
+            raise ValueError("unsupported table item %s" % kind)
+        key = item["key"]
+        key_type = key.get("type")
+        value = key.get("value")
+        constant = key_type in (
+            "AstExprConstantNumber",
+            "AstExprConstantString",
+            "AstExprConstantBoolean",
+            "AstExprConstantBool",
+        ) and value is not None
+        if constant and isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+            constant = False
+        if constant:
+            encoded = lua_value(value)
+        else:
+            encoded = vm.lua_string("__luraph_shape_%d_%d" % (shape_id, item_index))
+        fields.append("[%s]=false" % encoded)
+        clears.append("t[%s]=nil;" % encoded)
+    body = "local t={%s}" % ",".join(fields)
+    body += "".join(clears)
+    return "function()%s return t end" % body
+
+
+def dynamic_call_handler(program):
+    counts = sorted({
+        ins.b
+        for proto in program.protos
+        if proto is not None
+        for ins in proto.instructions
+        if ins.op == vm.CALLTAIL
+    })
+    if not counts:
+        counts = [0]
+    branches = []
+    for count in counts:
+        fixed = ["regs[code[pc+1]+%d]" % (index + 1) for index in range(count)]
+        args = fixed + ["unpack(call_results,1,call_results.n)"]
+        action = "call_results=table.pack(regs[code[pc+1]](%s));regs[code[pc+1]]=call_results[1]" % ",".join(args)
+        branches.append("code[pc+2]==%d then %s" % (count, action))
+    fallback = "call_results=table.pack(regs[code[pc+1]](unpack(call_results,1,call_results.n)));regs[code[pc+1]]=call_results[1]"
+    return "if " + " elseif ".join(branches) + " else " + fallback + " end;pc+=4"
 
 
 def mixed_return_handler(program, call=False):
@@ -145,6 +203,7 @@ def loader_maker_parts(program):
         "[2001]=function(K,P,U)",
         "local code=P[P[1]]",
         "local const=P[3]",
+        "local original_tostring=tostring",
         "local call_results={}",
         "local S,h",
         "S,h=1,function(...)",
@@ -172,6 +231,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         junk=junk,
         handler_overrides={
             vm.CLOSUREX: closure_handler(program),
+            vm.CALLTAIL: dynamic_call_handler(program),
             vm.GETUP: "regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]];pc+=4",
             vm.SETUP: "U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]];pc+=4",
             vm.RETURNMIXED: mixed_return_handler(program),
@@ -182,6 +242,8 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
     parts = [HEADER, "", "return setmetatable({"]
     for key, value in GLOBALS + LOADER_GLOBALS:
         parts.append("[%d]=%s," % (key, value))
+    for shape_id, items in enumerate(program.table_shapes):
+        parts.append("[%d]=%s," % (5000 + shape_id, table_shape_factory(shape_id, items)))
     integrity = encrypt and anti_tamper
     if encrypt:
         encrypted = crypto.encrypt_payload(payload_program, seed, lazy_strings=lazy_strings)
@@ -202,6 +264,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "local P={A,B,C,D,E,F,G}",
         "local code=P[P[1]]",
         "local const=P[3]",
+        "local original_tostring=tostring",
         "return function(U)",
         "local call_results={}",
         "return function(...)",
@@ -214,6 +277,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "[%d]=function(K,P,U)" % (maker_key() + 2),
         "local code=P[P[1]]",
         "local const=P[3]",
+        "local original_tostring=tostring",
         "local call_results={}",
         "local S,h",
         "S,h=1,function(...)",

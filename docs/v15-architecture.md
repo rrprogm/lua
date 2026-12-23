@@ -229,12 +229,17 @@ identifiers. The legacy raw-bytecode emitter is preserved for regression tests.
 Captured variables use per-register open boxes (`{[7]=registers,[6]=index}`)
 and the `box[7][box[6]]` access idiom. Closure sites pass either a new box for
 an immediate parent register or an existing box through the parent capture
-list. This preserves shared writes, recursive local functions, and independent
-invocations without the lifter's whole-frame `Upval((index, register))` path.
+list. Loop variables and locals declared in loop bodies receive fresh boxes on
+each iteration, preserving independent closures and recursive loop functions
+without changing the internal loop control registers.
 
-Return lowering supports fixed values mixed with varargs and calls. A
+Return and call lowering supports fixed values mixed with varargs and calls. A
 non-trailing expression is truncated to one value; a trailing vararg or call
-expands through packed return handlers so fixed values and nils are retained.
+expands through packed handlers so fixed values and nils are retained. Table
+constructors use explicit array positions and shaped allocator factories to
+preserve Luau's field ordering and sparse-table behavior. Grouped and
+type-asserted expressions force one value, while interpolated strings use a
+maker-captured `tostring` conversion.
 
 The emitter contains the v15.2 `method → factory → VM closure` maker and a
 `[2002]` one-level compatibility maker. caomod2077 rewrites the former with
@@ -243,12 +248,15 @@ the normalized maker when `K.__MK0` exists and the compatibility maker
 otherwise.
 
 Verified locally with Luau and both public deobfuscators: constants and strings,
-arithmetic, tables, calls and multi-return values, fixed/vararg/call return
-lists, dynamic and recursive captures, nested captures, shared mutations,
-independent closure invocations, conditionals, numeric and generic loops,
-method calls, and nested functions. `tests/cases/` contains permanent fixtures
-and `tests/regression.py` runs them through both deobfuscators. An unexecuted
-lazy-string branch also completes a constant-request round.
+arithmetic including floor division, shaped and multi-value tables, dynamic
+calls and fixed/vararg/call return lists, grouped/asserted/interpolated
+expressions, type-only declarations, dynamic and recursive captures, nested
+captures, shared mutations, independent closure invocations, conditionals,
+numeric/generic/while/repeat loops with `continue`, per-iteration loop bindings,
+method definitions, and global-name collisions. `tests/cases/` contains
+permanent fixtures and `tests/regression.py` runs them through both
+deobfuscators while rejecting recovery-error stubs. An unexecuted lazy-string
+branch also completes a constant-request round.
 
 The payload format and instruction encoding remain clean-room designs, not a
 byte-for-byte copy of Luraph's proprietary 128-bias format.

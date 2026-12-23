@@ -8,6 +8,16 @@ class CompileError(RuntimeError):
     pass
 
 
+MULTI_VALUE_EXPRESSIONS = {"AstExprCall", "AstExprVararg", "AstExprVarargs"}
+TYPE_ONLY_STATEMENTS = {
+    "AstStatTypeAlias",
+    "AstStatDeclareFunction",
+    "AstStatDeclareClass",
+    "AstStatDeclareExternType",
+    "AstStatDeclareGlobal",
+}
+
+
 class Label:
     def __init__(self, name):
         self.name = name
@@ -25,6 +35,7 @@ class FunctionCompiler:
         self.scopes = [{}]
         self.next_reg = 1
         self.break_labels = []
+        self.continue_labels = []
         self.assignment_counts = {}
         self.constant_values = {}
         self.count_assignments(body)
@@ -124,6 +135,37 @@ class FunctionCompiler:
             index = self.program.add_const(self.proto, value)
             self.emit(vm.LOADK, target, index)
 
+    def box_key(self, value):
+        if not hasattr(self, "box_keys"):
+            self.box_keys = {}
+        if value not in self.box_keys:
+            reg = self.reserve()
+            self.emit_constant(reg, value)
+            self.box_keys[value] = reg
+        return self.box_keys[value]
+
+    def emit_box_new(self, box_reg, value_reg):
+        storage = self.reserve()
+        self.emit(vm.NEWTAB, storage)
+        self.emit(vm.NEWTAB, box_reg)
+        self.emit(vm.SETTAB, storage, box_reg, self.box_key(7))
+        self.emit(vm.SETTAB, self.box_key(1), box_reg, self.box_key(6))
+        self.emit(vm.SETTAB, value_reg, storage, self.box_key(1))
+
+    def emit_box_get(self, target, box_reg):
+        storage = self.reserve()
+        index = self.reserve()
+        self.emit(vm.GETTAB, storage, box_reg, self.box_key(7))
+        self.emit(vm.GETTAB, index, box_reg, self.box_key(6))
+        self.emit(vm.GETTAB, target, storage, index)
+
+    def emit_box_set(self, source, box_reg):
+        storage = self.reserve()
+        index = self.reserve()
+        self.emit(vm.GETTAB, storage, box_reg, self.box_key(7))
+        self.emit(vm.GETTAB, index, box_reg, self.box_key(6))
+        self.emit(vm.SETTAB, source, storage, index)
+
     def emit(self, op, a=0, b=0, c=0):
         self.instructions.append(ir.Instruction(op, a, b, c))
         return len(self.instructions) - 1
@@ -143,7 +185,11 @@ class FunctionCompiler:
                     if value.name not in self.labels:
                         raise CompileError("unresolved label %s" % value.name)
                     setattr(ins, attr, 1 + self.labels[value.name] * 4)
-        self.proto.captures.sort()
+        self.proto.captures.sort(key=lambda item: (
+            item[0],
+            isinstance(item[1], ir.BoxRef),
+            item[1].reg if isinstance(item[1], ir.BoxRef) else item[1],
+        ))
         self.proto.capture_slots = {
             descriptor: index + 1 for index, descriptor in enumerate(self.proto.captures)
         }
@@ -197,6 +243,12 @@ class FunctionCompiler:
             if not self.break_labels:
                 raise CompileError("break outside loop")
             self.jump(vm.JMP, self.break_labels[-1])
+        elif kind == "AstStatContinue":
+            if not self.continue_labels:
+                raise CompileError("continue outside loop")
+            self.jump(vm.JMP, self.continue_labels[-1])
+        elif kind in TYPE_ONLY_STATEMENTS:
+            return
         elif kind == "AstStatLocalFunction":
             self.compile_local_function(stat)
         elif kind == "AstStatFunction":
@@ -209,27 +261,35 @@ class FunctionCompiler:
     def compile_local(self, stat):
         names = [v["name"] for v in stat["vars"]]
         targets = [self.reserve() for _ in names]
+        loop_local = bool(self.break_labels)
         values = stat.get("values", [])
         result_regs = self.compile_values(values, len(names), expand_last=True)
         for i, name in enumerate(names):
-            self.scopes[-1][name] = targets[i]
+            target = targets[i]
+            binding = ir.BoxRef(target) if loop_local else target
+            self.scopes[-1][name] = binding
             source = result_regs[i] if i < len(result_regs) else None
-            if self.assignment_counts.get(name) == 1:
+            if not loop_local and self.assignment_counts.get(name) == 1:
                 if i >= len(values):
-                    self.constant_values[targets[i]] = (True, None)
+                    self.constant_values[target] = (True, None)
                 else:
                     value_node = values[i]
                     value_kind = value_node.get("type")
                     if value_kind in ("AstExprConstantNumber", "AstExprConstantString"):
-                        self.constant_values[targets[i]] = (True, value_node["value"])
+                        self.constant_values[target] = (True, value_node["value"])
                     elif value_kind in ("AstExprConstantBoolean", "AstExprConstantBool"):
-                        self.constant_values[targets[i]] = (True, value_node["value"])
+                        self.constant_values[target] = (True, value_node["value"])
                     elif value_kind == "AstExprConstantNil":
-                        self.constant_values[targets[i]] = (True, None)
-            if source is None:
-                self.emit(vm.LOADNIL, targets[i])
-            elif source != targets[i]:
-                self.emit(vm.MOVE, targets[i], source)
+                        self.constant_values[target] = (True, None)
+            if loop_local:
+                if source is None:
+                    source = self.reserve()
+                    self.emit(vm.LOADNIL, source)
+                self.emit_box_new(target, source)
+            elif source is None:
+                self.emit(vm.LOADNIL, target)
+            elif source != target:
+                self.emit(vm.MOVE, target, source)
 
     def compile_values(self, values, target_count, expand_last=False):
         if not values:
@@ -271,6 +331,9 @@ class FunctionCompiler:
             if source is None:
                 source = self.reserve()
                 self.emit(vm.LOADNIL, source)
+            if isinstance(reg, ir.BoxRef):
+                self.emit_box_set(source, reg.reg)
+                return
             if reg is not None:
                 if reg != source:
                     self.emit(vm.MOVE, reg, source)
@@ -305,11 +368,30 @@ class FunctionCompiler:
     def compile_compound(self, stat):
         target = stat["var"]
         op = stat["op"]
+        if target.get("type") in ("AstExprIndexName", "AstExprIndexExpr"):
+            table = self.compile_expr(target["expr"])
+            if target.get("type") == "AstExprIndexName":
+                key = self.compile_expr({"type": "AstExprConstantString", "value": target["index"]})
+            else:
+                key = self.compile_expr(target["index"])
+            current = self.reserve()
+            self.emit(vm.GETTAB, current, table, key)
+            right = self.compile_expr(stat["value"])
+            self.emit(self.binary_opcode(op), current, current, right)
+            self.emit(vm.SETTAB, current, table, key)
+            return
         if target.get("type") != "AstExprLocal":
             self.compile_assign([target], [{"type": "AstExprBinary", "op": op, "left": target, "right": stat["value"]}])
             return
         name = target["local"]["name"]
         reg = self.lookup(name)
+        if isinstance(reg, ir.BoxRef):
+            current = self.reserve()
+            self.emit_box_get(current, reg.reg)
+            right = self.compile_expr(stat["value"])
+            self.emit(self.binary_opcode(op), current, current, right)
+            self.emit_box_set(current, reg.reg)
+            return
         if reg is None:
             free = self.resolve_free(name)
             if free is None:
@@ -345,54 +427,75 @@ class FunctionCompiler:
         condition = self.compile_expr(stat["condition"])
         self.jump(vm.JMPIFNOT, end, condition)
         self.break_labels.append(end)
-        self.compile_block(stat["body"])
-        self.break_labels.pop()
+        self.continue_labels.append(start)
+        try:
+            self.compile_block(stat["body"])
+        finally:
+            self.break_labels.pop()
+            self.continue_labels.pop()
         self.jump(vm.JMP, start)
         self.mark(end)
 
     def compile_repeat(self, stat):
         start = self.new_label("repeat")
         end = self.new_label("repeat_end")
+        condition_label = self.new_label("repeat_condition")
         self.mark(start)
+        self.scopes.append({})
         self.break_labels.append(end)
-        self.compile_block(stat["body"])
-        self.break_labels.pop()
-        condition = self.compile_expr(stat["condition"])
-        self.jump(vm.JMPIFNOT, start, condition)
+        self.continue_labels.append(condition_label)
+        try:
+            self.compile_block(stat["body"], scoped=False)
+            self.mark(condition_label)
+            condition = self.compile_expr(stat["condition"])
+            self.jump(vm.JMPIFNOT, start, condition)
+        finally:
+            self.break_labels.pop()
+            self.continue_labels.pop()
+            self.scopes.pop()
         self.mark(end)
 
     def compile_for(self, stat):
         var_name = stat["var"]["name"]
-        var_reg = self.reserve()
+        control_reg = self.reserve()
+        box_reg = self.reserve()
+        var_ref = ir.BoxRef(box_reg)
         self.scopes.append({})
         try:
             initial = self.compile_expr(stat["from"])
-            self.emit(vm.MOVE, var_reg, initial)
+            self.emit(vm.MOVE, control_reg, initial)
             limit = self.compile_expr(stat["to"])
             step = self.compile_expr(stat.get("step") or {"type": "AstExprConstantNumber", "value": 1})
-            self.scopes[-1][var_name] = var_reg
+            self.scopes[-1][var_name] = var_ref
             start = self.new_label("for")
             negative_check = self.new_label("for_negative")
             body_label = self.new_label("for_body")
+            increment = self.new_label("for_increment")
             end = self.new_label("for_end")
             zero = self.compile_expr({"type": "AstExprConstantNumber", "value": 0})
             self.mark(start)
             tmp = self.reserve()
             self.emit(vm.LT, tmp, zero, step)
             self.jump(vm.JMPIFNOT, negative_check, tmp)
-            self.emit(vm.LT, tmp, limit, var_reg)
+            self.emit(vm.LT, tmp, limit, control_reg)
             self.jump(vm.JMPIF, end, tmp)
             self.jump(vm.JMP, body_label)
             self.mark(negative_check)
             self.emit(vm.LT, tmp, step, zero)
             self.jump(vm.JMPIFNOT, end, tmp)
-            self.emit(vm.LT, tmp, var_reg, limit)
+            self.emit(vm.LT, tmp, control_reg, limit)
             self.jump(vm.JMPIF, end, tmp)
             self.mark(body_label)
+            self.emit_box_new(box_reg, control_reg)
             self.break_labels.append(end)
-            self.compile_block(stat["body"])
-            self.break_labels.pop()
-            self.emit(vm.ADD, var_reg, var_reg, step)
+            self.continue_labels.append(increment)
+            try:
+                self.compile_block(stat["body"])
+            finally:
+                self.break_labels.pop()
+                self.continue_labels.pop()
+            self.mark(increment)
+            self.emit(vm.ADD, control_reg, control_reg, step)
             self.jump(vm.JMP, start)
             self.mark(end)
         finally:
@@ -407,7 +510,9 @@ class FunctionCompiler:
         names = [var["name"] for var in stat["vars"]]
         self.scopes.append({})
         try:
-            variables = [self.declare(name) for name in names]
+            variables = [self.reserve() for _ in names]
+            for name, variable in zip(names, variables):
+                self.scopes[-1][name] = ir.BoxRef(variable)
             start = self.new_label("forin")
             end = self.new_label("forin_end")
             nil_reg = self.reserve()
@@ -423,10 +528,16 @@ class FunctionCompiler:
             self.emit(vm.EQ, condition, base, nil_reg)
             self.jump(vm.JMPIF, end, condition)
             for index, variable in enumerate(variables, 1):
-                self.emit(vm.GETRET, variable, index)
+                value = self.reserve()
+                self.emit(vm.GETRET, value, index)
+                self.emit_box_new(variable, value)
             self.break_labels.append(end)
-            self.compile_block(stat["body"])
-            self.break_labels.pop()
+            self.continue_labels.append(start)
+            try:
+                self.compile_block(stat["body"])
+            finally:
+                self.break_labels.pop()
+                self.continue_labels.pop()
             self.jump(vm.JMP, start)
             self.mark(end)
         finally:
@@ -434,6 +545,16 @@ class FunctionCompiler:
 
     def compile_local_function(self, stat):
         name = stat["name"]["name"]
+        if self.break_labels:
+            box_reg = self.reserve()
+            self.scopes[-1][name] = ir.BoxRef(box_reg)
+            nil = self.reserve()
+            self.emit(vm.LOADNIL, nil)
+            self.emit_box_new(box_reg, nil)
+            target = self.reserve()
+            self.compile_function_value(stat["func"], target, name)
+            self.emit_box_set(target, box_reg)
+            return
         target = self.declare(name)
         self.compile_function_value(stat["func"], target, name)
 
@@ -443,7 +564,10 @@ class FunctionCompiler:
         self.assign_target(stat["name"], target)
 
     def compile_function_value(self, node, target, name):
-        params = [arg["name"] for arg in node.get("args", [])]
+        params = []
+        if node.get("self") is not None:
+            params.append(node["self"]["name"])
+        params.extend(arg["name"] for arg in node.get("args", []))
         index = len(self.program.protos)
         self.program.protos.append(None)
         child = FunctionCompiler(
@@ -511,6 +635,7 @@ class FunctionCompiler:
             "Sub": vm.SUB,
             "Mul": vm.MUL,
             "Div": vm.DIV,
+            "FloorDiv": vm.FLOORDIV,
             "Mod": vm.MOD,
             "Pow": vm.POW,
             "Concat": vm.CONCAT,
@@ -538,7 +663,9 @@ class FunctionCompiler:
         elif kind == "AstExprLocal":
             name = node["local"]["name"]
             reg = self.lookup(name)
-            if reg is not None:
+            if isinstance(reg, ir.BoxRef):
+                self.emit_box_get(target, reg.reg)
+            elif reg is not None:
                 if reg != target:
                     self.emit(vm.MOVE, target, reg)
             else:
@@ -560,6 +687,10 @@ class FunctionCompiler:
             else:
                 key = self.compile_expr(node["index"])
             self.emit(vm.GETTAB, target, table, key)
+        elif kind in ("AstExprGroup", "AstExprTypeAssertion"):
+            self.compile_expr(node["expr"], target, multi=False)
+        elif kind == "AstExprInterpString":
+            self.compile_interp_string(node, target)
         elif kind == "AstExprBinary":
             self.compile_binary(node, target)
         elif kind == "AstExprUnary":
@@ -586,6 +717,23 @@ class FunctionCompiler:
         else:
             raise CompileError("unsupported expression %s" % kind)
         return target
+
+    def compile_interp_string(self, node, target):
+        strings = node.get("strings", [])
+        expressions = node.get("expressions", [])
+        if not strings:
+            self.emit(vm.LOADNIL, target)
+            return
+        self.compile_expr({"type": "AstExprConstantString", "value": strings[0]}, target)
+        for index, expression in enumerate(expressions, 1):
+            value = self.compile_expr(expression, multi=False)
+            self.emit(vm.TOSTRING, value, value)
+            self.emit(vm.CONCAT, target, target, value)
+            literal = self.compile_expr({
+                "type": "AstExprConstantString",
+                "value": strings[index] if index < len(strings) else "",
+            })
+            self.emit(vm.CONCAT, target, target, literal)
 
     def compile_binary(self, node, target):
         op = node["op"]
@@ -626,60 +774,75 @@ class FunctionCompiler:
 
     def compile_call(self, node, target, multi=False):
         args = node.get("args", [])
-        if node.get("self"):
+        dynamic_tail = bool(args) and args[-1].get("type") in MULTI_VALUE_EXPRESSIONS
+        method = bool(node.get("self"))
+        if method:
             function_node = node["func"]
             receiver = self.compile_expr(function_node["expr"])
             if function_node.get("type") == "AstExprIndexName":
                 key = self.compile_expr({"type": "AstExprConstantString", "value": function_node["index"]})
             else:
                 key = self.compile_expr(function_node["index"])
-            method = self.reserve()
-            self.emit(vm.GETTAB, method, receiver, key)
+            method_reg = self.reserve()
+            self.emit(vm.GETTAB, method_reg, receiver, key)
             base = self.reserve(len(args) + 2)
-            self.emit(vm.MOVE, base, method)
+            self.emit(vm.MOVE, base, method_reg)
             self.emit(vm.MOVE, base + 1, receiver)
-            for index, arg in enumerate(args):
-                self.compile_expr(arg, base + index + 2)
-            count = len(args) + 1
+            first_arg = 2
+            fixed_count = 1
+        else:
+            base = self.reserve(len(args) + 1)
+            function = self.compile_expr(node["func"])
+            self.emit(vm.MOVE, base, function)
+            first_arg = 1
+            fixed_count = 0
+        for index, arg in enumerate(args):
+            arg_target = base + first_arg + index
+            if dynamic_tail and index == len(args) - 1:
+                self.compile_expr(arg, arg_target, multi=True)
+                if arg.get("type") in ("AstExprVararg", "AstExprVarargs"):
+                    self.emit(vm.PACKVARARG, self.proto.params + 1)
+                self.emit(vm.CALLTAIL, base, len(args) - 1 + fixed_count)
+            else:
+                self.compile_expr(arg, arg_target)
+        if not dynamic_tail:
+            count = len(args) + fixed_count
             if multi or count > 3:
                 self.emit(vm.CALLM, base, base, count)
             else:
                 self.emit({0: vm.CALL0, 1: vm.CALL1, 2: vm.CALL2, 3: vm.CALL3}[count], base)
-            if target != base:
-                self.emit(vm.MOVE, target, base)
-            return
-        base = self.reserve(len(args) + 1)
-        function = self.compile_expr(node["func"])
-        self.emit(vm.MOVE, base, function)
-        for index, arg in enumerate(args):
-            self.compile_expr(arg, base + index + 1)
-        if multi or len(args) > 3:
-            self.emit(vm.CALLM, base, base, len(args))
-        else:
-            self.emit({0: vm.CALL0, 1: vm.CALL1, 2: vm.CALL2, 3: vm.CALL3}[len(args)], base)
         if target != base:
             self.emit(vm.MOVE, target, base)
 
     def compile_table(self, node, target):
-        self.emit(vm.NEWTAB, target)
+        items = list(node.get("items", []))
+        shape_id = len(self.program.table_shapes)
+        self.program.table_shapes.append(items)
+        self.emit(vm.NEWTABX, target, shape_id)
         array_index = 1
-        for item in node.get("items", []):
+        for item_index, item in enumerate(items):
             kind = item.get("kind")
-            value = self.compile_expr(item["value"])
-            if kind == "item":
-                key_value = array_index
-                array_index += 1
-            elif kind == "record":
-                key_value = item["key"]["value"]
-            elif kind == "general":
-                key_value = None
-            else:
-                raise CompileError("unsupported table item %s" % kind)
-            if key_value is None:
+            value_node = item["value"]
+            if kind in ("record", "general"):
                 key = self.compile_expr(item["key"])
+                value = self.compile_expr(value_node)
+                self.emit(vm.SETTAB, value, target, key)
+                continue
+            if kind != "item":
+                raise CompileError("unsupported table item %s" % kind)
+            expand = item_index == len(items) - 1 and value_node.get("type") in MULTI_VALUE_EXPRESSIONS
+            if expand:
+                if value_node.get("type") == "AstExprCall":
+                    self.compile_expr(value_node, multi=True)
+                else:
+                    self.emit(vm.PACKVARARG, self.proto.params + 1)
+                self.emit(vm.TABLEAPPEND, target, array_index)
             else:
-                key = self.compile_expr({"type": "AstExprConstantNumber" if isinstance(key_value, (int, float)) else "AstExprConstantString", "value": key_value})
-            self.emit(vm.SETTAB, value, target, key)
+                value = self.compile_expr(value_node)
+                key = self.reserve()
+                self.emit_constant(key, array_index)
+                self.emit(vm.SETTAB, value, target, key)
+                array_index += 1
 
 
 def compile_ast(root):

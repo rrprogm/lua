@@ -44,6 +44,11 @@ class CryptoTests(unittest.TestCase):
         preserved = obfuscation.randomize_identifiers("f = f + 1\n", 7, preserve={"f"})
         self.assertIn("f = f + 1", preserved)
 
+    def test_identifier_randomization_handles_concat_operator(self):
+        changed = obfuscation.randomize_identifiers("return 'x'..code\n", 7)
+        self.assertNotIn("..code", changed)
+        self.assertIn("..v_", changed)
+
 
 if __name__ == "__main__":
     unittest.main()

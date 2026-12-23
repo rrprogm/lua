@@ -62,6 +62,39 @@ class CompilerTests(unittest.TestCase):
         self.assertIn("[2002]=function(K,P,U)", source)
         self.assertIn("K.__MK0", source)
 
+    def test_expression_nodes(self):
+        program = self.compile(
+            "local x=2 print(`x={x}`) print((1+2) :: number)"
+        )
+        ops = {ins.op for proto in program.protos for ins in proto.instructions}
+        self.assertIn(vm.TOSTRING, ops)
+
+    def test_dynamic_value_opcodes(self):
+        program = self.compile(
+            "local function f(...) local t={...} print(f()) end f(1,2)"
+        )
+        ops = {ins.op for proto in program.protos for ins in proto.instructions}
+        self.assertIn(vm.CALLTAIL, ops)
+        self.assertIn(vm.PACKVARARG, ops)
+        self.assertIn(vm.TABLEAPPEND, ops)
+        self.assertIn(vm.NEWTABX, ops)
+
+    def test_loop_bindings_use_boxes(self):
+        program = self.compile(
+            "local fs={} for i=1,3 do local y=i fs[i]=function() return y end end "
+            "for k,v in ipairs({4,5}) do fs[k]=function() return v end end"
+        )
+        captures = [capture for proto in program.protos for capture in proto.captures]
+        self.assertTrue(any(isinstance(value, ir.BoxRef) for _, value in captures))
+
+    def test_type_only_and_floor_division(self):
+        program = self.compile(
+            "type X=number declare function external(x:number):string "
+            "local x:X=7 print(x//2)"
+        )
+        self.assertEqual(len(program.protos), 1)
+        self.assertIn(vm.FLOORDIV, {ins.op for ins in program.protos[0].instructions})
+
 
 if __name__ == "__main__":
     unittest.main()

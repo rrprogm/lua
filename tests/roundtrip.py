@@ -25,6 +25,10 @@ def sh(cmd, cwd=None, env=None, timeout=300):
     return subprocess.run(cmd, cwd=cwd, env=environment, capture_output=True, text=True, timeout=timeout)
 
 
+def recovery_error(text):
+    return any(marker in text for marker in ("devirt:", "Unsupported:", "WalkIncomplete"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input", nargs="?")
@@ -79,6 +83,9 @@ def main():
     print("[*] larpcorrupt rc=%d" % r.returncode)
     if r.returncode != 0 or not os.path.exists(out1):
         ok = False
+    elif recovery_error(open(out1, encoding="utf-8").read()):
+        ok = False
+        print("larpcorrupt recovery error")
     elif args.expect and args.expect not in open(out1, encoding="utf-8").read():
         ok = False
         print("missing expected text:", args.expect)
@@ -91,6 +98,9 @@ def main():
     print("[*] caomod2077 rc=%d" % r.returncode)
     if r.returncode != 0 or not os.path.exists(out2):
         ok = False
+    elif recovery_error(open(out2, encoding="utf-8").read()):
+        ok = False
+        print("caomod2077 recovery error")
     elif args.expect and args.expect not in open(out2, encoding="utf-8").read():
         ok = False
         print("missing expected text:", args.expect)

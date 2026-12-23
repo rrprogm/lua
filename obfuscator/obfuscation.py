@@ -81,7 +81,13 @@ def randomize_identifiers(source, seed, preserve=()):
             previous = i - 1
             while previous >= 0 and source[previous].isspace():
                 previous -= 1
-            if previous >= 0 and source[previous] == ".":
+            property_access = (
+                previous >= 0
+                and source[previous] == "."
+                and (previous == 0 or source[previous - 1] != ".")
+                and (previous + 1 >= length or source[previous + 1] != ".")
+            )
+            if property_access:
                 out.append(word)
             elif word in preserve:
                 out.append(word)

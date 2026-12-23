@@ -13,6 +13,20 @@ class Instruction:
         return [self.op, self.a, self.b, self.c]
 
 
+class BoxRef:
+    def __init__(self, reg):
+        self.reg = reg
+
+    def __hash__(self):
+        return hash((BoxRef, self.reg))
+
+    def __eq__(self, other):
+        return isinstance(other, BoxRef) and self.reg == other.reg
+
+    def __repr__(self):
+        return "BoxRef(%d)" % self.reg
+
+
 @dataclass
 class Proto:
     instructions: list = field(default_factory=list)
@@ -32,6 +46,7 @@ class Program:
     root: int = 0
     global_ops: dict = field(default_factory=dict)
     closure_sites: dict = field(default_factory=dict)
+    table_shapes: list = field(default_factory=list)
 
     def global_op(self, name, write=False):
         if name not in self.global_ops:

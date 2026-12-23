@@ -9,11 +9,18 @@ obfuscator, developed against the public deobfuscation projects:
 ## Implemented
 
 - Luau AST frontend using the official `luau-ast` JSON executable.
-- Fixed-width, four-slot register VM with arithmetic, tables, calls,
-  multi-return values, varargs, branches, numeric/generic loops, methods,
-  nested prototypes, dynamic open-box captures, and recursive local functions.
-- Mixed fixed/vararg/call return lists with correct Lua truncation and
-  trailing multi-value expansion.
+- Fixed-width, four-slot register VM with arithmetic (including floor
+  division), shaped tables, dynamic calls, multi-return values, varargs,
+  branches, methods, nested prototypes, and recursive local functions.
+- Grouped and type-asserted expressions, interpolated strings, and type-only
+  declarations.
+- Mixed fixed/vararg/call return lists and dynamic call/table arguments with
+  correct Lua truncation, trailing multi-value expansion, and nil preservation.
+- Numeric, generic, while, and repeat loops with `continue`, repeat-condition
+  scope, and per-iteration bindings for loop variables and loop-local
+  declarations.
+- Dynamic open-box captures, including independent captures created in loop
+  bodies.
 - A separate loader VM, a v15.2 two-level program maker, and an equivalent
   one-level compatibility maker for larpcorrupt.
 - Versioned binary prototype serialization inside an encrypted `LPH:` payload.
@@ -51,8 +58,9 @@ python3 tests/regression.py
 ```
 
 `tests/roundtrip.py` executes the original and obfuscated programs, then runs
-both public deobfuscators. `tests/regression.py` runs the capture and return
-fixtures in `tests/cases/` through the same round trip. `LARPCORRUPT`,
+both public deobfuscators. `tests/regression.py` runs every fixture in
+`tests/cases/` through the same round trip and rejects deobfuscator recovery
+errors. `LARPCORRUPT`,
 `CAOMOD2077`, `LUAU_BIN`, and `LUAU_AST` can override the default tool
 locations. Add `--loaders` to lift loader VMs in larpcorrupt as well.
 
@@ -63,6 +71,10 @@ writes through parent and child closures remain visible. Recursive local
 functions capture their own register box. The emitter includes the v15.2
 `method → factory → VM closure` shape; caomod2077 normalizes it, while the
 `[2002]` one-level alias lets larpcorrupt consume the same output directly.
+Loop variables and locals declared in loop bodies receive fresh boxes on each
+iteration, preserving independent closures without changing loop control.
+Global reads and writes use the environment table so source names cannot be
+shadowed by generated VM locals.
 
 The instruction set uses fixed-width slots and a custom payload format rather
 than copying Luraph's proprietary 128-bias encoding. This is a clean-room

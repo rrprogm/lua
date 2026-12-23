@@ -44,6 +44,12 @@ RETURNRESULTS = 40
 CLOSUREX = 41
 RETURNMIXED = 42
 RETURNCALL = 43
+CALLTAIL = 44
+PACKVARARG = 45
+TABLEAPPEND = 46
+TOSTRING = 47
+NEWTABX = 48
+FLOORDIV = 49
 
 OPERANDS = {
     HALT: 0,
@@ -55,6 +61,7 @@ OPERANDS = {
     DIV: 3,
     MOD: 3,
     POW: 3,
+    FLOORDIV: 3,
     NEG: 2,
     LEN: 2,
     NOT: 2,
@@ -90,6 +97,11 @@ OPERANDS = {
     CLOSUREX: 3,
     RETURNMIXED: 3,
     RETURNCALL: 2,
+    CALLTAIL: 2,
+    PACKVARARG: 1,
+    TABLEAPPEND: 2,
+    TOSTRING: 2,
+    NEWTABX: 2,
 }
 
 
@@ -107,6 +119,7 @@ HANDLERS = {
     DIV: _advance("regs[code[pc+1]]=regs[code[pc+2]]/regs[code[pc+3]]"),
     MOD: _advance("regs[code[pc+1]]=regs[code[pc+2]]%regs[code[pc+3]]"),
     POW: _advance("regs[code[pc+1]]=regs[code[pc+2]]^regs[code[pc+3]]"),
+    FLOORDIV: _advance("regs[code[pc+1]]=regs[code[pc+2]]//regs[code[pc+3]]"),
     NEG: _advance("regs[code[pc+1]]=-regs[code[pc+2]]"),
     LEN: _advance("regs[code[pc+1]]=#regs[code[pc+2]]"),
     NOT: _advance("regs[code[pc+1]]=not regs[code[pc+2]]"),
@@ -131,6 +144,11 @@ HANDLERS = {
     VARARG: _advance("regs[code[pc+1]]=select(code[pc+2],...)"),
     CLOSURE: _advance("regs[code[pc+1]]=fns[code[pc+2]]"),
     CLOSUREX: _advance("regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{})"),
+    CALLTAIL: _advance("call_results=table.pack(regs[code[pc+1]](unpack(call_results,1,call_results.n)));regs[code[pc+1]]=call_results[1]"),
+    PACKVARARG: _advance("call_results=table.pack(select(code[pc+1],...))"),
+    TABLEAPPEND: _advance("local t=regs[code[pc+1]];local i=code[pc+2];table.move(call_results,1,call_results.n,i,t)"),
+    TOSTRING: _advance("regs[code[pc+1]]=original_tostring(regs[code[pc+2]])"),
+    NEWTABX: _advance("regs[code[pc+1]]=K[5000+code[pc+2]]()"),
     GETRET: _advance("regs[code[pc+1]]=call_results[code[pc+2]]"),
     GETUP: _advance("regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]]"),
     SETUP: _advance("U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]]"),
@@ -161,9 +179,9 @@ def lua_string(value):
 def handlers_for(program):
     handlers = dict(HANDLERS)
     for name, (read_op, write_op) in program.global_ops.items():
-        target = name if _valid_global(name) else "_G[%s]" % lua_string(name)
-        handlers[read_op] = _advance("regs[code[pc+1]]=%s" % target)
-        handlers[write_op] = _advance("%s=regs[code[pc+1]]" % target)
+        key = lua_string(name)
+        handlers[read_op] = _advance("regs[code[pc+1]]=getfenv()[%s]" % key)
+        handlers[write_op] = _advance("getfenv()[%s]=regs[code[pc+1]]" % key)
     return handlers
 
 
