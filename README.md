@@ -10,10 +10,12 @@ obfuscator, developed against the public deobfuscation projects:
 
 - Luau AST frontend using the official `luau-ast` JSON executable.
 - Fixed-width, four-slot register VM with arithmetic, tables, calls,
-  multi-return values, varargs, branches, numeric/generic loops, methods, and
-  non-capturing nested prototypes.
-- A separate loader VM and a shared program VM using the closure-maker and
-  self-indexed proto patterns expected by the deobfuscators.
+  multi-return values, varargs, branches, numeric/generic loops, methods,
+  nested prototypes, dynamic open-box captures, and recursive local functions.
+- Mixed fixed/vararg/call return lists with correct Lua truncation and
+  trailing multi-value expansion.
+- A separate loader VM, a v15.2 two-level program maker, and an equivalent
+  one-level compatibility maker for larpcorrupt.
 - Versioned binary prototype serialization inside an encrypted `LPH:` payload.
 - Lazy per-string decryption through a metatable `__index` decoder and caching.
 - Self-modifying `LOADK` operands with in-place decode and re-dispatch.
@@ -45,21 +47,27 @@ python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 python3 tests/roundtrip.py program.lua --expect 'return 42'
+python3 tests/regression.py
 ```
 
 `tests/roundtrip.py` executes the original and obfuscated programs, then runs
-both public deobfuscators. `LARPCORRUPT`, `CAOMOD2077`, `LUAU_BIN`, and
-`LUAU_AST` can override the default tool locations. Add `--loaders` to lift
-loader VMs in larpcorrupt as well.
+both public deobfuscators. `tests/regression.py` runs the capture and return
+fixtures in `tests/cases/` through the same round trip. `LARPCORRUPT`,
+`CAOMOD2077`, `LUAU_BIN`, and `LUAU_AST` can override the default tool
+locations. Add `--loaders` to lift loader VMs in larpcorrupt as well.
 
-## Current limitations
+## Format compatibility
 
-This is not yet a claim of complete Luraph v15.2 feature parity. Dynamic
-captured variables and recursive local-function captures require a frame-box
-backend and are rejected at compile time rather than emitted incorrectly.
-Stable constant captures are folded. Mixed fixed/vararg return lists are also
-rejected explicitly. The instruction set uses fixed-width slots and a custom
-payload format rather than copying Luraph's proprietary 128-bias encoding.
+Dynamic captures use shared open boxes (`{[7]=registers,[6]=index}`), so
+writes through parent and child closures remain visible. Recursive local
+functions capture their own register box. The emitter includes the v15.2
+`method → factory → VM closure` shape; caomod2077 normalizes it, while the
+`[2002]` one-level alias lets larpcorrupt consume the same output directly.
+
+The instruction set uses fixed-width slots and a custom payload format rather
+than copying Luraph's proprietary 128-bias encoding. This is a clean-room
+compatibility implementation, not a byte-for-byte copy of the proprietary
+format.
 
 See `docs/v15-architecture.md` for the sample/deobfuscator compatibility
 notes.

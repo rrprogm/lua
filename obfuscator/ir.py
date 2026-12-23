@@ -22,7 +22,8 @@ class Proto:
     name: str = "main"
     depth: int = 0
     reg_count: int = 32
-    captures: set = field(default_factory=set)
+    captures: list = field(default_factory=list)
+    capture_slots: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Program:
     protos: list = field(default_factory=list)
     root: int = 0
     global_ops: dict = field(default_factory=dict)
+    closure_sites: dict = field(default_factory=dict)
 
     def global_op(self, name, write=False):
         if name not in self.global_ops:

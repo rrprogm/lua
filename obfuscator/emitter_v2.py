@@ -9,7 +9,6 @@ from . import protections
 from . import vm
 from .emitter import HEADER, GLOBALS
 
-MAX_CAPTURE_DEPTH = 16
 LOADER_GLOBALS = [
     (11, "table.create"),
     (12, "table.pack"),
@@ -46,9 +45,10 @@ def materialize_proto(program, index):
     original = program.protos[index]
     instructions = []
     for ins in original.instructions:
-        if ins.op == vm.CLOSURE:
+        if ins.op in (vm.CLOSURE, vm.CLOSUREX):
             child = ins.b - 1
-            instructions.append(ir.Instruction(ins.op, ins.a, proto_key(child), maker_key()))
+            operand = maker_key() if ins.op == vm.CLOSURE else ins.c
+            instructions.append(ir.Instruction(ins.op, ins.a, proto_key(child), operand))
         else:
             instructions.append(ir.Instruction(ins.op, ins.a, ins.b, ins.c))
     return ir.Proto(
@@ -69,20 +69,58 @@ def proto_lua(proto):
     return "{[1]=2,[2]={%s},[3]={%s}}" % (",".join(str(value) for value in code), constants)
 
 
-def closure_handler():
-    ancestors = "".join(",U[%d]" % depth for depth in range(1, MAX_CAPTURE_DEPTH + 1))
-    body = "regs[code[pc+1]]=K[code[pc+3]](K,K[code[pc+2]],{{regs}%s})" % ancestors
-    return body + ";pc+=4"
+def closure_handler(program):
+    branches = []
+    for site_id in sorted(program.closure_sites):
+        site = program.closure_sites[site_id]
+        parent = site["parent"]
+        captures = []
+        for depth, parent_reg in site["captures"]:
+            if depth == 1:
+                captures.append("{[7]=regs,[6]=%d}" % parent_reg)
+            else:
+                slot = parent.capture_slots.get((depth - 1, parent_reg))
+                if slot is None:
+                    raise ValueError("missing pass-through capture %r" % ((depth - 1, parent_reg),))
+                captures.append("U[%d]" % slot)
+        branches.append(
+            "code[pc+3]==%d then regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{%s})"
+            % (site_id, ",".join(captures))
+        )
+    fallback = "regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{})"
+    if not branches:
+        return fallback + ";pc+=4"
+    return "if " + " elseif ".join(branches) + " else " + fallback + " end;pc+=4"
 
 
 def root_upvalues():
-    return "{%s}" % ",".join("{{}}" for _ in range(MAX_CAPTURE_DEPTH))
+    return "{}"
 
 
-def frame_prologue():
-    return "local frames={%s}" % ",".join(
-        "[%d]=U[%d][1]" % (depth, depth) for depth in range(1, MAX_CAPTURE_DEPTH + 1)
-    )
+def mixed_return_handler(program, call=False):
+    opcode = vm.RETURNCALL if call else vm.RETURNMIXED
+    counts = sorted({
+        ins.b
+        for proto in program.protos
+        if proto is not None
+        for ins in proto.instructions
+        if ins.op == opcode
+    })
+    if not counts:
+        counts = [0]
+    branches = []
+    for count in counts:
+        if call:
+            tail = "unpack(call_results,1,call_results.n)"
+        else:
+            tail = "select(code[pc+3],...)"
+        if count == 0:
+            action = "return " + tail
+        else:
+            fixed = ["regs[code[pc+1]+%d]" % index for index in range(count)]
+            action = "local r=table.pack(%s);return unpack(r,1,r.n)" % ",".join(fixed + [tail])
+        branches.append("code[pc+2]==%d then %s" % (count, action))
+    return "if " + " elseif ".join(branches) + " else return end"
 
 
 def loader_proto():
@@ -93,8 +131,8 @@ def loader_proto():
 
 
 def loader_call_handler(program):
-    return "local f=K[%d](K,K[%d],%s);local r=table.pack(f(...));return unpack(r,1,r.n)" % (
-        maker_key(), proto_key(program.root), root_upvalues()
+    return "local f=K[%d][9](K,K[%d],%s);local r=table.pack(f(...));return unpack(r,1,r.n)" % (
+        proto_key(program.root), proto_key(program.root), root_upvalues()
     )
 
 
@@ -133,9 +171,11 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         balanced=balanced,
         junk=junk,
         handler_overrides={
-            vm.CLOSURE: closure_handler(),
-            vm.GETUP: "regs[code[pc+1]]=frames[code[pc+2]][code[pc+3]];pc+=4",
-            vm.SETUP: "frames[code[pc+2]][code[pc+3]]=regs[code[pc+1]];pc+=4",
+            vm.CLOSUREX: closure_handler(program),
+            vm.GETUP: "regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]];pc+=4",
+            vm.SETUP: "U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]];pc+=4",
+            vm.RETURNMIXED: mixed_return_handler(program),
+            vm.RETURNCALL: mixed_return_handler(program, call=True),
             **protections.handler_overrides(self_modifying),
         },
     )
@@ -158,10 +198,22 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
             parts.append("[%d]=%s," % (proto_key(index), proto_lua(proto)))
     parts.extend(loader_maker_parts(program))
     parts.extend([
-        "[%d]=function(K,P,U)" % maker_key(),
+        "[%d]=function(K,A,B,C,D,E,F,G)" % maker_key(),
+        "local P={A,B,C,D,E,F,G}",
         "local code=P[P[1]]",
         "local const=P[3]",
-        frame_prologue(),
+        "return function(U)",
+        "local call_results={}",
+        "return function(...)",
+        "local regs=table.create(%d)" % max(32, max(proto.reg_count for proto in materialized)),
+        "local pc=1",
+        dispatch,
+        "end",
+        "end",
+        "end,",
+        "[%d]=function(K,P,U)" % (maker_key() + 2),
+        "local code=P[P[1]]",
+        "local const=P[3]",
         "local call_results={}",
         "local S,h",
         "S,h=1,function(...)",
@@ -175,6 +227,8 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
     ])
     if encrypt:
         parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
+    else:
+        parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
     parts.extend([
         "local loader=K[2001](K,K[1500],nil)",
         "return loader",

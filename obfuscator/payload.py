@@ -119,4 +119,8 @@ end'''
 def decoder_entry(anti_tamper=True):
     check = "if not K[3003](K,K.Payload) then K[3002](K)() end\n" if anti_tamper else ""
     return check + """local decoded=K[3000](K,K.Payload)
-for i=1,#decoded do K[999+i]=decoded[i] end"""
+for i=1,#decoded do
+local proto=decoded[i]
+if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end
+K[999+i]=proto
+end"""

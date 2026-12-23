@@ -72,6 +72,10 @@ class FunctionCompiler:
                 return depth + 1, reg
         return None
 
+    def add_capture(self, descriptor):
+        if descriptor not in self.proto.captures:
+            self.proto.captures.append(descriptor)
+
     def count_assignments(self, node):
         if isinstance(node, dict):
             kind = node.get("type")
@@ -139,6 +143,17 @@ class FunctionCompiler:
                     if value.name not in self.labels:
                         raise CompileError("unresolved label %s" % value.name)
                     setattr(ins, attr, 1 + self.labels[value.name] * 4)
+        self.proto.captures.sort()
+        self.proto.capture_slots = {
+            descriptor: index + 1 for index, descriptor in enumerate(self.proto.captures)
+        }
+        for ins in self.instructions:
+            if ins.op in (vm.GETUP, vm.SETUP):
+                descriptor = (ins.b, ins.c)
+                if descriptor not in self.proto.capture_slots:
+                    raise CompileError("unresolved capture %r in function %s" % (descriptor, self.proto.name))
+                ins.b = self.proto.capture_slots[descriptor]
+                ins.c = 0
         return self.proto
 
     def compile(self):
@@ -263,7 +278,7 @@ class FunctionCompiler:
             free = self.resolve_free(name)
             if free is not None:
                 depth, parent_reg = free
-                self.proto.captures.add((depth, parent_reg))
+                self.add_capture((depth, parent_reg))
                 self.emit(vm.SETUP, source, depth, parent_reg)
                 return
             self.emit(self.program.global_op(name, write=True), source)
@@ -301,7 +316,7 @@ class FunctionCompiler:
                 self.compile_assign([target], [{"type": "AstExprBinary", "op": op, "left": target, "right": stat["value"]}])
                 return
             depth, parent_reg = free
-            self.proto.captures.add((depth, parent_reg))
+            self.add_capture((depth, parent_reg))
             reg = self.reserve()
             self.emit(vm.GETUP, reg, depth, parent_reg)
             right = self.compile_expr(stat["value"])
@@ -440,12 +455,16 @@ class FunctionCompiler:
             parent=self,
         )
         compiled = child.compile()
-        if compiled.captures:
-            raise CompileError(
-                "dynamic captured variables in function %s require the frame-box backend" % name
-            )
+        for depth, parent_reg in compiled.captures:
+            if depth > 1:
+                self.add_capture((depth - 1, parent_reg))
         self.program.protos[index] = compiled
-        self.emit(vm.CLOSURE, target, index + 1, index + 1)
+        site = len(self.program.closure_sites) + 1
+        self.program.closure_sites[site] = {
+            "parent": self.proto,
+            "captures": list(compiled.captures),
+        }
+        self.emit(vm.CLOSUREX, target, index + 1, site)
         return target
 
     def compile_return(self, values):
@@ -455,11 +474,29 @@ class FunctionCompiler:
         if len(values) == 1 and values[0].get("type") in ("AstExprVararg", "AstExprVarargs"):
             self.emit(vm.RETURNVARARG, self.proto.params + 1)
             return
-        if any(value.get("type") in ("AstExprVararg", "AstExprVarargs") for value in values):
-            raise CompileError("mixed fixed and vararg return lists are not supported")
         if len(values) == 1 and values[0].get("type") == "AstExprCall":
             self.compile_expr(values[0], multi=True)
             self.emit(vm.RETURNRESULTS)
+            return
+        last = values[-1]
+        last_kind = last.get("type")
+        if last_kind in ("AstExprVararg", "AstExprVarargs", "AstExprCall"):
+            prefix = [self.compile_expr(value) for value in values[:-1]]
+            base = self.reserve(len(prefix))
+            for index, source in enumerate(prefix):
+                if source != base + index:
+                    self.emit(vm.MOVE, base + index, source)
+            if last_kind in ("AstExprVararg", "AstExprVarargs"):
+                if not prefix:
+                    self.emit(vm.RETURNVARARG, self.proto.params + 1)
+                else:
+                    self.emit(vm.RETURNMIXED, base, len(prefix), self.proto.params + 1)
+            else:
+                self.compile_expr(last, multi=True)
+                if not prefix:
+                    self.emit(vm.RETURNRESULTS)
+                else:
+                    self.emit(vm.RETURNCALL, base, len(prefix))
             return
         compiled = [self.compile_expr(value) for value in values]
         base = self.reserve(len(compiled))
@@ -514,7 +551,7 @@ class FunctionCompiler:
                         self.emit(self.program.global_op(name), target)
                     else:
                         depth, parent_reg = free
-                        self.proto.captures.add((depth, parent_reg))
+                        self.add_capture((depth, parent_reg))
                         self.emit(vm.GETUP, target, depth, parent_reg)
         elif kind == "AstExprIndexName" or kind == "AstExprIndexExpr":
             table = self.compile_expr(node["expr"])

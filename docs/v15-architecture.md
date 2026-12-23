@@ -185,11 +185,12 @@ From `larpcorrupt/.../obfuscators/luraph_v15/vmmap.py` and `devirt.py`:
    `ARR[PC]`; second is an `if`). The if-tree is resolved per opcode value with
    comparisons against the opcode local.
 3. **Closure makers**: a function with ≥ 2 parameters whose second-visible
-   parameter (the *proto*) is indexed through itself (`P[P[k]]`); the VM closure
-   is built by an assignment `S, h = n, function(…) … end` directly in the
-   maker body; the VM closure is **vararg with no named args** and nested
-   directly inside the maker. The deobfuscator patches entry hooks at these
-   points and captures maker locals + proto data at run time.
+   parameter (the *proto*) is indexed through itself (`P[P[k]]`). In the
+   v15.2 shape, an outer method returns a factory and the factory returns the
+   vararg VM closure; caomod2077's `normalize152` converts that to the
+   one-level assignment form (`S, h = n, function(…) … end`). The emitter
+   also carries a `[2002]` one-level alias so larpcorrupt can consume the same
+   file directly. Entry hooks capture maker locals and proto data at run time.
 4. **Lifting**: `luasym.Interp` symbolically executes one iteration of the real
    dispatch loop per instruction, with operand arrays/helpers concrete (from
    the runtime dump) and registers symbolic. Handler bodies must therefore use
@@ -219,18 +220,35 @@ From `larpcorrupt/.../obfuscators/luraph_v15/vmmap.py` and `devirt.py`:
 
 ## 8. Clean-room implementation status
 
-The repository now includes a source compiler and emitter implementing the
+The repository includes a source compiler and emitter implementing the
 compatibility contract above with a fixed-width instruction array, a separate
 loader VM, encrypted payload reconstruction, lazy string pools, self-modifying
 constant operands, integrity traps, balanced/linear dispatch, and randomized
 identifiers. The legacy raw-bytecode emitter is preserved for regression tests.
 
-Verified locally with Luau and both public deobfuscators: constants and strings,
-arithmetic, tables, calls and multi-return values, varargs, conditionals,
-numeric and generic loops, method calls, and non-capturing nested functions.
-An unexecuted lazy-string branch also completes a constant-request round.
+Captured variables use per-register open boxes (`{[7]=registers,[6]=index}`)
+and the `box[7][box[6]]` access idiom. Closure sites pass either a new box for
+an immediate parent register or an existing box through the parent capture
+list. This preserves shared writes, recursive local functions, and independent
+invocations without the lifter's whole-frame `Upval((index, register))` path.
 
-Not implemented yet: general dynamic frame captures and recursive local
-function captures. These currently raise `CompileError`; stable constant
-captures are folded instead. The payload format and instruction encoding are
-clean-room designs, not a byte-for-byte copy of Luraph's proprietary format.
+Return lowering supports fixed values mixed with varargs and calls. A
+non-trailing expression is truncated to one value; a trailing vararg or call
+expands through packed return handlers so fixed values and nils are retained.
+
+The emitter contains the v15.2 `method → factory → VM closure` maker and a
+`[2002]` one-level compatibility maker. caomod2077 rewrites the former with
+`normalize152`; larpcorrupt uses the latter directly. Proto field `[9]` selects
+the normalized maker when `K.__MK0` exists and the compatibility maker
+otherwise.
+
+Verified locally with Luau and both public deobfuscators: constants and strings,
+arithmetic, tables, calls and multi-return values, fixed/vararg/call return
+lists, dynamic and recursive captures, nested captures, shared mutations,
+independent closure invocations, conditionals, numeric and generic loops,
+method calls, and nested functions. `tests/cases/` contains permanent fixtures
+and `tests/regression.py` runs them through both deobfuscators. An unexecuted
+lazy-string branch also completes a constant-request round.
+
+The payload format and instruction encoding remain clean-room designs, not a
+byte-for-byte copy of Luraph's proprietary 128-bias format.

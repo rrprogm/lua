@@ -41,6 +41,9 @@ GETUP = 37
 SETUP = 38
 CALLROOT = 39
 RETURNRESULTS = 40
+CLOSUREX = 41
+RETURNMIXED = 42
+RETURNCALL = 43
 
 OPERANDS = {
     HALT: 0,
@@ -84,6 +87,9 @@ OPERANDS = {
     SETUP: 3,
     CALLROOT: 0,
     RETURNRESULTS: 0,
+    CLOSUREX: 3,
+    RETURNMIXED: 3,
+    RETURNCALL: 2,
 }
 
 
@@ -124,9 +130,10 @@ HANDLERS = {
     EQ: _advance("regs[code[pc+1]]=regs[code[pc+2]]==regs[code[pc+3]]"),
     VARARG: _advance("regs[code[pc+1]]=select(code[pc+2],...)"),
     CLOSURE: _advance("regs[code[pc+1]]=fns[code[pc+2]]"),
+    CLOSUREX: _advance("regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{})"),
     GETRET: _advance("regs[code[pc+1]]=call_results[code[pc+2]]"),
-    GETUP: _advance("regs[code[pc+1]]=U[code[pc+2]][code[pc+3]]"),
-    SETUP: _advance("U[code[pc+2]][code[pc+3]]=regs[code[pc+1]]"),
+    GETUP: _advance("regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]]"),
+    SETUP: _advance("U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]]"),
     LOADNIL: _advance("regs[code[pc+1]]=nil"),
     LOADTRUE: _advance("regs[code[pc+1]]=true"),
     LOADFALSE: _advance("regs[code[pc+1]]=false"),
@@ -178,7 +185,7 @@ def render_dispatch(proto, program, handler_overrides=None, balanced=False, junk
     for op in used:
         if op not in handlers:
             raise ValueError("no handler for opcode %d" % op)
-    return_ops = {HALT, RETURN0, RETURN1, RETURN, RETURNVARARG, CALLROOT, RETURNRESULTS}
+    return_ops = {HALT, RETURN0, RETURN1, RETURN, RETURNVARARG, CALLROOT, RETURNRESULTS, RETURNMIXED, RETURNCALL}
     ordered = [op for op in used if op not in return_ops] + [op for op in used if op in return_ops]
     if balanced:
         def build(items):
@@ -193,7 +200,7 @@ def render_dispatch(proto, program, handler_overrides=None, balanced=False, junk
         parts = []
         for index, op in enumerate(ordered):
             handler = handlers[op]
-            if op in return_ops and index != len(ordered) - 1:
+            if op in return_ops:
                 handler = "do %s end" % handler
             kw = "if" if index == 0 else "elseif"
             parts.append("%s op==%d then %s" % (kw, op, handler))
