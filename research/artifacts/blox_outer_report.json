@@ -1,0 +1,63 @@
+{
+  "sample": {
+    "name": "Blox Fruit.lua",
+    "original_size": 646487,
+    "original_sha256": "6dd9eb35957f644934b3e7759dcc7b1c32ffb499a47f21504a0001dfc2d037f7",
+    "recovered_size": 191163,
+    "recovered_sha256": "4863cc8547cddd373e90656367305fb0b5587bc476f01482ce7e015e01012063"
+  },
+  "outer_decoder": {
+    "digit_bias": 33,
+    "digit_order": [2, 3, 0, 1, 4],
+    "word_encoding": "little_endian_u32",
+    "substitution_entries": 10,
+    "replacement_count": 35,
+    "outer_input_size": 479975,
+    "outer_input_sha256": "63d9fe3fcaa0c3e0e12c8f0f23148bd2c18adea1a62738e8cc752c9043d0c990",
+    "decoded_size": 383980,
+    "decoded_sha256": "995e0a5e5a0480b5cb0c458f7972528c1509756488049d1c1db6deaa4fd74a1b",
+    "in_place_buffer_size": 479975,
+    "in_place_buffer_sha256": "82a949a601ce80d6400db48a9e81aa4a9b89d4254f70cc4e89de201bfb8381e2",
+    "copy_slice_offset": 1240,
+    "copy_slice_size": 78582,
+    "copy_slice_sha256": "b47d96186af3437baf8f5741420b7a84bbc6a4e6540a949dedafcb9a29f3a6fb"
+  },
+  "dynamic_copy_observations": {
+    "note": "Scratch runtime boundary captures; the captured buffers are not included in this repository.",
+    "relations": [
+      {
+        "destination_size": 78582,
+        "source": "outer_buffer",
+        "source_offset": 1240,
+        "length": 78582,
+        "destination_sha256": "b47d96186af3437baf8f5741420b7a84bbc6a4e6540a949dedafcb9a29f3a6fb"
+      },
+      {
+        "destination_size": 400153,
+        "source_size": 10047,
+        "destination_offset": 147,
+        "source_offset": 0,
+        "length": 10047,
+        "source_sha256": "866ffb74652cdc0b7b0a0528784b66fd12fe103482eb03be74ebce84984fe4e2"
+      },
+      {
+        "destination_size": 295140,
+        "source_buffer_size": 400153,
+        "source_offset": 8902,
+        "length": 295140,
+        "destination_sha256": "0923bb2d366b121f80cf9d0e3b0469e7efdcba26d3d4e9393ff59f7697a056bb"
+      }
+    ]
+  },
+  "public_recovery_observation": {
+    "output_size": 191237,
+    "output_sha256": "feb38a2a02009a37a2109dc437f88a9c846c73eb27d4c67b3c89d4cd1662998a",
+    "reference_recovery_offset": 74,
+    "note": "The public output contains the reference recovery byte-for-byte after a 74-byte comment prefix. This is not a claim of byte-for-byte reproduction of the original obfuscated sample or full Luraph parity."
+  },
+  "unresolved": [
+    "The second-stage K2 generator and its invocation state.",
+    "The meaning of the 400153-byte and 295140-byte VM buffers beyond the recorded copy boundaries.",
+    "Payload serialization, prototype construction, VM loading, and encoder randomness."
+  ]
+}

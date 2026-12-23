@@ -26,4 +26,6 @@ python3 research/scripts/active/parse_archive_headers.py
 ```
 
 The second command prints the corrected header candidates and gaps; it does not
-execute Lua or modify artifacts.
+execute Lua or modify artifacts. For the optional second-sample static check,
+run `active/verify_blox_outer.py` with the caomod2077 `Blox Fruit.lua` path; it
+also does not execute Lua or modify artifacts.

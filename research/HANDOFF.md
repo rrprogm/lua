@@ -46,10 +46,11 @@ Other uploaded samples inspected during the work were:
 
 ## Recovered outer decoder
 
-The outer layer is a base-85-style 5-byte to 4-byte transform, not plain text.
-The captured input is 381,710 bytes (76,342 complete groups), and the output is
-305,368 bytes. For each group, subtract 38 from each input byte to obtain five
-digits in `0..84`, then accumulate in this exact digit order:
+For the speed sample, the outer layer is a base-85-style 5-byte to 4-byte
+transform, not plain text. The captured input is 381,710 bytes (76,342 complete
+groups), and the output is 305,368 bytes. For each group, subtract 38 from each
+input byte to obtain five digits in `0..84`, then accumulate in this exact digit
+order:
 
 ```text
 digit order: [4, 1, 0, 3, 2]
@@ -62,6 +63,52 @@ output_group = little_endian_u32(word)
 The complete 305,368-byte result is in `artifacts/decoded_payload.bin`; its
 entropy is approximately 7.9993, so it is still encrypted/encoded data. The
 offline verifier checks every group against `artifacts/outer_input.bin`.
+
+## Second sample: Blox Fruit outer decoder
+
+The caomod2077 reference clone also contains an exact original/recovered pair
+for `Blox Fruit.lua`:
+
+```text
+original:  646,487 bytes
+  SHA256: 6dd9eb35957f644934b3e7759dcc7b1c32ffb499a47f21504a0001dfc2d037f7
+recovered: 191,163 bytes
+  SHA256: 4863cc8547cddd373e90656367305fb0b5587bc476f01482ce7e015e01012063
+```
+
+Its `ti` payload is 479,839 bytes. The ten `Zi` substitutions produce 35
+replacements and a 479,975-byte outer input with SHA256
+`63d9fe3fcaa0c3e0e12c8f0f23148bd2c18adea1a62738e8cc752c9043d0c990`.
+This sample uses different outer-decoder parameters from the speed sample:
+subtract **33** from each input byte and accumulate digits in exact order
+**[2, 3, 0, 1, 4]**, again writing little-endian 32-bit words modulo `2^32`.
+The complete decoded payload is 383,980 bytes with SHA256
+`995e0a5e5a0480b5cb0c458f7972528c1509756488049d1c1db6deaa4fd74a1b`.
+The decoded prefix occupies the first 383,980 bytes of the in-place buffer; the
+remaining 95,995 bytes are the unchanged outer-input tail. The resulting
+479,975-byte buffer has SHA256
+`82a949a601ce80d6400db48a9e81aa4a9b89d4254f70cc4e89de201bfb8381e2`.
+
+Scratch runtime boundary captures established these exact copy relations:
+
+```text
+78,582-byte destination = outer_buffer[1240 : 1240+78,582]
+400,153-byte buffer[147 : 147+10,047] = 10,047-byte source buffer
+295,140-byte destination = 400,153-byte buffer[8902 : 8902+295,140]
+```
+
+The first destination is exactly `decoded_payload[1240:1240+78582]`, with
+SHA256 `b47d96186af3437baf8f5741420b7a84bbc6a4e6540a949dedafcb9a29f3a6fb`.
+The captured buffers are not included in this repository; their later contents
+changed, and these relations do not identify either buffer as `K1` or `K2`.
+`artifacts/blox_outer_report.json` records the compact values and hashes.
+
+The public larpcorrupt recovery produced a 191,237-byte file containing the
+191,163-byte reference recovery byte-for-byte after a 74-byte comment prefix.
+That is an observed comparison against the recovered reference, **not** a claim
+of byte-for-byte reproduction of the original obfuscated sample or full Luraph
+parity. Exact reproduction still requires the isolated original-sample byte
+comparison described below.
 
 ## First XOR layer and RC4
 
@@ -253,13 +300,17 @@ python3 research/verify_research.py
 python3 research/scripts/active/parse_archive_headers.py
 python3 research/scripts/active/verify_static_payload.py \
   /path/to/Deobfuscator-Luraph-V15/sample/+1\ Speed\ Keyboard\ Escape.lua
+python3 research/scripts/active/verify_blox_outer.py \
+  /path/to/Deobfuscator-Luraph-V15/sample/Blox\ Fruit.lua
 ```
 
 The offline verifier checks the packed buffer hashes, outer decoder, RC4
 regeneration, XOR relations, stage-one composition, `ur` recurrence, and every
 general block solution. A successful run starts with `OK` and reports the number
-of checks. The static verifier additionally requires the original reference
-sample, which is not included in this research bundle.
+of checks. The two optional static verifiers additionally require their original
+reference samples, which are not included in this research bundle. The Blox
+verifier checks the sample-specific digit bias and digit order rather than
+assuming the speed sample's parameters apply to every encoding.
 
 The source project's existing tests were run in PR #1 with:
 

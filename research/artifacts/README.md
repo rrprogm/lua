@@ -54,6 +54,9 @@ contents.
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian
   varint interpretation; retained only as provenance.
+- `blox_outer_report.json` — compact second-sample decoder parameters, hashes,
+  copy-boundary observations, and parity caveats. The Blox sample and its bulk
+  runtime captures are not included.
 - `prefixes.out` — captured read/write prefix observations.
 - `proto23_arrays.json`, `live23_arrays.json` — prototype/live VM array
   comparisons. The live-versus-dump delta is contaminated by the deobfuscator
