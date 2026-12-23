@@ -1,0 +1,32 @@
+keys ['8', '9', '10', '18', '28', '23', '6', '132', '4', '11', '20', '24', '17', '1', '16', '29', '5', '15', '12', '3', '21', '13', '7', '25', '26', 't2827', '19', '2', '14', '22']
+program loaded 0.7477126121520996
+KEY 8 entry 114 87 nodes 129 modes [114, 204, 209, 52] time 0.02
+KEY 9 entry 114 1 nodes 94 modes [114, 204, 52] time 0.01
+KEY 10 entry 114 1 nodes 23 modes [114, 204, 209] time 0.0
+KEY 18 entry 114 12 nodes 149 modes [114, 204, 52] time 0.03
+KEY 28 entry 114 3501 nodes 3495 modes [114, 204, 209, 52] time 0.88
+KEY 23 entry 114 241 nodes 34 modes [114, 204, 52] time 0.01
+KEY 6 entry 114 24 nodes 61 modes [114, 204, 52] time 0.01
+KEY 132 entry 114 23 nodes 16 modes [114, 204, 209] time 0.0
+KEY 4 entry 114 368 nodes 311 modes [114, 204, 209, 52] time 0.04
+KEY 11 entry 114 25 nodes 24 modes [114, 204, 52] time 0.0
+KEY 20 entry 114 1 nodes 14 modes [114, 204, 52] time 0.0
+KEY 24 entry 114 1 nodes 1311 modes [114, 204, 209, 52] time 0.11
+KEY 17 entry 114 47 nodes 45 modes [114, 204, 209] time 0.01
+KEY 1 entry 114 1 nodes 12 modes [114] time 0.0
+KEY 16 entry 114 2 nodes 8 modes [114, 204] time 0.0
+KEY 29 entry 114 107 nodes 107 modes [114, 204, 52] time 0.01
+KEY 5 entry 114 1 nodes 235 modes [114, 204, 209, 52] time 0.02
+KEY 15 entry 114 71 nodes 58 modes [114, 204, 209, 52] time 0.01
+KEY 12 entry 114 15 nodes 15 modes [114, 204, 52] time 0.0
+KEY 3 entry 114 72 nodes 120 modes [114, 204, 209, 52] time 0.02
+KEY 21 entry 114 495 nodes 528 modes [114, 204, 209] time 0.08
+KEY 13 entry 114 1 nodes 18 modes [114, 204, 209] time 0.0
+KEY 7 entry 114 11 nodes 22 modes [114, 204, 209] time 0.0
+KEY 25 entry 114 667 nodes 592 modes [114, 204, 209, 52] time 0.07
+KEY 26 entry 114 97 nodes 199 modes [114, 204, 209, 52] time 0.04
+KEY t2827 entry 114 54 nodes 22 modes [114, 204, 52] time 0.01
+KEY 19 entry 114 530 nodes 563 modes [114, 204, 52] time 0.09
+KEY 2 entry 114 62 nodes 110 modes [114, 204, 209] time 0.02
+KEY 14 entry 114 37 nodes 48 modes [114, 204, 209, 52] time 0.01
+KEY 22 entry 114 1 nodes 3 modes [114] time 0.0
