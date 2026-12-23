@@ -67,7 +67,7 @@ def lua_long_string(data):
     for count in range(32):
         equals = "=" * count
         closing = "]" + equals + "]"
-        if closing not in text:
+        if (text + closing).find(closing) == len(text):
             return "[" + equals + "[" + text + closing
     raise ValueError("could not find a safe long-bracket delimiter")
 

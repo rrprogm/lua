@@ -56,9 +56,31 @@ local v,f
 local result={}
 for p=1,count do
 local code={}
+local numeric_mode,numeric_entry,numeric_L,numeric_K,numeric_o
 """ + _VARINT + """local n=v
+if n==2147483647 then
+""" + _VARINT + """numeric_mode=v
+""" + _VARINT + """numeric_entry=v
+""" + _VARINT + """local array_count=v
+numeric_L={}
+numeric_K={}
+numeric_o={}
+for i=1,array_count do
+""" + _VARINT + """numeric_L[i]=v
+end
+for i=1,array_count do
+""" + _VARINT + """numeric_K[i]=v
+end
+for i=1,array_count do
+""" + _VARINT + """code[i]=v
+end
+for i=1,array_count do
+""" + _VARINT + """numeric_o[i]=v
+end
+else
 for i=1,n do
 """ + _VARINT + """code[i]=v
+end
 end
 local constants={}
 local lazy={}
@@ -114,7 +136,15 @@ local vararg=string.byte(text,pos)
 pos+=1
 """ + _VARINT + """local depth=v
 """ + _VARINT + """local reg_count=v
-result[p]={[1]=2,[2]=code,[3]=constants,[4]=params,[5]=vararg,[6]=depth,[7]=reg_count}
+local proto={[1]=2,[2]=code,[3]=constants,[4]=params,[5]=vararg,[6]=depth,[7]=reg_count}
+if numeric_mode then
+proto[10]=numeric_L
+proto[11]=numeric_K
+proto[13]=numeric_o
+proto[14]=numeric_mode
+proto[15]=numeric_entry
+end
+result[p]=proto
 end
 return result
 end"""

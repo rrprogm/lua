@@ -64,6 +64,16 @@ class OuterCodecTests(unittest.TestCase):
         self.assertEqual(decoded, crypto.encrypt_payload(program, lazy_strings=False))
         self.assertEqual(crypto.decode_payload(decoded)[0]["constants"], ["hello", 42.0])
 
+    def test_long_bracket_delimiter_handles_boundary_brackets(self):
+        for data in (b"abc]", b"abc]=", b"abc]]", b"abc]=]="):
+            literal = outer.lua_long_string(data)
+            match = re.match(r"\[(=*)\[", literal)
+            self.assertIsNotNone(match)
+            closing = "]" + match.group(1) + "]"
+            end = literal.index(closing, match.end())
+            self.assertEqual(literal[match.end():end].encode("ascii"), data)
+            self.assertEqual(end + len(closing), len(literal))
+
     def test_randomizer_preserves_long_bracket_payloads(self):
         literal = outer.lua_long_string(b"LPH%code]==]more")
         source = "Payload=" + literal + "\nlocal code=1"

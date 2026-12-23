@@ -41,6 +41,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="emit with the self-hosted runtime decoder (default: enabled)")
     parser.add_argument("--luraph-outer", action=argparse.BooleanOptionalAction, default=True, help="use the Luraph LPH% outer payload transform (default: enabled)")
+    parser.add_argument("--numeric-vm", action="store_true", help="emit numeric L/K/q/o program arrays")
     args = parser.parse_args()
 
     luau_ast = os.environ.get("LUAU_AST")
@@ -62,7 +63,7 @@ def main():
         obfuscated = tmp / "obfuscated.lua"
         program = compile_file(str(case), luau_ast)
         obfuscated.write_text(
-            emit_program(program, anti_devirt=True, self_host=args.self_host, luau_ast=luau_ast, luraph_outer=args.luraph_outer),
+            emit_program(program, anti_devirt=True, self_host=args.self_host, luau_ast=luau_ast, luraph_outer=args.luraph_outer, numeric_vm_enabled=args.numeric_vm),
             encoding="utf-8",
         )
 

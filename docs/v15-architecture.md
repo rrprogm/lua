@@ -262,7 +262,10 @@ The default outer payload implements the verified `LPH%` five-byte base-85-style
 transform and its loader decoder. The inner payload format and instruction
 encoding remain clean-room designs, not a byte-for-byte copy of Luraph's
 proprietary 128-bias format. `--no-luraph-outer` selects the previous outer
-representation.
+representation. The experimental `--numeric-vm` backend stores instructions in
+parallel `L/K/q/o` arrays with one PC slot per instruction and supports numeric
+payload round trips; its opcode assignments and serialization are still
+clean-room formats rather than byte-identical Luraph output.
 
 The optional `anti_devirt` emitter mode adds a transient root-prototype value
 to register 1 and clears it before dispatch in both program VM makers. It is

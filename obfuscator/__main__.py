@@ -26,9 +26,12 @@ def main(argv=None):
     ap.add_argument("--anti-devirt", action="store_true", help="enable deobfuscator-compatible anti-devirtualization register prologues")
     ap.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="compile the payload decoder, verifier and lazy-string decoder into loader VM protos (default: enabled)")
     ap.add_argument("--luraph-outer", action=argparse.BooleanOptionalAction, default=True, help="encode the payload with the verified Luraph LPH% outer transform (default: enabled)")
+    ap.add_argument("--numeric-vm", action="store_true", help="store program instructions in numeric L/K/q/o arrays (experimental)")
     args = ap.parse_args(argv)
 
     if args.bytecode:
+        if args.numeric_vm:
+            ap.error("--numeric-vm requires Lua source input")
         code = [int(x) for x in args.bytecode.split(",") if x.strip()]
         src = emitter.obfuscate(code)
         size = len(code)
@@ -50,6 +53,7 @@ def main(argv=None):
             self_host=args.self_host,
             luau_ast=args.luau_ast,
             luraph_outer=args.luraph_outer and not args.no_encrypt,
+            numeric_vm_enabled=args.numeric_vm,
         )
         size = len(program.protos[program.root].instructions) * 4
     else:

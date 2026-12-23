@@ -4,6 +4,7 @@ import copy
 from . import crypto
 from . import ir
 from . import obfuscation
+from . import numeric_vm
 from . import outer as outer_codec
 from . import payload as payload_codec
 from . import protections
@@ -320,7 +321,7 @@ def self_host_entry(outer=False):
         "local decoded=decode(K,%s)" % payload,
         "for i=1,#decoded do",
         "local proto=decoded[i]",
-        "if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end",
+        "if proto[14] then proto[9]=K[2002] elseif K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end",
         "K[999+i]=proto",
         "end",
         "local loader=K[2001](K,K[1501],nil)",
@@ -329,7 +330,7 @@ def self_host_entry(outer=False):
     return lines
 
 
-def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None, luraph_outer=True, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None, luraph_outer=True, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER, numeric_vm_enabled=False):
     if self_host and not encrypt:
         raise ValueError("self_host requires an encrypted payload")
     if luraph_outer and not encrypt:
@@ -337,25 +338,40 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
     if self_modifying:
         program = protections.apply_self_modifying(program)
     materialized = [materialize_proto(program, index) for index in range(len(program.protos))]
+    if numeric_vm_enabled:
+        for proto in materialized:
+            numeric_vm.encode_proto(proto)
     payload_program = copy.deepcopy(program)
     for index, proto in enumerate(materialized):
         payload_program.protos[index].instructions = proto.instructions
+        if numeric_vm_enabled:
+            payload_program.protos[index].numeric = copy.deepcopy(proto.numeric)
     combined = ir.Proto(instructions=[ins for proto in materialized for ins in proto.instructions])
+    handler_overrides = {
+        vm.CLOSUREX: closure_handler(program),
+        vm.CALLTAIL: dynamic_call_handler(program),
+        vm.GETUP: "regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]];pc+=4",
+        vm.SETUP: "U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]];pc+=4",
+        vm.RETURNMIXED: mixed_return_handler(program),
+        vm.RETURNCALL: mixed_return_handler(program, call=True),
+        **protections.handler_overrides(self_modifying),
+    }
     dispatch = vm.render_dispatch(
         combined,
         program,
         balanced=balanced,
         junk=junk,
-        handler_overrides={
-            vm.CLOSUREX: closure_handler(program),
-            vm.CALLTAIL: dynamic_call_handler(program),
-            vm.GETUP: "regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]];pc+=4",
-            vm.SETUP: "U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]];pc+=4",
-            vm.RETURNMIXED: mixed_return_handler(program),
-            vm.RETURNCALL: mixed_return_handler(program, call=True),
-            **protections.handler_overrides(self_modifying),
-        },
+        handler_overrides=handler_overrides,
     )
+    numeric_dispatch = None
+    if numeric_vm_enabled:
+        numeric_dispatch = numeric_vm.render_dispatch(
+            combined,
+            program,
+            balanced=balanced,
+            junk=junk,
+            handler_overrides=handler_overrides,
+        )
     parts = [HEADER, "", "return setmetatable({"]
     for key, value in GLOBALS + LOADER_GLOBALS:
         parts.append("[%d]=%s," % (key, value))
@@ -386,11 +402,47 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
                 parts.append("[3001]=%s," % payload_codec.lazy_index_function())
     else:
         for index, proto in enumerate(materialized):
-            parts.append("[%d]=%s," % (proto_key(index), proto_lua(proto)))
+            encoded = numeric_vm.proto_lua(proto) if numeric_vm_enabled else proto_lua(proto)
+            parts.append("[%d]=%s," % (proto_key(index), encoded))
     if self_host:
         parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer, outer_subtract, outer_digit_order))
     else:
         parts.extend(loader_maker_parts(program))
+    if numeric_vm_enabled:
+        compatibility_maker = [
+            "[%d]=function(K,P,U)" % (maker_key() + 2),
+            "local VL=P[10] or {}",
+            "local VK=P[11] or {}",
+            "local VQ=P[2]",
+            "local VO=P[13] or {}",
+            "local const=P[3]",
+            "local original_tostring=tostring",
+            "local call_results={}",
+            "local S,h",
+            "S,h=1,function(...)",
+            program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
+            "local pc=P[15] or 1",
+            numeric_dispatch,
+            "end",
+            "return h",
+            "end,",
+        ]
+    else:
+        compatibility_maker = [
+            "[%d]=function(K,P,U)" % (maker_key() + 2),
+            "local code=P[P[1]]",
+            "local const=P[3]",
+            "local original_tostring=tostring",
+            "local call_results={}",
+            "local S,h",
+            "S,h=1,function(...)",
+            program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
+            "local pc=1",
+            dispatch,
+            "end",
+            "return h",
+            "end,",
+        ]
     parts.extend([
         "[%d]=function(K,A,B,C,D,E,F,G)" % maker_key(),
         "local P={A,B,C,D,E,F,G}",
@@ -406,19 +458,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "end",
         "end",
         "end,",
-        "[%d]=function(K,P,U)" % (maker_key() + 2),
-        "local code=P[P[1]]",
-        "local const=P[3]",
-        "local original_tostring=tostring",
-        "local call_results={}",
-        "local S,h",
-        "S,h=1,function(...)",
-        program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
-        "local pc=1",
-        dispatch,
-        "end",
-        "return h",
-        "end,",
+    ] + compatibility_maker + [
         "%s=function(K)" % entry_name,
     ])
     if self_host:
@@ -431,7 +471,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         if encrypt:
             parts.append(payload_codec.decoder_entry(anti_tamper=integrity, outer=luraph_outer))
         else:
-            parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
+            parts.append("for i=0,%d do local proto=K[1000+i];if proto[14] then proto[9]=K[2002] elseif K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end end" % (len(materialized) - 1))
         parts.extend([
             "local loader=K[2001](K,K[1500],nil)",
             "return loader",

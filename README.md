@@ -25,6 +25,9 @@ obfuscator, developed against the public deobfuscation projects:
   one-level compatibility maker for larpcorrupt.
 - Versioned binary prototype serialization inside an encrypted `LPH:` payload,
   wrapped in the verified Luraph `LPH%` outer base-85-style transform by default.
+- Experimental `--numeric-vm` output with parallel numeric `L/K/q/o` instruction
+  arrays, one PC slot per instruction, numeric payload round trips, and the same
+  runtime semantics as the fixed-width backend.
 - Lazy per-string decryption through a metatable `__index` decoder and caching.
 - Self-modifying `LOADK` operands with in-place decode and re-dispatch.
 - Self-hosted runtime support: the outer and payload decoders, checksum
@@ -60,6 +63,7 @@ python3 -m obfuscator input.lua -o output.lua --no-randomize
 python3 -m obfuscator input.lua -o output.lua --anti-devirt
 python3 -m obfuscator input.lua -o output.lua --no-self-host
 python3 -m obfuscator input.lua -o output.lua --no-luraph-outer
+python3 -m obfuscator input.lua -o output.lua --numeric-vm
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
 
@@ -92,7 +96,9 @@ errors. `tests/strong_parity.py` repeats that matrix with every protection
 enabled and additionally executes each deobfuscated program, requiring the
 original stdout from the obfuscated and the restored code alike. Both
 scripts default to the self-hosted runtime; pass `--no-self-host` to check
-the legacy plaintext decoder path as well. `LARPCORRUPT`, `CAOMOD2077`,
+the legacy plaintext decoder path as well. Pass `--numeric-vm` to
+`tests/strong_parity.py` to run the same matrix against numeric-array output.
+`LARPCORRUPT`, `CAOMOD2077`,
 `LUAU_BIN`, and `LUAU_AST` can override the default tool locations. Add
 `--loaders` to `tests/roundtrip.py` to lift loader VMs in larpcorrupt as
 well.
@@ -115,7 +121,10 @@ base-85-style transform, including the captured digit ordering and little-endian
 use fixed-width slots and a custom format rather than copying Luraph's
 proprietary 128-bias encoding. This is not yet a byte-for-byte copy of the
 complete proprietary format; `--no-luraph-outer` retains the previous outer
-representation for compatibility testing.
+representation for compatibility testing. `--numeric-vm` changes the program
+instruction storage to parallel numeric arrays, but its opcode assignments and
+payload serialization remain clean-room formats; it is not a byte-for-byte copy
+of Luraph's complete proprietary format.
 
 See `docs/v15-architecture.md` for the sample/deobfuscator compatibility
 notes.

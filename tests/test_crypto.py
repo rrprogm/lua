@@ -1,6 +1,6 @@
 import unittest
 
-from obfuscator import crypto, ir, obfuscation, protections, vm
+from obfuscator import crypto, ir, numeric_vm, obfuscation, protections, vm
 
 
 class CryptoTests(unittest.TestCase):
@@ -22,6 +22,15 @@ class CryptoTests(unittest.TestCase):
         decoded = crypto.decode_payload(payload)
         self.assertEqual(decoded[0]["constants"], ["hello", 42.0])
         self.assertEqual(decoded[0]["code"], [vm.LOADK, 1, 1, 0, vm.RETURN, 1, 1, 0])
+
+    def test_numeric_payload_round_trip(self):
+        program = self.program()
+        numeric_vm.encode_program(program)
+        payload = crypto.encrypt_payload(program, lazy_strings=True)
+        decoded = crypto.decode_payload(payload)
+        self.assertEqual(decoded[0]["numeric"]["mode"], numeric_vm.MODE)
+        self.assertEqual(decoded[0]["numeric"]["q"], [vm.LOADK, vm.RETURN])
+        self.assertEqual(decoded[0]["constants"], ["hello", 42.0])
 
     def test_checksum_detects_payload_change(self):
         payload = crypto.encrypt_payload(self.program())
