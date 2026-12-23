@@ -35,6 +35,56 @@ def encode_outer(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDE
     return bytes(out)
 
 
+def _substitution_table(substitutions):
+    table = {}
+    for key, value in substitutions.items():
+        if isinstance(key, int):
+            key = bytes((key,))
+        if not isinstance(key, bytes) or len(key) != 1:
+            raise ValueError("outer substitution keys must be one byte")
+        if not isinstance(value, bytes) or not value:
+            raise ValueError("outer substitution values must be nonempty bytes")
+        table[key] = value
+    return table
+
+
+def apply_substitutions(data, substitutions):
+    table = _substitution_table(substitutions)
+    out = bytearray()
+    for value in data:
+        replacement = table.get(bytes((value,)))
+        if replacement is None:
+            out.append(value)
+        else:
+            out.extend(replacement)
+    return bytes(out)
+
+
+def compress_substitutions(data, substitutions):
+    table = _substitution_table(substitutions)
+    reverse = {}
+    for key, value in table.items():
+        if value in reverse and reverse[value] != key:
+            raise ValueError("outer substitution values must be unique")
+        reverse[value] = key
+    ordered = sorted(reverse.items(), key=lambda item: len(item[0]), reverse=True)
+    out = bytearray()
+    position = 0
+    while position < len(data):
+        for replacement, key in ordered:
+            if data.startswith(replacement, position):
+                out.extend(key)
+                position += len(replacement)
+                break
+        else:
+            out.append(data[position])
+            position += 1
+    compressed = bytes(out)
+    if apply_substitutions(compressed, table) != data:
+        raise ValueError("outer substitutions are ambiguous")
+    return compressed
+
+
 def decode_outer(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER, length=None):
     _validate(subtract, digit_order)
     if len(data) % 5:
@@ -55,15 +105,41 @@ def decode_outer(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDE
     return bytes(out)
 
 
-def wrap_payload(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER):
-    return PREFIX + encode_outer(data, subtract, digit_order)
+def wrap_payload(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER, substitutions=None, pad=True):
+    encoded = encode_outer(data, subtract, digit_order, pad=pad)
+    if substitutions is not None:
+        encoded = compress_substitutions(encoded, substitutions)
+    return PREFIX + encoded
+
+
+def decode_wrapped_payload(data, subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER, substitutions=None, length=None):
+    if not data.startswith(PREFIX):
+        raise ValueError("wrapped payload must start with LPH%")
+    encoded = data[len(PREFIX):]
+    if substitutions is not None:
+        encoded = apply_substitutions(encoded, substitutions)
+    return decode_outer(encoded, subtract, digit_order, length=length)
+
+
+def _quote_bytes(data):
+    return '"' + "".join("\\%03d" % byte for byte in data) + '"'
+
+
+def lua_substitution_table(substitutions):
+    table = _substitution_table(substitutions)
+    entries = []
+    for key, value in sorted(table.items()):
+        entries.append("[%s]=%s" % (_quote_bytes(key), _quote_bytes(value)))
+    return "{%s}" % ",".join(entries)
 
 
 def lua_long_string(data):
     try:
         text = data.decode("ascii")
-    except UnicodeDecodeError as error:
-        raise ValueError("long-bracket payload must be ASCII") from error
+    except UnicodeDecodeError:
+        return _quote_bytes(data)
+    if any(byte < 32 or byte > 126 for byte in data):
+        return _quote_bytes(data)
     for count in range(32):
         equals = "=" * count
         closing = "]" + equals + "]"
@@ -72,14 +148,28 @@ def lua_long_string(data):
     raise ValueError("could not find a safe long-bracket delimiter")
 
 
-def decoder_function(subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER):
+def decoder_function(subtract=DEFAULT_SUBTRACT, digit_order=DEFAULT_DIGIT_ORDER, with_substitutions=False):
     _validate(subtract, digit_order)
     lines = [
         "function(K,s)",
         "local data=string.sub(s,5)",
+    ]
+    if with_substitutions:
+        lines.extend([
+            "if K.OuterSubstitutions then",
+            "local expanded={}",
+            "for i=1,#data do",
+            "local key=string.sub(data,i,i)",
+            "local replacement=K.OuterSubstitutions[key]",
+            "if replacement then expanded[#expanded+1]=replacement else expanded[#expanded+1]=key end",
+            "end",
+            "data=table.concat(expanded)",
+            "end",
+        ])
+    lines.extend([
         "local out={}",
         "for p=1,#data,5 do",
-    ]
+    ])
     for index in range(5):
         lines.append("local d%d=string.byte(data,p+%d)-%d" % (index, index, subtract))
     lines.append("local word=0")

@@ -259,9 +259,12 @@ deobfuscators while rejecting recovery-error stubs. An unexecuted lazy-string
 branch also completes a constant-request round.
 
 The default outer payload implements the verified `LPH%` five-byte base-85-style
-transform and its loader decoder. The inner payload format and instruction
-encoding remain clean-room designs, not a byte-for-byte copy of Luraph's
-proprietary 128-bias format. `--no-luraph-outer` selects the previous outer
+transform and its loader decoder. The optional substitution layer reversibly
+reproduces the preserved speed and Blox raw `LPH%` payloads and their distinct
+outer decoder parameters. The inner payload format and instruction encoding
+remain clean-room designs, not a byte-for-byte copy of Luraph's proprietary
+128-bias format. `docs/reference-corpus.md` records the metadata-only sample
+inventory; its original samples declare v15.0, not v15.2. `--no-luraph-outer` selects the previous outer
 representation. The experimental `--numeric-vm` backend stores instructions in
 parallel `L/K/q/o` arrays with one PC slot per instruction and supports numeric
 payload round trips; its opcode assignments and serialization are still

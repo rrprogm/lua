@@ -168,10 +168,10 @@ return value
 end"""
 
 
-def compile_runtime(luau_ast, include_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
+def compile_runtime(luau_ast, include_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER, outer_with_substitutions=False):
     functions = [_BOOTSTRAP, _LAZY]
     if include_outer:
-        functions.append(outer_codec.decoder_function(outer_subtract, outer_digit_order))
+        functions.append(outer_codec.decoder_function(outer_subtract, outer_digit_order, with_substitutions=outer_with_substitutions))
     source = "return " + ",".join(functions)
     program = compile_ast(parse_text(source, luau_ast))
     expected = 4 if include_outer else 3

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "roots": {
+    "caomod2077": "caomod2077 reference clone",
+    "larpcorrupt": "larpcorrupt reference clone"
+  },
+  "samples": [
+    {
+      "id": "speed",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/+1 Speed Keyboard Escape.lua", "size": 543742, "sha256": "d317134b7056cc2e39ca598620fc3eeb67b01f9ad5ac5fb46c1871895918490c"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/+1 Speed Keyboard Escape.lua", "size": 185481, "sha256": "c1015ed64d7987897518c45510490c4e2e64d5b65f2efcf4e18521006b07c82e"}
+    },
+    {
+      "id": "blox",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/Blox Fruit.lua", "size": 646487, "sha256": "6dd9eb35957f644934b3e7759dcc7b1c32ffb499a47f21504a0001dfc2d037f7"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/Blox Fruit.lua", "size": 191163, "sha256": "4863cc8547cddd373e90656367305fb0b5587bc476f01482ce7e015e01012063"}
+    },
+    {
+      "id": "hello",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/5ae248d6527b5c01.lua", "size": 170950, "sha256": "91c6950ae3f0220abc35fc6a03b267359ff28fba0050baf6523ab5a227016d65"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/5ae248d6527b5c01.lua", "size": 15, "sha256": "b80792336156c7b0f7fe02eeef24610d2d52a10d1810397744471d1dc5738180"}
+    },
+    {
+      "id": "vm-like",
+      "version": "15.0",
+      "original": {"root": "larpcorrupt", "path": "Deobfuscator/samples/001_vm_like_dispatch-obfuscated.lua", "size": 235822, "sha256": "838a5ec65dde4b22399d88b4dc86d6c87dcdb6c1fe18f3c8dc54cd1b366af925"},
+      "recovered": {"root": "larpcorrupt", "path": "Deobfuscator/samples/output/001_vm_like_dispatch-obfuscated.lua", "size": 706, "sha256": "f0ea2d6b0714dcee1dec4660e45e639d1b24c1fe918705bb1981b0ff4af28718"}
+    },
+    {
+      "id": "9eccab05cff67267",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/9eccab05cff67267.lua", "size": 222134, "sha256": "f5a85ff0e6cc0be129520282ebbed502dcb5d60f942612b7bfa53045282bd3b6"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/9eccab05cff67267.lua", "size": 287446, "sha256": "23fcc43eaf96033124ebfca0a269a707005e8bcc8e57f5c3eeb32c77b7ddf060"}
+    },
+    {
+      "id": "grow-a-garden-2",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/Grow A Garden 2 (1).lua", "size": 645915, "sha256": "dfa08e0c15c2efa9d74c02e8cd9165444f09a8bea81e4a788e110e6d19856117"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/Grow A Garden 2 (1).lua", "size": 224440, "sha256": "422d657783c8931257403cd325625269fa106ca23d0cd5e576c0ececdb18d7c5"}
+    },
+    {
+      "id": "grow-a-garden",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/Grow a Garden.lua", "size": 804323, "sha256": "7a9268d67fc2de1a2c0713a39de3f8344bb064990565a7cd695bdc9cb453975b"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/Grow a Garden.lua", "size": 303811, "sha256": "8ffff96dd9fbcdd82203666243274aea9f6473f6ca33ac7ce6631896eb4d8d2b"}
+    },
+    {
+      "id": "jump-for-animals",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/JumpForAnimals.lua", "size": 503353, "sha256": "f057a69b2c3b08e4e111225cd3ab98247fe0a50425a0f18eff13220be4af455d"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/JumpForAnimals.lua", "size": 159967, "sha256": "e5ed6baa49290bf6c5e25072b35940424c8f75ec5e96b6e67d427b609304f636"}
+    },
+    {
+      "id": "ride-a-pet",
+      "version": "15.0",
+      "original": {"root": "caomod2077", "path": "sample/RideAPet.lua", "size": 397458, "sha256": "f9b43641f902afefdfd2104bee1d8fc99af6a2b395e9c336ad50116ba1c068a0"},
+      "recovered": {"root": "caomod2077", "path": "sample/output/RideAPet.lua", "size": 112939, "sha256": "9053791151a4e4f267409fbc5b9d30c50ae121a78c884f90b89a26de94d50a3b"}
+    }
+  ],
+  "notes": [
+    "Every original sample in this manifest declares Luraph Obfuscator v15.0.",
+    "The manifest contains metadata only; sample contents and bulk traces are not committed.",
+    "v15.2 samples remain a separate parity target and must not be inferred from these v15.0 pairs."
+  ]
+}

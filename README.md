@@ -24,7 +24,10 @@ obfuscator, developed against the public deobfuscation projects:
 - A separate loader VM, a v15.2 two-level program maker, and an equivalent
   one-level compatibility maker for larpcorrupt.
 - Versioned binary prototype serialization inside an encrypted `LPH:` payload,
-  wrapped in the verified Luraph `LPH%` outer base-85-style transform by default.
+  wrapped in the verified Luraph `LPH%` outer base-85-style transform by default,
+  with optional reversible per-byte substitution framing for reference samples.
+- Metadata-only reference corpus manifest with original/recovered sizes, hashes,
+  and explicit v15.0 version labels; see `docs/reference-corpus.md`.
 - Experimental `--numeric-vm` output with parallel numeric `L/K/q/o` instruction
   arrays, one PC slot per instruction, numeric payload round trips, and the same
   runtime semantics as the fixed-width backend.
@@ -68,6 +71,7 @@ python3 -m obfuscator input.lua -o output.lua --no-self-host
 python3 -m obfuscator input.lua -o output.lua --no-luraph-outer
 python3 -m obfuscator input.lua -o output.lua --numeric-vm
 python3 -m obfuscator input.lua -o output.lua --reference-vm
+python3 -m obfuscator input.lua -o output.lua --luraph-version 15.0
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
 
@@ -121,7 +125,9 @@ shadowed by generated VM locals.
 
 The default outer payload uses the verified Luraph `LPH%` marker and five-byte
 base-85-style transform, including the captured digit ordering and little-endian
-32-bit output words. The inner instruction set and payload serialization still
+32-bit output words. The outer codec also supports reversible per-byte
+substitution framing; both preserved speed and Blox raw payloads round-trip
+exactly at this layer. The inner instruction set and payload serialization still
 use fixed-width slots and a custom format rather than copying Luraph's
 proprietary 128-bias encoding. This is not yet a byte-for-byte copy of the
 complete proprietary format; `--no-luraph-outer` retains the previous outer

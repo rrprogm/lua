@@ -1,5 +1,6 @@
 """Emitter for programs compiled to the fixed-width register VM."""
 import copy
+import re
 
 from . import crypto
 from . import ir
@@ -11,7 +12,7 @@ from . import payload as payload_codec
 from . import protections
 from . import runtime as runtime_codec
 from . import vm
-from .emitter import HEADER, GLOBALS
+from .emitter import GLOBALS
 
 LOADER_GLOBALS = [
     (11, "table.create"),
@@ -28,6 +29,12 @@ LOADER_GLOBALS = [
 
 OUTER_DECODER_KEY = 3004
 REFERENCE_MAKER_KEY = 2003
+
+
+def version_header(version):
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", version):
+        raise ValueError("invalid Luraph version label")
+    return "-- This file was protected using Luraph Obfuscator v%s [https://lura.ph/]" % version
 
 
 def lua_value(value):
@@ -245,12 +252,13 @@ def runtime_proto_lua(proto):
     )
 
 
-def self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
+def self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER, outer_with_substitutions=False):
     compiled = runtime_codec.compile_runtime(
         luau_ast,
         include_outer=luraph_outer,
         outer_subtract=outer_subtract,
         outer_digit_order=outer_digit_order,
+        outer_with_substitutions=outer_with_substitutions,
     )
     runtime_program, bootstrap, lazy = compiled[:3]
     root_loader = runtime_codec.root_loader_proto()
@@ -332,13 +340,15 @@ def self_host_entry(outer=False):
     return lines
 
 
-def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None, luraph_outer=True, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER, numeric_vm_enabled=False, reference_vm_enabled=False):
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None, luraph_outer=True, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER, numeric_vm_enabled=False, reference_vm_enabled=False, outer_substitutions=None, header_version="15.2"):
     if self_host and not encrypt:
         raise ValueError("self_host requires an encrypted payload")
     if luraph_outer and not encrypt:
         raise ValueError("luraph_outer requires an encrypted payload")
     if numeric_vm_enabled and reference_vm_enabled:
         raise ValueError("numeric and reference VM backends are mutually exclusive")
+    if outer_substitutions is not None and not (encrypt and luraph_outer):
+        raise ValueError("outer substitutions require encrypted Luraph outer framing")
     if reference_vm_enabled:
         program = reference_vm.ensure_reference_program(program)
     if self_modifying and not reference_vm_enabled:
@@ -381,7 +391,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
             junk=junk,
             handler_overrides=handler_overrides,
         )
-    parts = [HEADER, "", "return setmetatable({"]
+    parts = [version_header(header_version), "", "return setmetatable({"]
     for key, value in GLOBALS + LOADER_GLOBALS:
         parts.append("[%d]=%s," % (key, value))
     for shape_id, items in enumerate(program.table_shapes):
@@ -390,13 +400,27 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
     if encrypt:
         encrypted = crypto.encrypt_payload(payload_program, seed, lazy_strings=lazy_strings)
         if luraph_outer:
-            wrapped = outer_codec.wrap_payload(encrypted, outer_subtract, outer_digit_order)
+            wrapped = outer_codec.wrap_payload(
+                encrypted,
+                outer_subtract,
+                outer_digit_order,
+                substitutions=outer_substitutions,
+            )
             parts.append("Payload=%s," % outer_codec.lua_long_string(wrapped))
             parts.append("PayloadLength=%d," % len(encrypted))
+            if outer_substitutions is not None:
+                parts.append("OuterSubstitutions=%s," % outer_codec.lua_substitution_table(outer_substitutions))
             if not self_host:
                 parts.append(
                     "[%d]=%s,"
-                    % (OUTER_DECODER_KEY, outer_codec.decoder_function(outer_subtract, outer_digit_order))
+                    % (
+                        OUTER_DECODER_KEY,
+                        outer_codec.decoder_function(
+                            outer_subtract,
+                            outer_digit_order,
+                            with_substitutions=outer_substitutions is not None,
+                        ),
+                    )
                 )
         else:
             parts.append("Payload=%s," % crypto.lua_payload(encrypted))
@@ -419,7 +443,18 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
                 encoded = proto_lua(proto)
             parts.append("[%d]=%s," % (proto_key(index), encoded))
     if self_host:
-        parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer, outer_subtract, outer_digit_order))
+        parts.extend(
+            self_host_loader_parts(
+                program,
+                luau_ast,
+                balanced,
+                junk,
+                luraph_outer,
+                outer_subtract,
+                outer_digit_order,
+                outer_substitutions is not None,
+            )
+        )
     else:
         parts.extend(loader_maker_parts(program))
     if reference_vm_enabled:
