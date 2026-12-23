@@ -1,0 +1,62 @@
+"""CLI: obfuscate Lua source (or raw bytecode) into Luraph v15.2-shaped Luau.
+
+Usage:
+    python -m obfuscator input.lua -o output.lua
+    python -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
+"""
+import argparse
+import sys
+
+from . import emitter
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="obfuscator")
+    ap.add_argument("input", nargs="?", help="input .lua file")
+    ap.add_argument("-o", "--output", required=True)
+    ap.add_argument("--bytecode", help="raw instruction array, comma-separated")
+    ap.add_argument("--luau-ast", help="path to the luau-ast executable")
+    ap.add_argument("--no-encrypt", action="store_true", help="emit plaintext prototype tables for debugging")
+    ap.add_argument("--no-self-modifying", action="store_true", help="disable self-decoding instruction operands")
+    ap.add_argument("--no-lazy-strings", action="store_true", help="store strings directly in the decoded constant pool")
+    ap.add_argument("--no-anti-tamper", action="store_true", help="disable payload integrity verification")
+    ap.add_argument("--dispatch", choices=("linear", "balanced"), default="balanced")
+    ap.add_argument("--no-junk", action="store_true", help="disable unreachable junk dispatch branches")
+    ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
+    ap.add_argument("--anti-devirt", action="store_true", help="enable deobfuscator-compatible anti-devirtualization register prologues")
+    ap.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="compile the payload decoder, verifier and lazy-string decoder into loader VM protos (default: enabled)")
+    args = ap.parse_args(argv)
+
+    if args.bytecode:
+        code = [int(x) for x in args.bytecode.split(",") if x.strip()]
+        src = emitter.obfuscate(code)
+        size = len(code)
+    elif args.input:
+        from .compiler import compile_file
+        from .emitter_v2 import emit_program
+
+        program = compile_file(args.input, args.luau_ast)
+        src = emit_program(
+            program,
+            encrypt=not args.no_encrypt,
+            self_modifying=not args.no_self_modifying,
+            lazy_strings=not args.no_lazy_strings,
+            anti_tamper=not args.no_anti_tamper,
+            balanced=args.dispatch == "balanced",
+            junk=not args.no_junk,
+            randomize=not args.no_randomize,
+            anti_devirt=args.anti_devirt,
+            self_host=args.self_host,
+            luau_ast=args.luau_ast,
+        )
+        size = len(program.protos[program.root].instructions) * 4
+    else:
+        ap.error("nothing to obfuscate: give an input file or --bytecode")
+
+    with open(args.output, "w", encoding="utf-8") as f:
+        f.write(src)
+    print("wrote %s (%d bytecode slots)" % (args.output, size))
+
+
+if __name__ == "__main__":
+    main()

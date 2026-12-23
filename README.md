@@ -1,30 +1,116 @@
 # lua
 
-Research project: a Python implementation of a Luraph v15.2-compatible Lua obfuscator,
-developed against public Luraph deobfuscation research.
+Clean-room Python research implementation of a Luraph v15.2-shaped Lua/Luau
+obfuscator, developed against the public deobfuscation projects:
 
-## Goals
+- [caomod2077/Deobfuscator-Luraph-V15](https://github.com/caomod2077/Deobfuscator-Luraph-V15)
+- [larpcorrupt/luraph-v15-v14.x-deobfuscator](https://github.com/larpcorrupt/luraph-v15-v14.x-deobfuscator)
 
-- Reproduce the Luraph v15.2 obfuscation architecture for Lua/Luau:
-  - `return setmetatable({...})` VM object with numeric-keyed global table
-  - Obfuscated handler functions and flattened if-tree dispatcher loops
-  - Register-based VM with biased-varint (128-bias) operand encoding
-  - Encrypted payload blobs (`LPH:` string family) and lazy constant decryption
-  - Anti-tamper traps and closure-maker VM entry patterns
-- Achieve round-trip compatibility: output must be devirtualizable by the public
-  deobfuscators:
-  - [caomod2077/Deobfuscator-Luraph-V15](https://github.com/caomod2077/Deobfuscator-Luraph-V15)
-  - [larpcorrupt/luraph-v15-v14.x-deobfuscator](https://github.com/larpcorrupt/luraph-v15-v14.x-deobfuscator)
-- Validate with the regression samples from those projects (e.g.
-  `001_vm_like_dispatch`).
+## Implemented
 
-## Status
+- Luau AST frontend using the official `luau-ast` JSON executable.
+- Fixed-width, four-slot register VM with arithmetic (including floor
+  division), shaped tables, dynamic calls, multi-return values, varargs,
+  branches, methods, nested prototypes, and recursive local functions.
+- Grouped and type-asserted expressions, interpolated strings, and type-only
+  declarations.
+- Mixed fixed/vararg/call return lists and dynamic call/table arguments with
+  correct Lua truncation, trailing multi-value expansion, and nil preservation.
+- Numeric, generic, while, and repeat loops with `continue`, repeat-condition
+  scope, and per-iteration bindings for loop variables and loop-local
+  declarations.
+- Dynamic open-box captures, including independent captures created in loop
+  bodies.
+- A separate loader VM, a v15.2 two-level program maker, and an equivalent
+  one-level compatibility maker for larpcorrupt.
+- Versioned binary prototype serialization inside an encrypted `LPH:` payload.
+- Lazy per-string decryption through a metatable `__index` decoder and caching.
+- Self-modifying `LOADK` operands with in-place decode and re-dispatch.
+- Self-hosted runtime support: the payload decoder, checksum verifier, trap,
+  and lazy-string decoder are compiled into loader VM protos, so the
+  plaintext output no longer contains the stream cipher, checksum, payload
+  parser, or lazy decoder as readable Lua. `--no-self-host` restores the
+  previous plaintext decoder for debugging.
+- Correct if/elseif/else chains and unconditional box-key initialization for
+  loop variables and loop-local declarations.
+- Linear or balanced opcode dispatch, unreachable junk branches, and
+  identifier randomization that preserves strings and comments.
+- Optional `--anti-devirt` register prologue guards in both program VM
+  makers. Maximum-settings output is still fully recovered by both public
+  deobfuscators; `tests/strong_parity.py` checks that every fixture's
+  deobfuscated program runs with the original stdout.
+- Legacy raw-bytecode emission remains available through `--bytecode`.
 
-Early stage: environment setup, sample analysis, and format documentation.
-See `docs/` for reverse-engineering notes on the v15.2 file structure.
+## Usage
 
-## Layout
+Build or locate Luau 0.739+ and set `LUAU_AST` to its `luau-ast` binary:
 
-- `obfuscator/` — Python implementation (parser, VM compiler, Luau emitter)
-- `docs/` — format analysis and research notes
-- `tests/` — round-trip tests against deobfuscator output
+```bash
+export LUAU_AST=/path/to/luau-ast
+python3 -m obfuscator input.lua -o output.lua
+```
+
+Useful compatibility/debug switches:
+
+```bash
+python3 -m obfuscator input.lua -o output.lua --dispatch linear
+python3 -m obfuscator input.lua -o output.lua --no-encrypt
+python3 -m obfuscator input.lua -o output.lua --no-randomize
+python3 -m obfuscator input.lua -o output.lua --anti-devirt
+python3 -m obfuscator input.lua -o output.lua --no-self-host
+python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
+```
+
+## Strong-protection mode
+
+All protections can be enabled together: encrypted payload, self-modifying
+instructions, lazy strings, checksum verification with its trap factory,
+balanced dispatch, junk branches, identifier randomization, the self-hosted
+runtime decoder (default), and `--anti-devirt`. The last option adds a
+transient root-prototype value to
+register 1 and clears it before dispatch in both program VM makers; the
+loader is unchanged. It deliberately emits no harness-specific crash
+branches, so maximum-settings output stays deobfuscator-compatible instead of
+merely breaking the research tools. `tests/strong_parity.py` verifies that
+property for every fixture.
+
+## Verification
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 tests/roundtrip.py program.lua --expect 'return 42'
+python3 tests/regression.py
+python3 tests/strong_parity.py
+```
+
+`tests/roundtrip.py` executes the original and obfuscated programs, then runs
+both public deobfuscators. `tests/regression.py` runs every fixture in
+`tests/cases/` through the same round trip and rejects deobfuscator recovery
+errors. `tests/strong_parity.py` repeats that matrix with every protection
+enabled and additionally executes each deobfuscated program, requiring the
+original stdout from the obfuscated and the restored code alike. Both
+scripts default to the self-hosted runtime; pass `--no-self-host` to check
+the legacy plaintext decoder path as well. `LARPCORRUPT`, `CAOMOD2077`,
+`LUAU_BIN`, and `LUAU_AST` can override the default tool locations. Add
+`--loaders` to `tests/roundtrip.py` to lift loader VMs in larpcorrupt as
+well.
+
+## Format compatibility
+
+Dynamic captures use shared open boxes (`{[7]=registers,[6]=index}`), so
+writes through parent and child closures remain visible. Recursive local
+functions capture their own register box. The emitter includes the v15.2
+`method → factory → VM closure` shape; caomod2077 normalizes it, while the
+`[2002]` one-level alias lets larpcorrupt consume the same output directly.
+Loop variables and locals declared in loop bodies receive fresh boxes on each
+iteration, preserving independent closures without changing loop control.
+Global reads and writes use the environment table so source names cannot be
+shadowed by generated VM locals.
+
+The instruction set uses fixed-width slots and a custom payload format rather
+than copying Luraph's proprietary 128-bias encoding. This is a clean-room
+compatibility implementation, not a byte-for-byte copy of the proprietary
+format.
+
+See `docs/v15-architecture.md` for the sample/deobfuscator compatibility
+notes.

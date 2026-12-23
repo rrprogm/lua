@@ -1,0 +1,413 @@
+"""Emitter for programs compiled to the fixed-width register VM."""
+import copy
+
+from . import crypto
+from . import ir
+from . import obfuscation
+from . import payload as payload_codec
+from . import protections
+from . import runtime as runtime_codec
+from . import vm
+from .emitter import HEADER, GLOBALS
+
+LOADER_GLOBALS = [
+    (11, "table.create"),
+    (12, "table.pack"),
+    (13, "table.unpack"),
+    (14, "select"),
+    (15, "string.byte"),
+    (16, "string.sub"),
+    (17, "table.concat"),
+    (18, "tonumber"),
+    (19, "error"),
+    (20, "next"),
+]
+
+
+def lua_value(value):
+    if value is None:
+        return "nil"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return vm.lua_string(value)
+    raise ValueError("unsupported constant %r" % (value,))
+
+
+def proto_key(index):
+    return 1000 + index
+
+
+def maker_key(index=0):
+    return 2000
+
+
+def materialize_proto(program, index):
+    original = program.protos[index]
+    instructions = []
+    for ins in original.instructions:
+        if ins.op in (vm.CLOSURE, vm.CLOSUREX):
+            child = ins.b - 1
+            operand = maker_key() if ins.op == vm.CLOSURE else ins.c
+            instructions.append(ir.Instruction(ins.op, ins.a, proto_key(child), operand))
+        else:
+            instructions.append(ir.Instruction(ins.op, ins.a, ins.b, ins.c))
+    return ir.Proto(
+        instructions=instructions,
+        constants=original.constants,
+        params=original.params,
+        vararg=original.vararg,
+        name=original.name,
+        depth=original.depth,
+        reg_count=original.reg_count,
+        captures=original.captures,
+    )
+
+
+def proto_lua(proto):
+    code = ir.instruction_stream(proto)
+    constants = ",".join(lua_value(value) for value in proto.constants)
+    return "{[1]=2,[2]={%s},[3]={%s}}" % (",".join(str(value) for value in code), constants)
+
+
+def closure_handler(program):
+    branches = []
+    for site_id in sorted(program.closure_sites):
+        site = program.closure_sites[site_id]
+        parent = site["parent"]
+        captures = []
+        for depth, parent_reg in site["captures"]:
+            if depth == 1:
+                if isinstance(parent_reg, ir.BoxRef):
+                    captures.append("regs[%d]" % parent_reg.reg)
+                else:
+                    captures.append("{[7]=regs,[6]=%d}" % parent_reg)
+            else:
+                slot = parent.capture_slots.get((depth - 1, parent_reg))
+                if slot is None:
+                    raise ValueError("missing pass-through capture %r" % ((depth - 1, parent_reg),))
+                captures.append("U[%d]" % slot)
+        branches.append(
+            "code[pc+3]==%d then regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{%s})"
+            % (site_id, ",".join(captures))
+        )
+    fallback = "regs[code[pc+1]]=K[code[pc+2]][9](K,K[code[pc+2]],{})"
+    if not branches:
+        return fallback + ";pc+=4"
+    return "if " + " elseif ".join(branches) + " else " + fallback + " end;pc+=4"
+
+
+def root_upvalues():
+    return "{}"
+
+
+def table_shape_factory(shape_id, items):
+    fields = []
+    clears = []
+    array_index = 0
+    for item_index, item in enumerate(items):
+        kind = item.get("kind")
+        if kind == "item":
+            array_index += 1
+            fields.append("false")
+            clears.append("t[%d]=nil;" % array_index)
+            continue
+        if kind not in ("record", "general"):
+            raise ValueError("unsupported table item %s" % kind)
+        key = item["key"]
+        key_type = key.get("type")
+        value = key.get("value")
+        constant = key_type in (
+            "AstExprConstantNumber",
+            "AstExprConstantString",
+            "AstExprConstantBoolean",
+            "AstExprConstantBool",
+        ) and value is not None
+        if constant and isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+            constant = False
+        if constant:
+            encoded = lua_value(value)
+        else:
+            encoded = vm.lua_string("__luraph_shape_%d_%d" % (shape_id, item_index))
+        fields.append("[%s]=false" % encoded)
+        clears.append("t[%s]=nil;" % encoded)
+    body = "local t={%s}" % ",".join(fields)
+    body += "".join(clears)
+    return "function()%s return t end" % body
+
+
+def dynamic_call_handler(program):
+    counts = sorted({
+        ins.b
+        for proto in program.protos
+        if proto is not None
+        for ins in proto.instructions
+        if ins.op == vm.CALLTAIL
+    })
+    if not counts:
+        counts = [0]
+    branches = []
+    for count in counts:
+        fixed = ["regs[code[pc+1]+%d]" % (index + 1) for index in range(count)]
+        args = fixed + ["unpack(call_results,1,call_results.n)"]
+        action = "call_results=table.pack(regs[code[pc+1]](%s));regs[code[pc+1]]=call_results[1]" % ",".join(args)
+        branches.append("code[pc+2]==%d then %s" % (count, action))
+    fallback = "call_results=table.pack(regs[code[pc+1]](unpack(call_results,1,call_results.n)));regs[code[pc+1]]=call_results[1]"
+    return "if " + " elseif ".join(branches) + " else " + fallback + " end;pc+=4"
+
+
+def mixed_return_handler(program, call=False):
+    opcode = vm.RETURNCALL if call else vm.RETURNMIXED
+    counts = sorted({
+        ins.b
+        for proto in program.protos
+        if proto is not None
+        for ins in proto.instructions
+        if ins.op == opcode
+    })
+    if not counts:
+        counts = [0]
+    branches = []
+    for count in counts:
+        if call:
+            tail = "unpack(call_results,1,call_results.n)"
+        else:
+            tail = "select(code[pc+3],...)"
+        if count == 0:
+            action = "return " + tail
+        else:
+            fixed = ["regs[code[pc+1]+%d]" % index for index in range(count)]
+            action = "local r=table.pack(%s);return unpack(r,1,r.n)" % ",".join(fixed + [tail])
+        branches.append("code[pc+2]==%d then %s" % (count, action))
+    return "if " + " elseif ".join(branches) + " else return end"
+
+
+def loader_proto():
+    return ir.Proto(
+        instructions=[ir.Instruction(vm.CALLROOT), ir.Instruction(vm.RETURN, 1, 0)],
+        reg_count=32,
+    )
+
+
+def loader_call_handler(program):
+    return "local f=K[%d][9](K,K[%d],%s);local r=table.pack(f(...));return unpack(r,1,r.n)" % (
+        proto_key(program.root), proto_key(program.root), root_upvalues()
+    )
+
+
+def loader_maker_parts(program):
+    dispatch = vm.render_dispatch(
+        loader_proto(), program, handler_overrides={vm.CALLROOT: loader_call_handler(program)}
+    )
+    return [
+        "[1500]=%s," % proto_lua(loader_proto()),
+        "[2001]=function(K,P,U)",
+        "local code=P[P[1]]",
+        "local const=P[3]",
+        "local original_tostring=tostring",
+        "local call_results={}",
+        "local S,h",
+        "S,h=1,function(...)",
+        "local regs=table.create(32)",
+        "local pc=1",
+        dispatch,
+        "end",
+        "return h",
+        "end,",
+    ]
+
+
+def program_register_prologue(reg_count, anti_devirt=False):
+    prologue = "local regs=table.create(%d)" % reg_count
+    if anti_devirt:
+        prologue += "\nregs[1]=K[1000];regs[1]=nil"
+    return prologue
+
+
+def runtime_proto_lua(proto):
+    code = ir.instruction_stream(proto)
+    constants = ",".join(lua_value(value) for value in proto.constants)
+    return "{[1]=2,[2]={%s},[3]={%s},[4]=%d,[5]=%d,[6]=%d,[7]=%d}" % (
+        ",".join(str(value) for value in code),
+        constants,
+        proto.params,
+        1 if proto.vararg else 0,
+        proto.depth,
+        proto.reg_count,
+    )
+
+
+def self_host_loader_parts(program, luau_ast, balanced, junk):
+    runtime_program, bootstrap, lazy = runtime_codec.compile_runtime(luau_ast)
+    root_loader = runtime_codec.root_loader_proto()
+    protos = [bootstrap, root_loader, lazy]
+    keys = [
+        runtime_codec.BOOTSTRAP_KEY,
+        runtime_codec.ROOT_LOADER_KEY,
+        runtime_codec.LAZY_KEY,
+    ]
+    loader_program = ir.Program(
+        protos=protos,
+        global_ops=runtime_program.global_ops,
+        table_shapes=runtime_program.table_shapes,
+    )
+    combined = runtime_codec.combined_proto(protos)
+    dispatch = vm.render_dispatch(
+        combined,
+        loader_program,
+        handler_overrides={
+            vm.CALLROOT: loader_call_handler(program),
+            vm.NEWTABX: "regs[code[pc+1]]=K[%d+code[pc+2]]();pc+=4" % runtime_codec.SHAPE_BASE,
+        },
+        balanced=balanced,
+        junk=junk,
+    )
+    parts = []
+    for shape_id, items in enumerate(runtime_program.table_shapes):
+        parts.append(
+            "[%d]=%s," % (runtime_codec.SHAPE_BASE + shape_id, table_shape_factory(shape_id, items))
+        )
+    for key, proto in zip(keys, protos):
+        parts.append("[%d]=%s," % (key, runtime_proto_lua(proto)))
+    parts.extend([
+        "[2001]=function(K,P,U)",
+        "local code=P[P[1]]",
+        "local const=P[3]",
+        "local original_tostring=tostring",
+        "local call_results={}",
+        "local S,h",
+        "S,h=1,function(...)",
+        "local regs=table.create(P[7] or 32)",
+        "local pc=1",
+        dispatch,
+        "end",
+        "return h",
+        "end,",
+    ])
+    return parts
+
+
+def self_host_entry():
+    return [
+        "K[1500][9]=K[2001]",
+        "K[1501][9]=K[2001]",
+        "K[1502][9]=K[2001]",
+        "local decode=K[2001](K,K[1500],nil)",
+        "local decoded=decode(K,K.Payload)",
+        "for i=1,#decoded do",
+        "local proto=decoded[i]",
+        "if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end",
+        "K[999+i]=proto",
+        "end",
+        "local loader=K[2001](K,K[1501],nil)",
+        "return loader",
+    ]
+
+
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None):
+    if self_host and not encrypt:
+        raise ValueError("self_host requires an encrypted payload")
+    if self_modifying:
+        program = protections.apply_self_modifying(program)
+    materialized = [materialize_proto(program, index) for index in range(len(program.protos))]
+    payload_program = copy.deepcopy(program)
+    for index, proto in enumerate(materialized):
+        payload_program.protos[index].instructions = proto.instructions
+    combined = ir.Proto(instructions=[ins for proto in materialized for ins in proto.instructions])
+    dispatch = vm.render_dispatch(
+        combined,
+        program,
+        balanced=balanced,
+        junk=junk,
+        handler_overrides={
+            vm.CLOSUREX: closure_handler(program),
+            vm.CALLTAIL: dynamic_call_handler(program),
+            vm.GETUP: "regs[code[pc+1]]=U[code[pc+2]][7][U[code[pc+2]][6]];pc+=4",
+            vm.SETUP: "U[code[pc+2]][7][U[code[pc+2]][6]]=regs[code[pc+1]];pc+=4",
+            vm.RETURNMIXED: mixed_return_handler(program),
+            vm.RETURNCALL: mixed_return_handler(program, call=True),
+            **protections.handler_overrides(self_modifying),
+        },
+    )
+    parts = [HEADER, "", "return setmetatable({"]
+    for key, value in GLOBALS + LOADER_GLOBALS:
+        parts.append("[%d]=%s," % (key, value))
+    for shape_id, items in enumerate(program.table_shapes):
+        parts.append("[%d]=%s," % (5000 + shape_id, table_shape_factory(shape_id, items)))
+    integrity = encrypt and anti_tamper
+    if encrypt:
+        encrypted = crypto.encrypt_payload(payload_program, seed, lazy_strings=lazy_strings)
+        parts.append("Payload=%s," % crypto.lua_payload(encrypted))
+        if integrity:
+            parts.append("Checksum=%d," % crypto.payload_checksum(encrypted))
+            if not self_host:
+                parts.append("[3002]=%s," % payload_codec.trap_factory())
+                parts.append("[3003]=%s," % payload_codec.verifier_function())
+        if not self_host:
+            parts.append("[3000]=%s," % payload_codec.decoder_function())
+            if lazy_strings:
+                parts.append("[3001]=%s," % payload_codec.lazy_index_function())
+    else:
+        for index, proto in enumerate(materialized):
+            parts.append("[%d]=%s," % (proto_key(index), proto_lua(proto)))
+    if self_host:
+        parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk))
+    else:
+        parts.extend(loader_maker_parts(program))
+    parts.extend([
+        "[%d]=function(K,A,B,C,D,E,F,G)" % maker_key(),
+        "local P={A,B,C,D,E,F,G}",
+        "local code=P[P[1]]",
+        "local const=P[3]",
+        "local original_tostring=tostring",
+        "return function(U)",
+        "local call_results={}",
+        "return function(...)",
+        program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
+        "local pc=1",
+        dispatch,
+        "end",
+        "end",
+        "end,",
+        "[%d]=function(K,P,U)" % (maker_key() + 2),
+        "local code=P[P[1]]",
+        "local const=P[3]",
+        "local original_tostring=tostring",
+        "local call_results={}",
+        "local S,h",
+        "S,h=1,function(...)",
+        program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
+        "local pc=1",
+        dispatch,
+        "end",
+        "return h",
+        "end,",
+        "%s=function(K)" % entry_name,
+    ])
+    if self_host:
+        parts.extend(self_host_entry())
+        parts.extend([
+            "end",
+            "},{ }):%s()(...)" % entry_name,
+        ])
+    else:
+        if encrypt:
+            parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
+        else:
+            parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
+        parts.extend([
+            "local loader=K[2001](K,K[1500],nil)",
+            "return loader",
+            "end",
+            "},{ }):%s()(...)" % entry_name,
+        ])
+    source = "\n".join(parts) + "\n"
+    if randomize:
+        source = obfuscation.randomize_identifiers(
+            source,
+            seed ^ 0x9E3779B9,
+            preserve=set(program.global_ops),
+        )
+    return source
