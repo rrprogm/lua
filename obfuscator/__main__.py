@@ -25,6 +25,7 @@ def main(argv=None):
     ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
     ap.add_argument("--anti-devirt", action="store_true", help="enable deobfuscator-compatible anti-devirtualization register prologues")
     ap.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="compile the payload decoder, verifier and lazy-string decoder into loader VM protos (default: enabled)")
+    ap.add_argument("--luraph-outer", action=argparse.BooleanOptionalAction, default=True, help="encode the payload with the verified Luraph LPH% outer transform (default: enabled)")
     args = ap.parse_args(argv)
 
     if args.bytecode:
@@ -48,6 +49,7 @@ def main(argv=None):
             anti_devirt=args.anti_devirt,
             self_host=args.self_host,
             luau_ast=args.luau_ast,
+            luraph_outer=args.luraph_outer and not args.no_encrypt,
         )
         size = len(program.protos[program.root].instructions) * 4
     else:

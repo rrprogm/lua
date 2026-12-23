@@ -1,13 +1,14 @@
 """Self-hosted runtime support compiled into loader VM prototypes.
 
-The payload decoder, integrity verifier, trap and lazy-string decoder are
-written as Luau source and compiled with the same frontend as user programs.
-Their instructions are emitted as plain proto data and executed by the loader
-VM, so the plaintext output no longer contains the stream cipher, checksum,
-payload parser or lazy decoder as readable Lua functions.
+The outer and payload decoders, integrity verifier, trap and lazy-string
+decoder are written as Luau source and compiled with the same frontend as user
+programs. Their instructions are emitted as plain proto data and executed by
+the loader VM, so the plaintext output no longer contains the stream cipher,
+checksum, payload parser or lazy decoder as readable Lua functions.
 """
 
 from . import ir
+from . import outer as outer_codec
 from . import vm
 from .frontend import parse_text
 from .compiler import compile_ast
@@ -15,6 +16,7 @@ from .compiler import compile_ast
 BOOTSTRAP_KEY = 1500
 ROOT_LOADER_KEY = 1501
 LAZY_KEY = 1502
+OUTER_KEY = 1503
 SHAPE_BASE = 6000
 
 _VARINT = """v=0
@@ -136,16 +138,25 @@ return value
 end"""
 
 
-def compile_runtime(luau_ast):
-    source = "return " + _BOOTSTRAP + "," + _LAZY
+def compile_runtime(luau_ast, include_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
+    functions = [_BOOTSTRAP, _LAZY]
+    if include_outer:
+        functions.append(outer_codec.decoder_function(outer_subtract, outer_digit_order))
+    source = "return " + ",".join(functions)
     program = compile_ast(parse_text(source, luau_ast))
-    if len(program.protos) != 3:
+    expected = 4 if include_outer else 3
+    if len(program.protos) != expected:
         raise ValueError("unexpected runtime proto count %d" % len(program.protos))
     bootstrap, lazy = program.protos[1], program.protos[2]
-    for proto in (bootstrap, lazy):
+    protos = [bootstrap, lazy]
+    if include_outer:
+        protos.append(program.protos[3])
+    for proto in protos:
         for ins in proto.instructions:
             if ins.op in (vm.RETURNMIXED, vm.RETURNCALL, vm.CLOSURE, vm.CLOSUREX, vm.GETUP, vm.SETUP):
                 raise ValueError("runtime proto uses unsupported opcode %d" % ins.op)
+    if include_outer:
+        return program, bootstrap, lazy, program.protos[3]
     return program, bootstrap, lazy
 
 

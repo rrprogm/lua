@@ -65,14 +65,18 @@ def randomize_identifiers(source, seed, preserve=()):
                 i += 1
             out.append(source[start:i])
             continue
-        if source.startswith("[[", i) or source.startswith("[==[", i):
-            marker = "[[" if source.startswith("[[", i) else "[==["
-            closing = "]]" if marker == "[[" else "]==]"
-            end = source.find(closing, i + len(marker))
-            end = length if end < 0 else end + len(closing)
-            out.append(source[i:end])
-            i = end
-            continue
+        if char == "[":
+            cursor = i + 1
+            while cursor < length and source[cursor] == "=":
+                cursor += 1
+            if cursor < length and source[cursor] == "[":
+                equals = source[i + 1:cursor]
+                closing = "]" + equals + "]"
+                end = source.find(closing, cursor + 1)
+                end = length if end < 0 else end + len(closing)
+                out.append(source[i:end])
+                i = end
+                continue
         if char.isalpha() or char == "_":
             end = i + 1
             while end < length and (source[end].isalnum() or source[end] == "_"):

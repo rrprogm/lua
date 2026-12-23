@@ -23,11 +23,12 @@ obfuscator, developed against the public deobfuscation projects:
   bodies.
 - A separate loader VM, a v15.2 two-level program maker, and an equivalent
   one-level compatibility maker for larpcorrupt.
-- Versioned binary prototype serialization inside an encrypted `LPH:` payload.
+- Versioned binary prototype serialization inside an encrypted `LPH:` payload,
+  wrapped in the verified Luraph `LPH%` outer base-85-style transform by default.
 - Lazy per-string decryption through a metatable `__index` decoder and caching.
 - Self-modifying `LOADK` operands with in-place decode and re-dispatch.
-- Self-hosted runtime support: the payload decoder, checksum verifier, trap,
-  and lazy-string decoder are compiled into loader VM protos, so the
+- Self-hosted runtime support: the outer and payload decoders, checksum
+  verifier, trap, and lazy-string decoder are compiled into loader VM protos, so the
   plaintext output no longer contains the stream cipher, checksum, payload
   parser, or lazy decoder as readable Lua. `--no-self-host` restores the
   previous plaintext decoder for debugging.
@@ -58,6 +59,7 @@ python3 -m obfuscator input.lua -o output.lua --no-encrypt
 python3 -m obfuscator input.lua -o output.lua --no-randomize
 python3 -m obfuscator input.lua -o output.lua --anti-devirt
 python3 -m obfuscator input.lua -o output.lua --no-self-host
+python3 -m obfuscator input.lua -o output.lua --no-luraph-outer
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
 
@@ -107,10 +109,13 @@ iteration, preserving independent closures without changing loop control.
 Global reads and writes use the environment table so source names cannot be
 shadowed by generated VM locals.
 
-The instruction set uses fixed-width slots and a custom payload format rather
-than copying Luraph's proprietary 128-bias encoding. This is a clean-room
-compatibility implementation, not a byte-for-byte copy of the proprietary
-format.
+The default outer payload uses the verified Luraph `LPH%` marker and five-byte
+base-85-style transform, including the captured digit ordering and little-endian
+32-bit output words. The inner instruction set and payload serialization still
+use fixed-width slots and a custom format rather than copying Luraph's
+proprietary 128-bias encoding. This is not yet a byte-for-byte copy of the
+complete proprietary format; `--no-luraph-outer` retains the previous outer
+representation for compatibility testing.
 
 See `docs/v15-architecture.md` for the sample/deobfuscator compatibility
 notes.

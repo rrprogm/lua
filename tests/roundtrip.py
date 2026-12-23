@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--expect", help="required substring in each deobfuscated output")
     ap.add_argument("--loaders", action="store_true", help="also lift loader VMs in larpcorrupt")
     ap.add_argument("--self-host", action=argparse.BooleanOptionalAction, default=True, help="emit with the self-hosted runtime decoder (default: enabled)")
+    ap.add_argument("--luraph-outer", action=argparse.BooleanOptionalAction, default=True, help="use the Luraph LPH% outer payload transform (default: enabled)")
     ap.add_argument("--larpcorrupt", default=os.environ.get("LARPCORRUPT", "/workspace/github__larpcorrupt__luraph-v15-v14.x-deobfuscator"))
     ap.add_argument("--caomod2077", default=os.environ.get("CAOMOD2077", "/workspace/github__caomod2077__Deobfuscator-Luraph-V15"))
     args = ap.parse_args()
@@ -50,7 +51,7 @@ def main():
         from obfuscator.emitter_v2 import emit_program
 
         source_program = compile_file(args.input, args.luau_ast)
-        output = emit_program(source_program, self_host=args.self_host, luau_ast=args.luau_ast)
+        output = emit_program(source_program, self_host=args.self_host, luau_ast=args.luau_ast, luraph_outer=args.luraph_outer)
     else:
         ap.error("give an input file or --bytecode")
 

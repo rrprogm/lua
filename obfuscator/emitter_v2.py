@@ -4,6 +4,7 @@ import copy
 from . import crypto
 from . import ir
 from . import obfuscation
+from . import outer as outer_codec
 from . import payload as payload_codec
 from . import protections
 from . import runtime as runtime_codec
@@ -22,6 +23,8 @@ LOADER_GLOBALS = [
     (19, "error"),
     (20, "next"),
 ]
+
+OUTER_DECODER_KEY = 3004
 
 
 def lua_value(value):
@@ -239,8 +242,14 @@ def runtime_proto_lua(proto):
     )
 
 
-def self_host_loader_parts(program, luau_ast, balanced, junk):
-    runtime_program, bootstrap, lazy = runtime_codec.compile_runtime(luau_ast)
+def self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer=False, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
+    compiled = runtime_codec.compile_runtime(
+        luau_ast,
+        include_outer=luraph_outer,
+        outer_subtract=outer_subtract,
+        outer_digit_order=outer_digit_order,
+    )
+    runtime_program, bootstrap, lazy = compiled[:3]
     root_loader = runtime_codec.root_loader_proto()
     protos = [bootstrap, root_loader, lazy]
     keys = [
@@ -248,6 +257,9 @@ def self_host_loader_parts(program, luau_ast, balanced, junk):
         runtime_codec.ROOT_LOADER_KEY,
         runtime_codec.LAZY_KEY,
     ]
+    if luraph_outer:
+        protos.append(compiled[3])
+        keys.append(runtime_codec.OUTER_KEY)
     loader_program = ir.Program(
         protos=protos,
         global_ops=runtime_program.global_ops,
@@ -289,13 +301,23 @@ def self_host_loader_parts(program, luau_ast, balanced, junk):
     return parts
 
 
-def self_host_entry():
-    return [
+def self_host_entry(outer=False):
+    lines = [
         "K[1500][9]=K[2001]",
         "K[1501][9]=K[2001]",
         "K[1502][9]=K[2001]",
         "local decode=K[2001](K,K[1500],nil)",
-        "local decoded=decode(K,K.Payload)",
+    ]
+    payload = "K.Payload"
+    if outer:
+        lines.extend([
+            "K[%d][9]=K[2001]" % runtime_codec.OUTER_KEY,
+            "local outer_decode=K[2001](K,K[%d],nil)" % runtime_codec.OUTER_KEY,
+            "local payload=outer_decode(K,K.Payload)",
+        ])
+        payload = "payload"
+    lines.extend([
+        "local decoded=decode(K,%s)" % payload,
         "for i=1,#decoded do",
         "local proto=decoded[i]",
         "if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end",
@@ -303,12 +325,15 @@ def self_host_entry():
         "end",
         "local loader=K[2001](K,K[1501],nil)",
         "return loader",
-    ]
+    ])
+    return lines
 
 
-def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None):
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False, self_host=True, luau_ast=None, luraph_outer=True, outer_subtract=outer_codec.DEFAULT_SUBTRACT, outer_digit_order=outer_codec.DEFAULT_DIGIT_ORDER):
     if self_host and not encrypt:
         raise ValueError("self_host requires an encrypted payload")
+    if luraph_outer and not encrypt:
+        raise ValueError("luraph_outer requires an encrypted payload")
     if self_modifying:
         program = protections.apply_self_modifying(program)
     materialized = [materialize_proto(program, index) for index in range(len(program.protos))]
@@ -339,7 +364,17 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
     integrity = encrypt and anti_tamper
     if encrypt:
         encrypted = crypto.encrypt_payload(payload_program, seed, lazy_strings=lazy_strings)
-        parts.append("Payload=%s," % crypto.lua_payload(encrypted))
+        if luraph_outer:
+            wrapped = outer_codec.wrap_payload(encrypted, outer_subtract, outer_digit_order)
+            parts.append("Payload=%s," % outer_codec.lua_long_string(wrapped))
+            parts.append("PayloadLength=%d," % len(encrypted))
+            if not self_host:
+                parts.append(
+                    "[%d]=%s,"
+                    % (OUTER_DECODER_KEY, outer_codec.decoder_function(outer_subtract, outer_digit_order))
+                )
+        else:
+            parts.append("Payload=%s," % crypto.lua_payload(encrypted))
         if integrity:
             parts.append("Checksum=%d," % crypto.payload_checksum(encrypted))
             if not self_host:
@@ -353,7 +388,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         for index, proto in enumerate(materialized):
             parts.append("[%d]=%s," % (proto_key(index), proto_lua(proto)))
     if self_host:
-        parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk))
+        parts.extend(self_host_loader_parts(program, luau_ast, balanced, junk, luraph_outer, outer_subtract, outer_digit_order))
     else:
         parts.extend(loader_maker_parts(program))
     parts.extend([
@@ -387,14 +422,14 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "%s=function(K)" % entry_name,
     ])
     if self_host:
-        parts.extend(self_host_entry())
+        parts.extend(self_host_entry(luraph_outer))
         parts.extend([
             "end",
             "},{ }):%s()(...)" % entry_name,
         ])
     else:
         if encrypt:
-            parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
+            parts.append(payload_codec.decoder_entry(anti_tamper=integrity, outer=luraph_outer))
         else:
             parts.append("for i=0,%d do if K.__MK0 then K[1000+i][9]=K.__MK0 else K[1000+i][9]=K[2002] end end" % (len(materialized) - 1))
         parts.extend([
