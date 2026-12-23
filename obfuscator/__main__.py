@@ -15,21 +15,42 @@ def main(argv=None):
     ap.add_argument("input", nargs="?", help="input .lua file")
     ap.add_argument("-o", "--output", required=True)
     ap.add_argument("--bytecode", help="raw instruction array, comma-separated")
+    ap.add_argument("--luau-ast", help="path to the luau-ast executable")
+    ap.add_argument("--no-encrypt", action="store_true", help="emit plaintext prototype tables for debugging")
+    ap.add_argument("--no-self-modifying", action="store_true", help="disable self-decoding instruction operands")
+    ap.add_argument("--no-lazy-strings", action="store_true", help="store strings directly in the decoded constant pool")
+    ap.add_argument("--no-anti-tamper", action="store_true", help="disable payload integrity verification")
+    ap.add_argument("--dispatch", choices=("linear", "balanced"), default="balanced")
+    ap.add_argument("--no-junk", action="store_true", help="disable unreachable junk dispatch branches")
+    ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
     args = ap.parse_args(argv)
 
     if args.bytecode:
         code = [int(x) for x in args.bytecode.split(",") if x.strip()]
+        src = emitter.obfuscate(code)
+        size = len(code)
     elif args.input:
         from .compiler import compile_file
+        from .emitter_v2 import emit_program
 
-        code = compile_file(args.input)
+        program = compile_file(args.input, args.luau_ast)
+        src = emit_program(
+            program,
+            encrypt=not args.no_encrypt,
+            self_modifying=not args.no_self_modifying,
+            lazy_strings=not args.no_lazy_strings,
+            anti_tamper=not args.no_anti_tamper,
+            balanced=args.dispatch == "balanced",
+            junk=not args.no_junk,
+            randomize=not args.no_randomize,
+        )
+        size = len(program.protos[program.root].instructions) * 4
     else:
         ap.error("nothing to obfuscate: give an input file or --bytecode")
 
-    src = emitter.obfuscate(code)
     with open(args.output, "w", encoding="utf-8") as f:
         f.write(src)
-    print("wrote %s (%d bytes of bytecode)" % (args.output, len(code)))
+    print("wrote %s (%d bytecode slots)" % (args.output, size))
 
 
 if __name__ == "__main__":

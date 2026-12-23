@@ -1,0 +1,122 @@
+"""Luau-side decoders for serialized LPH payloads and lazy strings."""
+
+
+def lazy_index_function():
+    return r'''function(t,k)
+local encrypted=t[-1]
+local raw=encrypted and encrypted[k]
+if raw==nil then return nil end
+local state=t[-2][k]
+local out={}
+for i=1,#raw do
+state=(state*257+101)%65536
+out[i]=string.char((string.byte(raw,i)-(state%256))%256)
+end
+local value=table.concat(out)
+rawset(t,k,value)
+encrypted[k]=nil
+return value
+end'''
+
+
+def decoder_function():
+    return r'''function(K,s)
+local data=string.sub(s,5)
+local state=string.byte(data,1)*256+string.byte(data,2)
+local plain={}
+for i=3,#data do
+state=(state*257+101)%65536
+plain[i-2]=string.char((string.byte(data,i)-(state%256))%256)
+end
+local text=table.concat(plain)
+local pos=1
+local function varint()
+local value=0
+local factor=1
+while true do
+local b=string.byte(text,pos)
+pos+=1
+value+=(b%128)*factor
+if b<128 then return value end
+factor*=128
+end
+end
+local function read_bytes(n)
+local out={}
+for i=1,n do
+out[i]=string.char(string.byte(text,pos))
+pos+=1
+end
+return table.concat(out)
+end
+local count=varint()
+local result={}
+for p=1,count do
+local code={}
+local n=varint()
+for i=1,n do code[i]=varint() end
+local constants={}
+local lazy={}
+local nonces={}
+local cn=varint()
+for i=1,cn do
+local tag=string.byte(text,pos)
+pos+=1
+if tag==0 then constants[i]=nil
+elseif tag==3 then constants[i]=true
+elseif tag==4 then constants[i]=false
+elseif tag==5 then
+local seed=string.byte(text,pos)
+pos+=1
+local length=varint()
+lazy[i]=read_bytes(length)
+nonces[i]=seed
+else
+local length=varint()
+local raw=read_bytes(length)
+if tag==1 then constants[i]=tonumber(raw) else constants[i]=raw end
+end
+end
+if next(lazy)~=nil then
+constants[-1]=lazy
+constants[-2]=nonces
+constants[0]={}
+for k in next,lazy do constants[0][k]=k end
+setmetatable(constants,{__index=K[3001]})
+end
+local params=varint()
+local vararg=string.byte(text,pos)
+pos+=1
+local depth=varint()
+local reg_count=varint()
+result[p]={[1]=2,[2]=code,[3]=constants,[4]=params,[5]=vararg,[6]=depth,[7]=reg_count}
+end
+return result
+end'''
+
+
+def verifier_function():
+    return r'''function(K,s)
+local hash=5381
+for i=1,#s do hash=(hash*33+string.byte(s,i))%2147483647 end
+return hash==K.Checksum
+end'''
+
+
+def trap_factory():
+    return r'''function(K)
+local state=12345
+local function next_state()
+state=(state*257+101)%65536
+return state
+end
+return function()
+if next_state()~=0 then error("LPH_CRASH") end
+end
+end'''
+
+
+def decoder_entry(anti_tamper=True):
+    check = "if not K[3003](K,K.Payload) then K[3002](K)() end\n" if anti_tamper else ""
+    return check + """local decoded=K[3000](K,K.Payload)
+for i=1,#decoded do K[999+i]=decoded[i] end"""

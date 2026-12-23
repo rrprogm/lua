@@ -216,3 +216,21 @@ From `larpcorrupt/.../obfuscators/luraph_v15/vmmap.py` and `devirt.py`:
   traps; output is a stub. Reproducing the *structure* without the hostile
   anti-tamper should yield strictly better liftability — that is the goal of
   this project.
+
+## 8. Clean-room implementation status
+
+The repository now includes a source compiler and emitter implementing the
+compatibility contract above with a fixed-width instruction array, a separate
+loader VM, encrypted payload reconstruction, lazy string pools, self-modifying
+constant operands, integrity traps, balanced/linear dispatch, and randomized
+identifiers. The legacy raw-bytecode emitter is preserved for regression tests.
+
+Verified locally with Luau and both public deobfuscators: constants and strings,
+arithmetic, tables, calls and multi-return values, varargs, conditionals,
+numeric and generic loops, method calls, and non-capturing nested functions.
+An unexecuted lazy-string branch also completes a constant-request round.
+
+Not implemented yet: general dynamic frame captures and recursive local
+function captures. These currently raise `CompileError`; stable constant
+captures are folded instead. The payload format and instruction encoding are
+clean-room designs, not a byte-for-byte copy of Luraph's proprietary format.
