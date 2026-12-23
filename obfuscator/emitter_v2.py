@@ -216,7 +216,14 @@ def loader_maker_parts(program):
     ]
 
 
-def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True):
+def program_register_prologue(reg_count, anti_devirt=False):
+    prologue = "local regs=table.create(%d)" % reg_count
+    if anti_devirt:
+        prologue += "\nregs[1]=K[1000];regs[1]=nil"
+    return prologue
+
+
+def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0x4C50, self_modifying=True, lazy_strings=True, anti_tamper=True, balanced=True, junk=True, randomize=True, anti_devirt=False):
     if self_modifying:
         program = protections.apply_self_modifying(program)
     materialized = [materialize_proto(program, index) for index in range(len(program.protos))]
@@ -268,7 +275,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "return function(U)",
         "local call_results={}",
         "return function(...)",
-        "local regs=table.create(%d)" % max(32, max(proto.reg_count for proto in materialized)),
+        program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
         "local pc=1",
         dispatch,
         "end",
@@ -281,7 +288,7 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "local call_results={}",
         "local S,h",
         "S,h=1,function(...)",
-        "local regs=table.create(%d)" % max(32, max(proto.reg_count for proto in materialized)),
+        program_register_prologue(max(32, max(proto.reg_count for proto in materialized)), anti_devirt),
         "local pc=1",
         dispatch,
         "end",
@@ -289,6 +296,8 @@ def emit_program(program, entry_name="Oo", maker_name="Pp", encrypt=True, seed=0
         "end,",
         "%s=function(K)" % entry_name,
     ])
+    if anti_devirt:
+        parts.append("if __PID then error(\"LPH_CRASH\") end")
     if encrypt:
         parts.append(payload_codec.decoder_entry(anti_tamper=integrity))
     else:

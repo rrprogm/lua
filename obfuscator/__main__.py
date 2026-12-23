@@ -23,6 +23,7 @@ def main(argv=None):
     ap.add_argument("--dispatch", choices=("linear", "balanced"), default="balanced")
     ap.add_argument("--no-junk", action="store_true", help="disable unreachable junk dispatch branches")
     ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
+    ap.add_argument("--anti-devirt", action="store_true", help="enable anti-devirtualization prototype guards")
     args = ap.parse_args(argv)
 
     if args.bytecode:
@@ -43,6 +44,7 @@ def main(argv=None):
             balanced=args.dispatch == "balanced",
             junk=not args.no_junk,
             randomize=not args.no_randomize,
+            anti_devirt=args.anti_devirt,
         )
         size = len(program.protos[program.root].instructions) * 4
     else:

@@ -29,6 +29,10 @@ obfuscator, developed against the public deobfuscation projects:
 - Payload checksum verification and numeric LCG trap factories.
 - Linear or balanced opcode dispatch, unreachable junk branches, and
   identifier randomization that preserves strings and comments.
+- Optional `--anti-devirt` prototype guards in both program VM makers plus a
+  harness-only `LPH_CRASH` branch. In ordinary Luau the branch is inert; in
+  the public deobfuscation harness it stops recovery. This is not a claim of
+  universal deobfuscation resistance.
 - Legacy raw-bytecode emission remains available through `--bytecode`.
 
 ## Usage
@@ -46,8 +50,20 @@ Useful compatibility/debug switches:
 python3 -m obfuscator input.lua -o output.lua --dispatch linear
 python3 -m obfuscator input.lua -o output.lua --no-encrypt
 python3 -m obfuscator input.lua -o output.lua --no-randomize
+python3 -m obfuscator input.lua -o output.lua --anti-devirt
 python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 ```
+
+## Strong-protection mode
+
+`--anti-devirt` adds a transient root-prototype value to register 1 and
+clears it before dispatch in both program VM makers. The loader is unchanged.
+It also adds an entry check for the public harness's `__PID` global: ordinary
+Luau has no such global and continues normally, while the research harness
+raises `LPH_CRASH` before recording program behavior. This interrupts the
+public devirtualizers; it does not make the output immune to static analysis
+or other deobfuscators. The default mode remains the compatibility mode used
+by the round-trip and regression tests.
 
 ## Verification
 

@@ -61,6 +61,25 @@ class CompilerTests(unittest.TestCase):
         self.assertIn("return function(U)", source)
         self.assertIn("[2002]=function(K,P,U)", source)
         self.assertIn("K.__MK0", source)
+        self.assertNotIn("regs[1]=K[1000];regs[1]=nil", source)
+        self.assertNotIn("if __PID then error(\"LPH_CRASH\") end", source)
+
+    def test_anti_devirt_guard_is_limited_to_program_makers(self):
+        program = self.compile("local x=1 print(x)")
+        source = emit_program(
+            program,
+            encrypt=False,
+            self_modifying=False,
+            lazy_strings=False,
+            anti_tamper=False,
+            randomize=False,
+            anti_devirt=True,
+        )
+        guard = "regs[1]=K[1000];regs[1]=nil"
+        self.assertEqual(source.count(guard), 2)
+        self.assertIn("if __PID then error(\"LPH_CRASH\") end", source)
+        loader = source.split("[2001]=function", 1)[1].split("[2000]=function", 1)[0]
+        self.assertNotIn(guard, loader)
 
     def test_expression_nodes(self):
         program = self.compile(
