@@ -29,10 +29,10 @@ obfuscator, developed against the public deobfuscation projects:
 - Payload checksum verification and numeric LCG trap factories.
 - Linear or balanced opcode dispatch, unreachable junk branches, and
   identifier randomization that preserves strings and comments.
-- Optional `--anti-devirt` prototype guards in both program VM makers plus a
-  harness-only `LPH_CRASH` branch. In ordinary Luau the branch is inert; in
-  the public deobfuscation harness it stops recovery. This is not a claim of
-  universal deobfuscation resistance.
+- Optional `--anti-devirt` register prologue guards in both program VM
+  makers. Maximum-settings output is still fully recovered by both public
+  deobfuscators; `tests/strong_parity.py` checks that every fixture's
+  deobfuscated program runs with the original stdout.
 - Legacy raw-bytecode emission remains available through `--bytecode`.
 
 ## Usage
@@ -56,14 +56,15 @@ python3 -m obfuscator --bytecode "1,1,6,1,2,7,5,1,1,2,15,1" -o output.lua
 
 ## Strong-protection mode
 
-`--anti-devirt` adds a transient root-prototype value to register 1 and
-clears it before dispatch in both program VM makers. The loader is unchanged.
-It also adds an entry check for the public harness's `__PID` global: ordinary
-Luau has no such global and continues normally, while the research harness
-raises `LPH_CRASH` before recording program behavior. This interrupts the
-public devirtualizers; it does not make the output immune to static analysis
-or other deobfuscators. The default mode remains the compatibility mode used
-by the round-trip and regression tests.
+All protections can be enabled together: encrypted payload, self-modifying
+instructions, lazy strings, checksum verification with its trap factory,
+balanced dispatch, junk branches, identifier randomization, and
+`--anti-devirt`. The last option adds a transient root-prototype value to
+register 1 and clears it before dispatch in both program VM makers; the
+loader is unchanged. It deliberately emits no harness-specific crash
+branches, so maximum-settings output stays deobfuscator-compatible instead of
+merely breaking the research tools. `tests/strong_parity.py` verifies that
+property for every fixture.
 
 ## Verification
 
@@ -71,14 +72,18 @@ by the round-trip and regression tests.
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 python3 tests/roundtrip.py program.lua --expect 'return 42'
 python3 tests/regression.py
+python3 tests/strong_parity.py
 ```
 
 `tests/roundtrip.py` executes the original and obfuscated programs, then runs
 both public deobfuscators. `tests/regression.py` runs every fixture in
 `tests/cases/` through the same round trip and rejects deobfuscator recovery
-errors. `LARPCORRUPT`,
-`CAOMOD2077`, `LUAU_BIN`, and `LUAU_AST` can override the default tool
-locations. Add `--loaders` to lift loader VMs in larpcorrupt as well.
+errors. `tests/strong_parity.py` repeats that matrix with every protection
+enabled and additionally executes each deobfuscated program, requiring the
+original stdout from the obfuscated and the restored code alike.
+`LARPCORRUPT`, `CAOMOD2077`, `LUAU_BIN`, and `LUAU_AST` can override the
+default tool locations. Add `--loaders` to `tests/roundtrip.py` to lift
+loader VMs in larpcorrupt as well.
 
 ## Format compatibility
 

@@ -23,7 +23,7 @@ def main(argv=None):
     ap.add_argument("--dispatch", choices=("linear", "balanced"), default="balanced")
     ap.add_argument("--no-junk", action="store_true", help="disable unreachable junk dispatch branches")
     ap.add_argument("--no-randomize", action="store_true", help="keep readable generated identifiers")
-    ap.add_argument("--anti-devirt", action="store_true", help="enable anti-devirtualization prototype guards")
+    ap.add_argument("--anti-devirt", action="store_true", help="enable deobfuscator-compatible anti-devirtualization register prologues")
     args = ap.parse_args(argv)
 
     if args.bytecode:

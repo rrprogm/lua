@@ -64,7 +64,7 @@ class CompilerTests(unittest.TestCase):
         self.assertNotIn("regs[1]=K[1000];regs[1]=nil", source)
         self.assertNotIn("if __PID then error(\"LPH_CRASH\") end", source)
 
-    def test_anti_devirt_guard_is_limited_to_program_makers(self):
+    def test_anti_devirt_prologue_is_limited_to_program_makers(self):
         program = self.compile("local x=1 print(x)")
         source = emit_program(
             program,
@@ -77,7 +77,8 @@ class CompilerTests(unittest.TestCase):
         )
         guard = "regs[1]=K[1000];regs[1]=nil"
         self.assertEqual(source.count(guard), 2)
-        self.assertIn("if __PID then error(\"LPH_CRASH\") end", source)
+        self.assertNotIn("__PID", source)
+        self.assertNotIn("LPH_CRASH", source)
         loader = source.split("[2001]=function", 1)[1].split("[2000]=function", 1)[0]
         self.assertNotIn(guard, loader)
 

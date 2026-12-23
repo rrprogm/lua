@@ -263,15 +263,12 @@ byte-for-byte copy of Luraph's proprietary 128-bias format.
 
 The optional `anti_devirt` emitter mode adds a transient root-prototype value
 to register 1 and clears it before dispatch in both program VM makers. It is
-not added to the loader. The entry function also checks the public harness's
-`__PID` global and raises `LPH_CRASH` when that global is present; ordinary
-Luau execution does not define it and continues normally. On the local
-`verify_123` sample, this makes larpcorrupt emit only its comment-only stub
-and makes caomod2077 fail, while normal Luau execution keeps the same output.
-This is a measured resistance improvement, not proof of parity with Luraph or
-protection against every analysis method. In the local 21-fixture strong-mode
-matrix, larpcorrupt produced its comment-only stub for every fixture and
-caomod2077 failed with no output for every fixture; all 21 normal-runtime
-round trips matched. The one-line `verify_123` artifact also retained its
-runtime output and produced the same deobfuscator failures. Thirty-five
-strong-mode option variants passed runtime equivalence as well.
+not added to the loader, and it emits no harness-specific crash branches:
+maximum-settings output is expected to remain recoverable by both public
+deobfuscators. `tests/strong_parity.py` checks that full matrix — all 21
+fixtures pass Luau runtime equivalence, and both deobfuscators restore
+programs that run with the original stdout. An earlier version of this mode
+also raised `LPH_CRASH` when the harness `__PID` global was present; that
+branch was removed because deliberately breaking the research deobfuscators
+is outside the project's compatibility target. Thirty-five strong-mode option
+variants also passed runtime equivalence.
