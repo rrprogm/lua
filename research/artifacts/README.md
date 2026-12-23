@@ -27,7 +27,8 @@ contents.
 - `outer_input.bin` — 381,710 captured bytes for the outer 5-to-4 decoder.
 - `decoded_payload.bin` — 305,368 bytes produced by that decoder.
 - `stage1_input.bin`, `stage1_output.bin`, `rc4_keystream.bin` — 305,520-byte
-  first XOR/RC4 capture and its generated stream.
+  first XOR/RC4 capture and its generated stream. The input is exactly
+  `decoded_payload.bin[76189:] + outer_input.bin[305368:-1]`.
 - `rc4_Sbox.json`, `sbox_1.json` — captured 256-entry RC4 state permutations.
 - `stage2_input.bin`, `stage2_output.bin`, `stage2_keystream.bin` — 11,684-byte
   second XOR capture.

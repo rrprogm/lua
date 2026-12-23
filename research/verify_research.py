@@ -130,6 +130,13 @@ def verify_rc4_and_stage_two(v: Verification, buffers: list[bytes]) -> None:
     v.equal("stage two buffer matches packed capture", full_stage2, buffers[595])
 
 
+def verify_stage_one_composition(v: Verification) -> None:
+    decoded = read_artifact("decoded_payload.bin")
+    outer = read_artifact("outer_input.bin")
+    stage1 = read_artifact("stage1_input.bin")
+    v.equal("stage one input composition", stage1, decoded[76189:] + outer[305368:-1])
+
+
 def verify_ur(v: Verification) -> None:
     copy_source = read_artifact("large_buffer_copy_source.bin")
     cipher = read_artifact("ur_input_2087.bin")
@@ -204,6 +211,7 @@ def main() -> int:
         return 1
     verify_outer(verification)
     verify_rc4_and_stage_two(verification, buffers)
+    verify_stage_one_composition(verification)
     verify_ur(verification)
     verify_blocks(verification, buffers)
     verify_manifest(verification)

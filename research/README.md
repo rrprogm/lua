@@ -17,9 +17,13 @@ python3 research/verify_research.py
 ```
 
 The verifier needs only Python 3 and the files in this directory. It checks the
-outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all packed
-buffer hashes, and every recovered large-buffer block solution. It does not
-execute the reference sample or any probe.
+outer decoder, RC4 stream, both XOR stages, stage-one buffer composition, the
+`ur` recurrence, all packed buffer hashes, and every recovered large-buffer
+block solution. It does not execute the reference sample or any probe.
+
+To also verify the original sample's static `Ej`/`Fj` payload substitution, run
+`scripts/active/verify_static_payload.py` with the caomod2077 sample path. That
+check is optional and does not require executing the sample.
 
 ## Contents
 

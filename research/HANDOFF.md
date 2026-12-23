@@ -90,6 +90,28 @@ The first generated words were:
 0xf0ee7574  0x59c32dc6  0xca2c698f  0xb586fe9d
 ```
 
+## Static payload provenance and stage-one composition
+
+The caomod2077 reference clone contains the exact original reference sample
+(`sample/+1 Speed Keyboard Escape.lua`, SHA256
+`d317134b7056cc2e39ca598620fc3eeb67b01f9ad5ac5fb46c1871895918490c`).
+Its `Ej` field is a 381,590-byte long-bracket string beginning with the
+four-byte `LPH%` marker. Removing that marker and applying the ten single-byte
+substitutions in the `Fj` table (31 replacements in this sample) reproduces
+`artifacts/outer_input.bin` exactly. The substitution table and extraction are
+implemented in `scripts/active/verify_static_payload.py`; the raw sample is not
+added to this repository.
+
+The preserved first inner-layer input also has an exact composition:
+
+```text
+stage1_input.bin = decoded_payload.bin[76189:] + outer_input.bin[305368:-1]
+```
+
+Both relationships are checked by the offline verifier and the optional static
+verifier. They describe provenance and buffer layout, not a new cipher layer or
+a byte-for-byte compatibility claim.
+
 ## Second XOR layer
 
 The second transform is also input-independent XOR:
@@ -229,11 +251,15 @@ From the repository root, with no Luau installation required:
 ```bash
 python3 research/verify_research.py
 python3 research/scripts/active/parse_archive_headers.py
+python3 research/scripts/active/verify_static_payload.py \
+  /path/to/Deobfuscator-Luraph-V15/sample/+1\ Speed\ Keyboard\ Escape.lua
 ```
 
-The verifier checks the packed buffer hashes, outer decoder, RC4 regeneration,
-XOR relations, `ur` recurrence, and every general block solution. A successful
-run starts with `OK` and reports the number of checks.
+The offline verifier checks the packed buffer hashes, outer decoder, RC4
+regeneration, XOR relations, stage-one composition, `ur` recurrence, and every
+general block solution. A successful run starts with `OK` and reports the number
+of checks. The static verifier additionally requires the original reference
+sample, which is not included in this research bundle.
 
 The source project's existing tests were run in PR #1 with:
 
