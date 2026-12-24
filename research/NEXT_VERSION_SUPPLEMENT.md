@@ -82,8 +82,17 @@ It is newer than that document; where the two conflict, this supplement wins.
   four-byte-group observations, not proof of stock instructions or a
   count-prefixed array. This is structural evidence, not a proven prototype
   layout or complete archive decoder.
-- Current portable verification results are `OK 5753 checks` from
-  `verify_research.py` and `OK 83 key-generation checks` from `verify_keygen.py`.
+- `scripts/recover_nonwrite_entries.py`, `artifacts/nonwrite_recovery.json`, and
+  `verify_nonwrite.py` preserve a new non-write recovery result: 2,731 canonical
+  header candidates produce 30 unique exact gap chains containing 50 entries.
+  The reduced `(c0, K XOR y)` solver recovers 27 printable, reference-corroborated
+  plaintexts from 77 buffer captures. Twenty-three entries remain unresolved,
+  including three short underdetermined blocks. Equivalent representations are
+  preserved; original per-block `K`/`y` parameters and encoder randomness are
+  not recovered.
+- Current portable verification results are `OK 5756 checks` from
+  `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
+  and `OK 713 non-write recovery checks` from `verify_nonwrite.py`.
 
 ## Environment and scope
 
@@ -102,11 +111,11 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run both portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all three portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`,
    `scripts/analyze_setlist_counter.py`, `scripts/analyze_archive_records.py`,
-   and `scripts/replay_serializer.py`.
+   `scripts/recover_nonwrite_entries.py`, and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
@@ -128,5 +137,8 @@ It is newer than that document; where the two conflict, this supplement wins.
    `Pg16` `vararg[1]` byte and each run's initial `up1`/`up2`. The final writer
    operation is verified by `replay_pg16.py`; do not infer an upstream recurrence
    from the modulus alone.
-7. Only after the format behavior is verified, implement focused changes on
+7. For the 23 unresolved non-write entries, test preserved reference strings and
+   the newly recovered string pool against the reduced transform. Do not treat
+   short blocks or unverified header candidates as plaintext ground truth.
+8. Only after the format behavior is verified, implement focused changes on
    the implementation branch/PR #5 and rerun the required test matrices.

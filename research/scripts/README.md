@@ -48,18 +48,24 @@ permutations for records with plaintext marker `81 0a 29` at bytes `8..10`.
 It also checks the exact `0x3f`/`0xb8` partition and the aligned first-`0x84`
 boundaries, including the independent 193-group `ur` reference. It does not
 claim a complete archive decoder, stock instruction layout, or prototype layout.
+`recover_nonwrite_entries.py` finds unique canonical header chains in the
+remaining gaps and applies the reduced `(c0, K XOR y)` transform solver to
+preserved buffers. It recovers 27 reference-corroborated strings but leaves 23
+entries unresolved and does not recover original encoder parameters.
 
 For a portable check of the preserved evidence, run from the repository root:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py

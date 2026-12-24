@@ -240,11 +240,35 @@ The independent `recovered_2087.bin` record has the same header shape and has
 not proof that the groups are stock instructions, a count-prefixed array, or a
 complete prototype layout.
 
+## Non-write archive entries
+
+A canonical scan for `0x3f`/`0xb8` headers found 2,731 candidates. Requiring a
+single exact header/length chain to cover each otherwise unclassified gap
+produced 30 unique chains containing 50 entries. For blocks of at least four
+bytes, the preserved final buffers were tested with the verified transform in
+reduced form:
+
+```text
+D[i] = source[i] XOR plain[i]
+D[i] = (K XOR y) XOR E[i](c0)
+```
+
+Thus only `c0` and `t = K XOR y` are determined; `K=t, y=0` is a verified
+equivalent representation, not the original parameter pair. The portable
+`artifacts/nonwrite_recovery.json` report recovers 27 entries (77 matching
+buffer captures, 27 unique plaintexts). Every recovered plaintext is printable
+and occurs in `reference_recovered.lua`, including `Alphabet`, `CaramelTrail`,
+`HumanoidRootPart`, `SpeedGameUI`, `GetService`, and `Unloaded`. The other 23
+entries remain unresolved, including three underdetermined blocks shorter than
+four bytes. This is strong string-pool evidence, not a complete archive decode
+or a recovery of per-block encoder randomness. Reproduce with
+`scripts/recover_nonwrite_entries.py` and verify with `verify_nonwrite.py`.
+
 `buffer.fill` calls mostly scrub the large buffer after a block has been read;
 they are not evidence of decompression or of the payload cipher.
 
-This is a block-level result, not a complete archive solution. Non-write entries,
-archive gaps, per-block parameter generation, payload serialization, prototypes,
+This is a block-level result, not a complete archive solution. Remaining non-write
+entries, archive gaps, per-block parameter generation, payload serialization, prototypes,
 VM loading, and exact encoder randomness remain incomplete.
 
 ## VM and prototype artifacts

@@ -78,6 +78,12 @@ mean the underlying observation was useless.
   groups stock Luau instructions or a count-prefixed array. Only 84 of the 193
   groups in the independent `ur` record have known stock opcodes; retain the
   boundary as an alignment result and leave the field semantics open.
+- Do not accept every canonical `0x3f`/`0xb8` header candidate as a real entry.
+  The non-write report uses unique exact gap chains and independently checks
+  plaintext hashes/reference strings; unresolved candidates remain unresolved.
+- The reduced non-write solution `(c0, t)` does not recover the original `K` or
+  `y`. `K=t, y=0` is only an equivalent verified representation, and blocks
+  shorter than four bytes remain underdetermined.
 
 ## VM/prototype and comparison dead ends
 

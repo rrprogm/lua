@@ -151,6 +151,12 @@ modified scratch Luau runtime are not included in this research bundle.
   check records `N=193` before offset `783`. This is not a complete archive
   decoder or a proof of prototype field order or stock instruction layout.
   Reproduce with `../scripts/analyze_archive_records.py`.
+- `nonwrite_recovery.json` — unique canonical header chains in 30 otherwise
+  unclassified gaps, covering 50 entries. The reduced `(c0, K XOR y)` solver
+  recovers 27 printable, reference-corroborated plaintexts from 77 buffer
+  captures; 23 entries remain unresolved. It preserves equivalent transform
+  representations, not original encoder parameters. Reproduce with
+  `../scripts/recover_nonwrite_entries.py` and check with `../verify_nonwrite.py`.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian
