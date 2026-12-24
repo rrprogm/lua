@@ -395,6 +395,16 @@ the later full-width-word producer and the complete table construction remain
 unresolved. The JSON result is
 `artifacts/keygen_frame_chain_replay.json`.
 
+`scripts/replay_recursive_counter.py` adds a bounded consistency model for the
+raw-5 continuation. With the root at vararg `1`, it derives the initial state
+`135223155` by modular inversion, checks the ordinary and terminal affine
+transitions against raw CFG replays, matches the exact `1..19998` singleton
+counter hash, and reproduces the preserved three-frame chain and first word
+`21864056`. This supports the recursive-counter interpretation but does not
+independently identify `up3`, recover encoder randomness, or produce later
+words. See `artifacts/keygen_recursive_counter_replay.json` and
+`verify_recursive_counter.py`.
+
 A second checkpoint adds three scope-qualified results. `replay_guest_vm.py`
 reproduces the initial chain with explicit mode-114 operations and a next-frame
 probe, while documenting the nested-cell/helper-call limitations. `replay_raw18.py`

@@ -23,7 +23,12 @@ and `artifacts/archive_headers_corrected.txt` instead.
 `replay_frame_chain.py` is a self-contained offline raw-IR check for the
 initial affine frame chain. It uses Luau truthiness and derives its validation
 input from the preserved frame pairs; it is not a complete key-generation
-replay or a parity claim.
+replay or a parity claim. `replay_recursive_counter.py` and
+`verify_recursive_counter.py` add a bounded recursive-counter consistency model:
+it derives the initial state by modular inversion, checks raw affine transitions
+and terminal paths, matches the exact counter hash and frame chain, and reproduces
+the first serialized word. It does not independently identify `up3`, recover
+later producers, or establish parity.
 
 `replay_guest_vm.py` checks the same initial chain with explicit mode-114
 handler operations and records the next-frame probe. Its nested R cell and
@@ -87,7 +92,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc506_caller.py

@@ -35,6 +35,14 @@ It is newer than that document; where the two conflict, this supplement wins.
   mode-114 frame chain with explicit handler operations and a next-frame probe.
   The nested R cell is abstracted by `up[2]`, and helper side effects are not
   modeled; this is still not a complete table replay.
+- `scripts/replay_recursive_counter.py`,
+  `artifacts/keygen_recursive_counter_replay.json`, and
+  `verify_recursive_counter.py` preserve a bounded recursive-counter consistency
+  replay. The root is vararg `1`; modular inversion derives initial state
+  `135223155`, and the model matches the exact `1..19998` counter hash, the
+  preserved three-frame chain, terminal examples, and first word `21864056`.
+  The derived state is not independent encoder-randomness recovery, `up3`'s
+  identity remains unverified, and later word producers and parity remain open.
 - `scripts/audit_guest_modes.py`, `artifacts/keygen_guest_mode_audit.json`, and
   `verify_guest_modes.py` preserve an exact offline audit of the mode-52 PC
   `191` self-modifying XOR rewrite and standalone mode-52/mode-209 affine
@@ -142,7 +150,8 @@ It is newer than that document; where the two conflict, this supplement wins.
   `OK 35 PC-506 caller checks` from `verify_pc506_caller.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
-  `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
+  `OK 9114 expanded-string checks` from `verify_expanded_strings.py`, and
+  `OK 32 recursive-counter checks` from `verify_recursive_counter.py`.
 
 ## Environment and scope
 
@@ -161,9 +170,10 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all seven portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all eight portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
-   `scripts/audit_guest_modes.py`, `scripts/analyze_pc506_caller.py`,
+   `scripts/replay_recursive_counter.py`, `scripts/audit_guest_modes.py`,
+   `scripts/analyze_pc506_caller.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
    `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
    `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
@@ -179,11 +189,13 @@ It is newer than that document; where the two conflict, this supplement wins.
    treating the static call-site expression as those values.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
    terminal paths using `generator_index_evidence.json`,
-   `artifacts/setlist_counter_run.json`, and the standalone block audit in
-   `artifacts/keygen_guest_mode_audit.json`. Keep the different overlays separate;
-   do not combine the `19997` constants with PC-1780 arrays or treat the exact
-   counter run as proof of self-recursion. The audit's terminal pairs are
-   exploratory until the helper values are recovered.
+   `artifacts/setlist_counter_run.json`,
+   `artifacts/keygen_recursive_counter_replay.json`, and the standalone block
+   audit in `artifacts/keygen_guest_mode_audit.json`. The bounded replay matches
+   the counter hash and frame chain, but keep the different overlays separate;
+   do not combine the `19997` constants with PC-1780 arrays or treat the model as
+   proof of self-recursion. The audit's terminal pairs remain exploratory until
+   the helper values are recovered.
 4. Analyze `artifacts/archive_record_map.json`, the 281 marker records,
    `artifacts/contiguous_archive_chains.json`, and
    `artifacts/expanded_string_recovery.json` to determine whether their

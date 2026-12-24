@@ -61,6 +61,14 @@ The newer stage-3 key-generation work is preserved in compact form:
   segment: it does not generate later full-width words or the complete table,
   and the derived input is not a general encoder seed. See
   `../scripts/replay_frame_chain.py`.
+- `keygen_recursive_counter_replay.json` — a bounded offline consistency replay
+  of the raw-5 recursive-counter model. It derives the initial state by modular
+  inversion, checks the ordinary and terminal affine transitions, matches the
+  exact `1..19998` counter hash, reproduces the preserved three-frame chain, and
+  matches the first serialized word `21864056`. The root is vararg `1`; the
+  derived state `135223155` is not independent encoder-randomness recovery, and
+  `up3`'s identity, later words, and runtime parity remain unresolved. See
+  `../scripts/replay_recursive_counter.py` and `../verify_recursive_counter.py`.
 - `keygen_guest_vm_replay.json` — a direct mode-114 guest replay of the same
   initial frame chain, including the next-frame probe. The nested R cell is
   abstracted by `up[2]`; helper side effects are not modeled. This is not a
