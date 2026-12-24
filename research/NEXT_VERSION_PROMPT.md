@@ -369,6 +369,16 @@ persistent register. The remaining unknowns are the caller supplying each byte
 and the establishment of each run's initial destination index/table; do not
 infer a complete recurrence from the modulus alone.
 
+`scripts/replay_serializer.py` and `artifacts/raw9_serializer_replay.json` add
+an exact raw-9 serialization replay. The preserved `raw_9` CFG accepts
+`[value, 4]` for a word and `[value, 1]` for a singleton byte. It extracts the
+low byte with `% 256`, subtracts it, divides by `256`, increments persistent
+`up1`, and writes `up2[up1]`. Replaying all 147 preserved PC-506 events with a
+shared output table reproduces entries `1..264` exactly: 39 words plus 108
+bytes, with zero mismatches. Entry `265` remains uncovered. This is a
+serialization result only; the input-value producer, runtime caller, and
+byte-for-byte parity remain unresolved.
+
 ### Nine embedded `P.X` words
 
 The nine words are:
@@ -404,6 +414,8 @@ matches the verified 44-byte stage-2 key.
   reported 23 fixtures with 0 failing checks.
 - [x] Complete 265-byte table recovered and verified against all first writes.
 - [x] Serialization shape identified: 39 words, 108 byte writes, final byte.
+- [x] Raw-9 serializer replay matches all 147 preserved events and entries
+  `1..264`; entry `265` and the input-value producer remain open.
 - [x] Initial multiply/add/reduce word recurrence identified for the preserved
   sample.
 - [x] Initial three-frame raw-IR chain replay validated with Luau truthiness;
@@ -438,7 +450,8 @@ matches the verified 44-byte stage-2 key.
 1. Run both portable verifiers and confirm the preserved files are intact.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt`; map its saved PCs
    through `artifacts/x_proto_decoded_annotated.txt` and identify the producer
-   of the `(3338305603, 4)` varargs.
+   of the `(3338305603, 4)` varargs. Use `scripts/replay_serializer.py` as the
+   verified serialization endpoint, not as proof of that producer.
 3. Run `scripts/replay_frame_chain.py` to confirm the preserved initial chain,
    then extend the raw-IR replay using `artifacts/keygen_source_arrays.json` and
    the recurrence in `artifacts/keygen_construction_summary.json`.

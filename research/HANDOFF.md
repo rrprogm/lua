@@ -256,6 +256,11 @@ construction shape. The compact, repository-contained evidence is:
 - `artifacts/pg16_replay.json` — a portable replay of all 108 preserved Pg16
   byte events in the three recovered runs, including per-event inputs, output
   entries, and validation hashes.
+- `artifacts/raw9_serializer_replay.json` — a portable raw-9 CFG replay of all
+  147 preserved PC-506 serialization events. It reproduces entries `1..264`
+  exactly (39 four-byte words and 108 singleton bytes), with entry `265`
+  still supplied by the separate final-byte path. This validates serialization
+  semantics, not the producer of the input values or byte-for-byte parity.
 - `artifacts/keygen_construction_summary.json` — construction runs, writer
   register roles, serialization runs, and verified recurrence examples.
 - `artifacts/keygen_target_target1_61828.txt` and
@@ -288,6 +293,16 @@ preserved `raw_11` writer against all 108 singleton byte events in runs `5–81`
 `up1`, and writes `up2[up1] = input % 256`. The final writer operation is
 verified, while the upstream byte producer and each run's initial `up1`/`up2`
 establishment remain open. See `artifacts/pg16_replay.json`.
+
+`scripts/replay_serializer.py` now replays the preserved `raw_9` CFG with the
+PC-506 inputs. For a four-byte input it performs the observed low-byte
+`% 256`, subtract, and divide-by-256 extraction and writes four little-endian
+bytes; for a singleton input it writes one byte. Using a shared output table
+and the preserved destination indices, all 147 events match entries `1..264`
+with zero mismatches. The replay uses zero-initialized register/upvalue frames
+except for the explicit output index/table, so it does not establish the
+runtime caller or the upstream value generator. Entry `265 = 197` remains on
+the separate final-byte path. See `artifacts/raw9_serializer_replay.json`.
 
 `scripts/replay_frame_chain.py` now checks the initial raw-IR frame chain
 portably. It derives a validation input by modular inversion and reproduces
@@ -329,6 +344,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 
@@ -357,8 +373,9 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 
 ## Prioritized remaining work
 
-1. Build and validate a general offline replay of the 265-byte table construction,
-   including the PC `1780`/`1781` handoff and the separate PC `506` word path.
+1. Identify the producer of the PC-506 input values and decode the PC
+   `1780`/`1781` handoff. The raw-9 serializer replay now covers entries
+   `1..264`, but it does not generate those input values or entry `265`.
 2. Identify the upstream `Pg16` byte producer and run initialization, then
    generalize the verified RC4/KSA/PRGA
    results to Blox and additional preserved samples.

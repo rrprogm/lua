@@ -120,6 +120,35 @@ def main() -> int:
     )
     v.check("Pg16 replay scope", "upstream byte producer" in pg16["scope"])
 
+    serializer = read_json("raw9_serializer_replay.json")
+    v.equal("raw9 serializer event count", serializer["event_count"], 147)
+    v.equal("raw9 serializer word events", serializer["word_event_count"], 39)
+    v.equal("raw9 serializer byte events", serializer["byte_event_count"], 108)
+    v.equal("raw9 serializer matched events", serializer["matched_event_count"], 147)
+    v.equal("raw9 serializer covered entries", serializer["covered_entries"], [1, 264])
+    v.equal("raw9 serializer uncovered entries", serializer["uncovered_entries"], [265])
+    v.equal(
+        "raw9 serializer output hash",
+        serializer["output_sha256_entries_1_264"],
+        "bdf3334932dcf2cfb88c6ba5b7dfb0f9f31572455a400e855a053a1bdb62a371",
+    )
+    v.equal(
+        "raw9 serializer expected hash",
+        serializer["expected_sha256_entries_1_264"],
+        serializer["output_sha256_entries_1_264"],
+    )
+    v.check(
+        "raw9 serializer event records",
+        all(
+            bytes.fromhex(record["output_hex"])
+            == key[record["table_entry"] - 1:record["table_entry"] - 1 + record["byte_count"]]
+            and record["final_up1"] == record["table_entry"] - 1 + record["byte_count"]
+            and record["steps"] == (343 if record["byte_count"] == 4 else 151)
+            for record in serializer["records"]
+        ),
+    )
+    v.check("raw9 serializer scope", "input-value producer" in serializer["scope"])
+
     index_evidence = read_json("generator_index_evidence.json")
     v.check(
         "raw5 recursive index evidence",

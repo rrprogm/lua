@@ -53,8 +53,15 @@ It is newer than that document; where the two conflict, this supplement wins.
   but the caller supplying each byte and the establishment of each run's initial
   `up1`/`up2` remain unresolved. This is not a complete table replay or parity
   claim.
-- Current portable verification results are `OK 1403 checks` from
-  `verify_research.py` and `OK 65 key-generation checks` from `verify_keygen.py`.
+- `scripts/replay_serializer.py` and `artifacts/raw9_serializer_replay.json`
+  now replay the preserved `raw_9` CFG against all 147 PC-506 events. The
+  `[value, 4]` and `[value, 1]` inputs are serialized as little-endian bytes
+  through persistent `up1`/`up2`; all 39 words and 108 singleton bytes match
+  entries `1..264` exactly. Entry `265` remains on the separate final-byte
+  path. This validates serialization semantics only: the input-value producer,
+  runtime caller, and byte-for-byte parity remain unresolved.
+- Current portable verification results are `OK 1406 checks` from
+  `verify_research.py` and `OK 75 key-generation checks` from `verify_keygen.py`.
 
 ## Environment and scope
 
@@ -66,19 +73,22 @@ It is newer than that document; where the two conflict, this supplement wins.
   are not included.
 - PR #3 remains documentation/artifact-only. Implementation changes belong on
   the implementation branch/PR #5. PR #2 remains untouched.
-- The PC `506` producer and PC `1780`/`1781` handoff remain open. The `Pg16`
-  final writer is replayed, but its upstream byte producer and run initialization
-  remain open. Do not claim byte-for-byte parity.
+- The PC `506` input-value producer and PC `1780`/`1781` handoff remain open.
+  The raw-9 serializer replay covers entries `1..264`, but the `Pg16` upstream
+  byte producer/run initialization and final entry `265` remain open. Do not
+  claim byte-for-byte parity.
 
 ## Updated next actions
 
 1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run both portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
-   `scripts/replay_raw18.py`, and `scripts/extract_setlist_stream.py`.
+   `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, and
+   `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
-   producer of `(3338305603, 4)`. Use the new SETLIST stream to follow all word
-   candidates, but do not assume the `(4, 4)` candidate is a table word.
+   producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
+   serializer replay to follow all word candidates, but do not assume the
+   `(4, 4)` candidate is a table word or that serialization proves the producer.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
    terminal paths using `generator_index_evidence.json`. Keep the different
    overlays separate; do not combine the `19997` constants with PC-1780 arrays.
