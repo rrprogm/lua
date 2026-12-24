@@ -35,6 +35,7 @@ Before this bundle was added, the portable checks passed:
 - `verify_research.py`: `OK 1382 checks; 5,934 buffers and 1,218 block solutions verified`
 - `verify_keygen.py`: `OK 44 key-generation checks`
 
-Continue with the Speed-specific `Pg=1496` overlay, the PC `506` producer, and
-the `Pg16` cross-call recurrence. Do not claim byte-for-byte parity from this
-structural comparison.
+Continue with the Speed-specific `Pg=1496` overlay and the PC `506` producer.
+The final `Pg16` writer is separately replayed in `artifacts/pg16_replay.json`;
+its upstream byte producer and run initialization remain open. Do not claim
+byte-for-byte parity from this structural comparison.

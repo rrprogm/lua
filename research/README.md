@@ -22,6 +22,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 ```
 
 The verifiers and replay need only Python 3 and the files in this directory. The first

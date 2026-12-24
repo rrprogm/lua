@@ -253,6 +253,9 @@ construction shape. The compact, repository-contained evidence is:
   `284476d6a93ad247c1757c9be5395255c42e08c2453d660710ff0396a530ef3c`.
 - `artifacts/keygen_source_arrays.json` — the live one-based `o`, `L`, `K`, and
   `q` arrays (257 entries each), without runtime pointers or raw traces.
+- `artifacts/pg16_replay.json` — a portable replay of all 108 preserved Pg16
+  byte events in the three recovered runs, including per-event inputs, output
+  entries, and validation hashes.
 - `artifacts/keygen_construction_summary.json` — construction runs, writer
   register roles, serialization runs, and verified recurrence examples.
 - `artifacts/keygen_target_target1_61828.txt` and
@@ -279,7 +282,12 @@ result = (K[pg_mul] * previous_word + L[pg_add]) % q[pg_mod]
 with `q = 268435456` for the verified steps. This recurrence is verified only
 for the initial word-generation segment; do not apply it to the whole table.
 Later full-width words arrive through a separate PC `506` vararg/SETLIST path,
-and the `Pg16` byte recurrence remains unresolved.
+and their producer remains unresolved. `scripts/replay_pg16.py` now replays the
+preserved `raw_11` writer against all 108 singleton byte events in runs `5–81`,
+`150–174`, and `223–228`: each call reads `vararg[1]`, increments persistent
+`up1`, and writes `up2[up1] = input % 256`. The final writer operation is
+verified, while the upstream byte producer and each run's initial `up1`/`up2`
+establishment remain open. See `artifacts/pg16_replay.json`.
 
 `scripts/replay_frame_chain.py` now checks the initial raw-IR frame chain
 portably. It derives a validation input by modular inversion and reproduces
@@ -320,6 +328,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 
@@ -350,7 +359,8 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 
 1. Build and validate a general offline replay of the 265-byte table construction,
    including the PC `1780`/`1781` handoff and the separate PC `506` word path.
-2. Recover the `Pg16` byte recurrence and generalize the verified RC4/KSA/PRGA
+2. Identify the upstream `Pg16` byte producer and run initialization, then
+   generalize the verified RC4/KSA/PRGA
    results to Blox and additional preserved samples.
 3. Identify how each block's `K`, `y`, and `c0` are generated, and identify the
    second-stage `K2` generator beyond the preserved Speed sample.

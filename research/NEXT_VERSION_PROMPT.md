@@ -349,7 +349,10 @@ at saved PCs `508`, `7890`, and `870`, with `3338305603` and `4` in the relevant
 register slots. The producer is still unresolved; the frame records must be
 decoded rather than treated as a completed answer.
 
-The `Pg16` byte-writer path is also unresolved. Observed operations are:
+The `Pg16` final writer operation is now replayed by `scripts/replay_pg16.py`:
+`raw_11` reads `vararg[1]`, increments persistent `up1`, and writes
+`up2[up1] = input % 256`. All 108 preserved byte events in runs `5–81`,
+`150–174`, and `223–228` match. The earlier observed operations are:
 
 ```text
 PC 4409: read X[15]
@@ -360,9 +363,11 @@ PC 4048/4049: write destination table
 ```
 
 The preserved `raw_11.txt` and clean4 state establish the final operation as
-`X[2][X[4]] = X[15] % 256`, with a persistent destination index. The remaining
-unknowns are the cross-call initialization and advancement of `X[15]` and the
-producer of its arguments; do not infer a recurrence from the modulus alone.
+`X[2][X[4]] = X[15] % 256`, with a persistent destination index. `X[15]` is the
+per-call `vararg[1]` input in the replayed writer, not an independently advancing
+persistent register. The remaining unknowns are the caller supplying each byte
+and the establishment of each run's initial destination index/table; do not
+infer a complete recurrence from the modulus alone.
 
 ### Nine embedded `P.X` words
 
@@ -409,7 +414,8 @@ matches the verified 44-byte stage-2 key.
 - [ ] Producer of later full-width words and the PC `506` varargs path.
 - [ ] PC `1780`/`1781` handoff and selection of the two words produced by each
   frame.
-- [ ] `Pg16` byte recurrence, including `X[15]` initialization and modulus.
+- [ ] Identify the upstream `Pg16` byte producer and run initialization; the
+  final writer replay is verified.
 - [ ] Generalization of RC4/KSA/PRGA results to Blox and additional preserved
   samples.
 - [ ] Second-stage `K2` generator beyond the preserved Speed sample.
@@ -443,10 +449,9 @@ matches the verified 44-byte stage-2 key.
    frame/array data, and annotated proto: which of the two words produced by
    each frame is serialized, how the nested `R` destination is selected, and
    how temporary `(word, 4)` tables are consumed by `Pg23`.
-6. Separately recover the `Pg16` cross-call byte recurrence using the preserved
-   target state and raw captures. The modulus `256` and final table write are
-   already established; recover `X[15]` initialization/advancement and its
-   producer rather than inventing a formula.
+6. Identify the caller supplying each `Pg16` `vararg[1]` byte and each run's
+   initial destination index/table. `replay_pg16.py` verifies the final writer
+   operation and all 108 events; the upstream producer remains open.
 7. Generalize only after the preserved Speed replay is exact. Then compare
    against Blox and other preserved samples.
 8. Only after verified format behavior is understood, implement focused
@@ -494,6 +499,7 @@ For research changes, run:
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 

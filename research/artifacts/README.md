@@ -74,6 +74,11 @@ The newer stage-3 key-generation work is preserved in compact form:
   order, plus all 108 singleton byte events matching the Pg16 runs. One
   `(4, 4)` candidate at sequence `1558671` remains unmatched. See
   `../scripts/extract_setlist_stream.py`.
+- `pg16_replay.json` — per-event `raw_11` writer replay for all 108 byte events
+  in runs `5–81`, `150–174`, and `223–228`. It verifies `vararg[1]` input,
+  persistent `up1` increment, and `up2[up1] = input % 256`; the upstream byte
+  producer and run initialization remain unresolved. See
+  `../scripts/replay_pg16.py`.
 - `generator_index_evidence.json` — raw-5 `vararg + 1`/`up3` and terminal
   comparisons at `19997`/`19998`, plus related counter evidence from raw-6 and
   raw-8. These are structural leads, not a proven call graph. The raw-5 `19997`

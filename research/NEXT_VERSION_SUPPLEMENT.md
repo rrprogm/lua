@@ -22,8 +22,9 @@ It is newer than that document; where the two conflict, this supplement wins.
   preserved output pairs: `(112216433,16508204)`,
   `(180547503,167496318)`, and `(122146949,21864056)`. The derived input is
   only a validation checkpoint, not a general encoder seed. Later full-width
-  words, the `Pg=1496` caller overlay, and the `Pg16` recurrence remain unresolved;
-  this is not a complete table replay or a parity claim.
+  words and the `Pg=1496` caller overlay remain unresolved. The `Pg16` final
+  writer is replayed, but its upstream producer and run initialization remain
+  open; this is not a complete table replay or a parity claim.
 - `LURAPH15_STRUCTURAL_NOTES.md` and
   `artifacts/luraph15_structural_evidence.json` record selected static helper
   evidence from the preserved Luraph v15.0 pure-math sample. This is structural
@@ -44,8 +45,16 @@ It is newer than that document; where the two conflict, this supplement wins.
   candidate at sequence `1558671`. `generator_index_evidence.json` records the
   raw-5 `vararg + 1`/`up3` pattern and `19997`/`19998` terminal comparisons,
   including the different-overlay warning for the `19997` constants.
-- Current portable verification results are `OK 1400 checks` from
-  `verify_research.py` and `OK 57 key-generation checks` from `verify_keygen.py`.
+- `scripts/replay_pg16.py` and `artifacts/pg16_replay.json` now replay the
+  preserved `raw_11` writer against all 108 singleton byte events. Each call
+  reads `vararg[1]`, increments persistent `up1`, and writes
+  `up2[up1] = input % 256`; all three runs (`5–81`, `150–174`, and `223–228`)
+  match the recovered bytes. The final writer operation is therefore verified,
+  but the caller supplying each byte and the establishment of each run's initial
+  `up1`/`up2` remain unresolved. This is not a complete table replay or parity
+  claim.
+- Current portable verification results are `OK 1403 checks` from
+  `verify_research.py` and `OK 65 key-generation checks` from `verify_keygen.py`.
 
 ## Environment and scope
 
@@ -57,7 +66,8 @@ It is newer than that document; where the two conflict, this supplement wins.
   are not included.
 - PR #3 remains documentation/artifact-only. Implementation changes belong on
   the implementation branch/PR #5. PR #2 remains untouched.
-- The PC `506` producer, PC `1780`/`1781` handoff, and `Pg16` byte recurrence
+- The PC `506` producer and PC `1780`/`1781` handoff remain open. The `Pg16`
+  final writer is replayed, but its upstream byte producer and run initialization
   remain open. Do not claim byte-for-byte parity.
 
 ## Updated next actions
@@ -75,9 +85,9 @@ It is newer than that document; where the two conflict, this supplement wins.
 4. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
-5. Decode the PC `1780`/`1781` handoff and recover the `Pg16` cross-call byte
-   recurrence using the preserved raw source, target-state, and annotated-proto
-   evidence. The modulus `256` and final write are established; initialization
-   and advancement of `X[15]` remain open.
+5. Decode the PC `1780`/`1781` handoff and identify the caller supplying each
+   `Pg16` `vararg[1]` byte and each run's initial `up1`/`up2`. The final writer
+   operation is verified by `replay_pg16.py`; do not infer an upstream recurrence
+   from the modulus alone.
 6. Only after the format behavior is verified, implement focused changes on
    the implementation branch/PR #5 and rerun the required test matrices.

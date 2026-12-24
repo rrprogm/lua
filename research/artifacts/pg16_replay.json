@@ -1,0 +1,915 @@
+{
+  "schema": 1,
+  "scope": "Pg16 writer replay only; upstream byte producer and complete table generation remain unresolved",
+  "source": "probes/raw_11.txt",
+  "writer": {
+    "entry": "114:25",
+    "input": "vararg[1]",
+    "index_update": "up1 = up1 + 1",
+    "write": "up2[up1] = input % 256",
+    "computed_dispatch_register": "r6",
+    "return": "52:28"
+  },
+  "event_count": 108,
+  "run_count": 3,
+  "runs": [
+    {
+      "first_entry": 5,
+      "last_entry": 81,
+      "event_count": 77,
+      "initial_up1_validation_input": 4,
+      "final_up1": 81,
+      "matched_events": 77
+    },
+    {
+      "first_entry": 150,
+      "last_entry": 174,
+      "event_count": 25,
+      "initial_up1_validation_input": 149,
+      "final_up1": 174,
+      "matched_events": 25
+    },
+    {
+      "first_entry": 223,
+      "last_entry": 228,
+      "event_count": 6,
+      "initial_up1_validation_input": 222,
+      "final_up1": 228,
+      "matched_events": 6
+    }
+  ],
+  "events": [
+    {
+      "seq": 1554167,
+      "input": 136,
+      "entry": 5,
+      "written": 136,
+      "up1": 5,
+      "steps": 26
+    },
+    {
+      "seq": 1554209,
+      "input": 57,
+      "entry": 6,
+      "written": 57,
+      "up1": 6,
+      "steps": 26
+    },
+    {
+      "seq": 1555707,
+      "input": 171,
+      "entry": 7,
+      "written": 171,
+      "up1": 7,
+      "steps": 26
+    },
+    {
+      "seq": 1555740,
+      "input": 236,
+      "entry": 8,
+      "written": 236,
+      "up1": 8,
+      "steps": 26
+    },
+    {
+      "seq": 1555768,
+      "input": 175,
+      "entry": 9,
+      "written": 175,
+      "up1": 9,
+      "steps": 26
+    },
+    {
+      "seq": 1555796,
+      "input": 132,
+      "entry": 10,
+      "written": 132,
+      "up1": 10,
+      "steps": 26
+    },
+    {
+      "seq": 1555824,
+      "input": 134,
+      "entry": 11,
+      "written": 134,
+      "up1": 11,
+      "steps": 26
+    },
+    {
+      "seq": 1555852,
+      "input": 143,
+      "entry": 12,
+      "written": 143,
+      "up1": 12,
+      "steps": 26
+    },
+    {
+      "seq": 1555881,
+      "input": 171,
+      "entry": 13,
+      "written": 171,
+      "up1": 13,
+      "steps": 26
+    },
+    {
+      "seq": 1555909,
+      "input": 147,
+      "entry": 14,
+      "written": 147,
+      "up1": 14,
+      "steps": 26
+    },
+    {
+      "seq": 1555937,
+      "input": 236,
+      "entry": 15,
+      "written": 236,
+      "up1": 15,
+      "steps": 26
+    },
+    {
+      "seq": 1555965,
+      "input": 138,
+      "entry": 16,
+      "written": 138,
+      "up1": 16,
+      "steps": 26
+    },
+    {
+      "seq": 1555993,
+      "input": 133,
+      "entry": 17,
+      "written": 133,
+      "up1": 17,
+      "steps": 26
+    },
+    {
+      "seq": 1556022,
+      "input": 129,
+      "entry": 18,
+      "written": 129,
+      "up1": 18,
+      "steps": 26
+    },
+    {
+      "seq": 1556058,
+      "input": 132,
+      "entry": 19,
+      "written": 132,
+      "up1": 19,
+      "steps": 26
+    },
+    {
+      "seq": 1556086,
+      "input": 130,
+      "entry": 20,
+      "written": 130,
+      "up1": 20,
+      "steps": 26
+    },
+    {
+      "seq": 1556114,
+      "input": 166,
+      "entry": 21,
+      "written": 166,
+      "up1": 21,
+      "steps": 26
+    },
+    {
+      "seq": 1556143,
+      "input": 169,
+      "entry": 22,
+      "written": 169,
+      "up1": 22,
+      "steps": 26
+    },
+    {
+      "seq": 1556171,
+      "input": 225,
+      "entry": 23,
+      "written": 225,
+      "up1": 23,
+      "steps": 26
+    },
+    {
+      "seq": 1556200,
+      "input": 130,
+      "entry": 24,
+      "written": 130,
+      "up1": 24,
+      "steps": 26
+    },
+    {
+      "seq": 1556228,
+      "input": 181,
+      "entry": 25,
+      "written": 181,
+      "up1": 25,
+      "steps": 26
+    },
+    {
+      "seq": 1556256,
+      "input": 225,
+      "entry": 26,
+      "written": 225,
+      "up1": 26,
+      "steps": 26
+    },
+    {
+      "seq": 1556284,
+      "input": 225,
+      "entry": 27,
+      "written": 225,
+      "up1": 27,
+      "steps": 26
+    },
+    {
+      "seq": 1556312,
+      "input": 225,
+      "entry": 28,
+      "written": 225,
+      "up1": 28,
+      "steps": 26
+    },
+    {
+      "seq": 1556347,
+      "input": 138,
+      "entry": 29,
+      "written": 138,
+      "up1": 29,
+      "steps": 26
+    },
+    {
+      "seq": 1556375,
+      "input": 235,
+      "entry": 30,
+      "written": 235,
+      "up1": 30,
+      "steps": 26
+    },
+    {
+      "seq": 1556403,
+      "input": 225,
+      "entry": 31,
+      "written": 225,
+      "up1": 31,
+      "steps": 26
+    },
+    {
+      "seq": 1556431,
+      "input": 237,
+      "entry": 32,
+      "written": 237,
+      "up1": 32,
+      "steps": 26
+    },
+    {
+      "seq": 1556460,
+      "input": 170,
+      "entry": 33,
+      "written": 170,
+      "up1": 33,
+      "steps": 26
+    },
+    {
+      "seq": 1556488,
+      "input": 167,
+      "entry": 34,
+      "written": 167,
+      "up1": 34,
+      "steps": 26
+    },
+    {
+      "seq": 1556516,
+      "input": 235,
+      "entry": 35,
+      "written": 235,
+      "up1": 35,
+      "steps": 26
+    },
+    {
+      "seq": 1556544,
+      "input": 225,
+      "entry": 36,
+      "written": 225,
+      "up1": 36,
+      "steps": 26
+    },
+    {
+      "seq": 1556573,
+      "input": 133,
+      "entry": 37,
+      "written": 133,
+      "up1": 37,
+      "steps": 26
+    },
+    {
+      "seq": 1556601,
+      "input": 146,
+      "entry": 38,
+      "written": 146,
+      "up1": 38,
+      "steps": 26
+    },
+    {
+      "seq": 1556629,
+      "input": 167,
+      "entry": 39,
+      "written": 167,
+      "up1": 39,
+      "steps": 26
+    },
+    {
+      "seq": 1556661,
+      "input": 225,
+      "entry": 40,
+      "written": 225,
+      "up1": 40,
+      "steps": 26
+    },
+    {
+      "seq": 1556689,
+      "input": 225,
+      "entry": 41,
+      "written": 225,
+      "up1": 41,
+      "steps": 26
+    },
+    {
+      "seq": 1556717,
+      "input": 133,
+      "entry": 42,
+      "written": 133,
+      "up1": 42,
+      "steps": 26
+    },
+    {
+      "seq": 1556745,
+      "input": 149,
+      "entry": 43,
+      "written": 149,
+      "up1": 43,
+      "steps": 26
+    },
+    {
+      "seq": 1556774,
+      "input": 132,
+      "entry": 44,
+      "written": 132,
+      "up1": 44,
+      "steps": 26
+    },
+    {
+      "seq": 1556802,
+      "input": 225,
+      "entry": 45,
+      "written": 225,
+      "up1": 45,
+      "steps": 26
+    },
+    {
+      "seq": 1556830,
+      "input": 158,
+      "entry": 46,
+      "written": 158,
+      "up1": 46,
+      "steps": 26
+    },
+    {
+      "seq": 1556859,
+      "input": 133,
+      "entry": 47,
+      "written": 133,
+      "up1": 47,
+      "steps": 26
+    },
+    {
+      "seq": 1556887,
+      "input": 145,
+      "entry": 48,
+      "written": 145,
+      "up1": 48,
+      "steps": 26
+    },
+    {
+      "seq": 1556916,
+      "input": 177,
+      "entry": 49,
+      "written": 177,
+      "up1": 49,
+      "steps": 26
+    },
+    {
+      "seq": 1556948,
+      "input": 225,
+      "entry": 50,
+      "written": 225,
+      "up1": 50,
+      "steps": 26
+    },
+    {
+      "seq": 1556976,
+      "input": 133,
+      "entry": 51,
+      "written": 133,
+      "up1": 51,
+      "steps": 26
+    },
+    {
+      "seq": 1557004,
+      "input": 135,
+      "entry": 52,
+      "written": 135,
+      "up1": 52,
+      "steps": 26
+    },
+    {
+      "seq": 1557032,
+      "input": 225,
+      "entry": 53,
+      "written": 225,
+      "up1": 53,
+      "steps": 26
+    },
+    {
+      "seq": 1557060,
+      "input": 225,
+      "entry": 54,
+      "written": 225,
+      "up1": 54,
+      "steps": 26
+    },
+    {
+      "seq": 1557088,
+      "input": 168,
+      "entry": 55,
+      "written": 168,
+      "up1": 55,
+      "steps": 26
+    },
+    {
+      "seq": 1557116,
+      "input": 235,
+      "entry": 56,
+      "written": 235,
+      "up1": 56,
+      "steps": 26
+    },
+    {
+      "seq": 1557145,
+      "input": 236,
+      "entry": 57,
+      "written": 236,
+      "up1": 57,
+      "steps": 26
+    },
+    {
+      "seq": 1557173,
+      "input": 133,
+      "entry": 58,
+      "written": 133,
+      "up1": 58,
+      "steps": 26
+    },
+    {
+      "seq": 1557201,
+      "input": 191,
+      "entry": 59,
+      "written": 191,
+      "up1": 59,
+      "steps": 26
+    },
+    {
+      "seq": 1557235,
+      "input": 176,
+      "entry": 60,
+      "written": 176,
+      "up1": 60,
+      "steps": 26
+    },
+    {
+      "seq": 1557263,
+      "input": 132,
+      "entry": 61,
+      "written": 132,
+      "up1": 61,
+      "steps": 26
+    },
+    {
+      "seq": 1557291,
+      "input": 225,
+      "entry": 62,
+      "written": 225,
+      "up1": 62,
+      "steps": 26
+    },
+    {
+      "seq": 1557319,
+      "input": 131,
+      "entry": 63,
+      "written": 131,
+      "up1": 63,
+      "steps": 26
+    },
+    {
+      "seq": 1557347,
+      "input": 225,
+      "entry": 64,
+      "written": 225,
+      "up1": 64,
+      "steps": 26
+    },
+    {
+      "seq": 1557375,
+      "input": 182,
+      "entry": 65,
+      "written": 182,
+      "up1": 65,
+      "steps": 26
+    },
+    {
+      "seq": 1557404,
+      "input": 178,
+      "entry": 66,
+      "written": 178,
+      "up1": 66,
+      "steps": 26
+    },
+    {
+      "seq": 1557432,
+      "input": 134,
+      "entry": 67,
+      "written": 134,
+      "up1": 67,
+      "steps": 26
+    },
+    {
+      "seq": 1557459,
+      "input": 132,
+      "entry": 68,
+      "written": 132,
+      "up1": 68,
+      "steps": 26
+    },
+    {
+      "seq": 1557486,
+      "input": 133,
+      "entry": 69,
+      "written": 133,
+      "up1": 69,
+      "steps": 26
+    },
+    {
+      "seq": 1557513,
+      "input": 158,
+      "entry": 70,
+      "written": 158,
+      "up1": 70,
+      "steps": 26
+    },
+    {
+      "seq": 1557544,
+      "input": 225,
+      "entry": 71,
+      "written": 225,
+      "up1": 71,
+      "steps": 26
+    },
+    {
+      "seq": 1557571,
+      "input": 225,
+      "entry": 72,
+      "written": 225,
+      "up1": 72,
+      "steps": 26
+    },
+    {
+      "seq": 1557598,
+      "input": 236,
+      "entry": 73,
+      "written": 236,
+      "up1": 73,
+      "steps": 26
+    },
+    {
+      "seq": 1557626,
+      "input": 225,
+      "entry": 74,
+      "written": 225,
+      "up1": 74,
+      "steps": 26
+    },
+    {
+      "seq": 1557653,
+      "input": 190,
+      "entry": 75,
+      "written": 190,
+      "up1": 75,
+      "steps": 26
+    },
+    {
+      "seq": 1557680,
+      "input": 143,
+      "entry": 76,
+      "written": 143,
+      "up1": 76,
+      "steps": 26
+    },
+    {
+      "seq": 1557708,
+      "input": 132,
+      "entry": 77,
+      "written": 132,
+      "up1": 77,
+      "steps": 26
+    },
+    {
+      "seq": 1557735,
+      "input": 165,
+      "entry": 78,
+      "written": 165,
+      "up1": 78,
+      "steps": 26
+    },
+    {
+      "seq": 1557762,
+      "input": 134,
+      "entry": 79,
+      "written": 134,
+      "up1": 79,
+      "steps": 26
+    },
+    {
+      "seq": 1557790,
+      "input": 144,
+      "entry": 80,
+      "written": 144,
+      "up1": 80,
+      "steps": 26
+    },
+    {
+      "seq": 1557822,
+      "input": 134,
+      "entry": 81,
+      "written": 134,
+      "up1": 81,
+      "steps": 26
+    },
+    {
+      "seq": 1558988,
+      "input": 65,
+      "entry": 150,
+      "written": 65,
+      "up1": 150,
+      "steps": 26
+    },
+    {
+      "seq": 1559325,
+      "input": 164,
+      "entry": 151,
+      "written": 164,
+      "up1": 151,
+      "steps": 26
+    },
+    {
+      "seq": 1559362,
+      "input": 150,
+      "entry": 152,
+      "written": 150,
+      "up1": 152,
+      "steps": 26
+    },
+    {
+      "seq": 1559465,
+      "input": 196,
+      "entry": 153,
+      "written": 196,
+      "up1": 153,
+      "steps": 26
+    },
+    {
+      "seq": 1559503,
+      "input": 74,
+      "entry": 154,
+      "written": 74,
+      "up1": 154,
+      "steps": 26
+    },
+    {
+      "seq": 1559547,
+      "input": 234,
+      "entry": 155,
+      "written": 234,
+      "up1": 155,
+      "steps": 26
+    },
+    {
+      "seq": 1559736,
+      "input": 204,
+      "entry": 156,
+      "written": 204,
+      "up1": 156,
+      "steps": 26
+    },
+    {
+      "seq": 1559928,
+      "input": 226,
+      "entry": 157,
+      "written": 226,
+      "up1": 157,
+      "steps": 26
+    },
+    {
+      "seq": 1560161,
+      "input": 253,
+      "entry": 158,
+      "written": 253,
+      "up1": 158,
+      "steps": 26
+    },
+    {
+      "seq": 1560203,
+      "input": 95,
+      "entry": 159,
+      "written": 95,
+      "up1": 159,
+      "steps": 26
+    },
+    {
+      "seq": 1560247,
+      "input": 46,
+      "entry": 160,
+      "written": 46,
+      "up1": 160,
+      "steps": 26
+    },
+    {
+      "seq": 1560282,
+      "input": 195,
+      "entry": 161,
+      "written": 195,
+      "up1": 161,
+      "steps": 26
+    },
+    {
+      "seq": 1560353,
+      "input": 166,
+      "entry": 162,
+      "written": 166,
+      "up1": 162,
+      "steps": 26
+    },
+    {
+      "seq": 1560389,
+      "input": 180,
+      "entry": 163,
+      "written": 180,
+      "up1": 163,
+      "steps": 26
+    },
+    {
+      "seq": 1560428,
+      "input": 188,
+      "entry": 164,
+      "written": 188,
+      "up1": 164,
+      "steps": 26
+    },
+    {
+      "seq": 1560535,
+      "input": 98,
+      "entry": 165,
+      "written": 98,
+      "up1": 165,
+      "steps": 26
+    },
+    {
+      "seq": 1560575,
+      "input": 204,
+      "entry": 166,
+      "written": 204,
+      "up1": 166,
+      "steps": 26
+    },
+    {
+      "seq": 1560616,
+      "input": 24,
+      "entry": 167,
+      "written": 24,
+      "up1": 167,
+      "steps": 26
+    },
+    {
+      "seq": 1560653,
+      "input": 234,
+      "entry": 168,
+      "written": 234,
+      "up1": 168,
+      "steps": 26
+    },
+    {
+      "seq": 1560691,
+      "input": 9,
+      "entry": 169,
+      "written": 9,
+      "up1": 169,
+      "steps": 26
+    },
+    {
+      "seq": 1560727,
+      "input": 119,
+      "entry": 170,
+      "written": 119,
+      "up1": 170,
+      "steps": 26
+    },
+    {
+      "seq": 1560899,
+      "input": 139,
+      "entry": 171,
+      "written": 139,
+      "up1": 171,
+      "steps": 26
+    },
+    {
+      "seq": 1560938,
+      "input": 250,
+      "entry": 172,
+      "written": 250,
+      "up1": 172,
+      "steps": 26
+    },
+    {
+      "seq": 1561037,
+      "input": 26,
+      "entry": 173,
+      "written": 26,
+      "up1": 173,
+      "steps": 26
+    },
+    {
+      "seq": 1561075,
+      "input": 248,
+      "entry": 174,
+      "written": 248,
+      "up1": 174,
+      "steps": 26
+    },
+    {
+      "seq": 1572091,
+      "input": 200,
+      "entry": 223,
+      "written": 200,
+      "up1": 223,
+      "steps": 26
+    },
+    {
+      "seq": 1572133,
+      "input": 156,
+      "entry": 224,
+      "written": 156,
+      "up1": 224,
+      "steps": 26
+    },
+    {
+      "seq": 1572174,
+      "input": 162,
+      "entry": 225,
+      "written": 162,
+      "up1": 225,
+      "steps": 26
+    },
+    {
+      "seq": 1575132,
+      "input": 41,
+      "entry": 226,
+      "written": 41,
+      "up1": 226,
+      "steps": 26
+    },
+    {
+      "seq": 1575172,
+      "input": 174,
+      "entry": 227,
+      "written": 174,
+      "up1": 227,
+      "steps": 26
+    },
+    {
+      "seq": 1575216,
+      "input": 5,
+      "entry": 228,
+      "written": 5,
+      "up1": 228,
+      "steps": 26
+    }
+  ],
+  "events_sha256": "bc683444bcb80a23d7d234266ed28b2061c5341f96817d5e37b2c346874ffcdf",
+  "all_events_match": true,
+  "all_outputs_match_recovered_runs": true,
+  "unresolved": [
+    "the caller that supplies each vararg[1] byte",
+    "how each run's initial up1 and destination up2 are established",
+    "the complete 265-byte construction and encoder randomness"
+  ]
+}

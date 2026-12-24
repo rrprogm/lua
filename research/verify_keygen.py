@@ -106,6 +106,20 @@ def main() -> int:
         "231d4cf6d426b93a09dd0fbaf2dbf91897e911eb6143fa709d1bc5c1e592980a",
     )
 
+    pg16 = read_json("pg16_replay.json")
+    v.equal("Pg16 replay event count", pg16["event_count"], 108)
+    v.equal("Pg16 replay run count", pg16["run_count"], 3)
+    v.equal("Pg16 replay writer input", pg16["writer"]["input"], "vararg[1]")
+    v.equal("Pg16 replay writer index", pg16["writer"]["index_update"], "up1 = up1 + 1")
+    v.equal("Pg16 replay writer write", pg16["writer"]["write"], "up2[up1] = input % 256")
+    v.equal("Pg16 replay event hash", pg16["events_sha256"], "bc683444bcb80a23d7d234266ed28b2061c5341f96817d5e37b2c346874ffcdf")
+    v.equal(
+        "Pg16 replay run matches",
+        [run["matched_events"] for run in pg16["runs"]],
+        [run["event_count"] for run in pg16["runs"]],
+    )
+    v.check("Pg16 replay scope", "upstream byte producer" in pg16["scope"])
+
     index_evidence = read_json("generator_index_evidence.json")
     v.check(
         "raw5 recursive index evidence",
