@@ -326,6 +326,17 @@ terminal comparisons at `19997`/`19998`, including the warning that the `19997`
 constants belong to a different overlay. These findings do not yet provide a
 complete producer or a parity claim.
 
+`scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
+add a separate exact extraction from the preserved PC-506 trace: 19,998
+singleton events contain every integer from `1` through `19998` in order
+(sequences `1654` through `601565`). The next PC-506 event is the recovered
+`(21864056, 4)` candidate at sequence `1554109`. This domain matches raw-5's
+`19997`/`19998` terminal comparisons and its `r15 + 1` continuation, so it is a
+useful indexed-continuation lead. It does not identify `up3`, prove
+self-recursion, or establish the producer of the later words. The artifact also
+records negative raw-18 hash probes for simple encodings of this new sequence;
+those probes do not match any recovered word.
+
 See [NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md) for the complete checklist,
 next actions, rejected approaches, and delivery constraints. Selected raw
 captures and extracted sources are included for offline analysis. Multi-gigabyte

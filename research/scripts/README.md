@@ -37,7 +37,11 @@ recovered runs; it validates the final writer operation, not the upstream byte
 producer or a complete table replay. `replay_serializer.py` replays all 147
 PC-506 events through the preserved Pg23/raw-9 and Pg16/raw-11 writer CFGs,
 validating serialization of entries `1..264`; it does not identify the
-input-value producer or establish parity.
+input-value producer or establish parity. `analyze_setlist_counter.py`
+extracts the exact `1..19998` singleton-counter run from the preserved SETLIST
+trace, checks its relationship to the raw-5 terminal comparisons, and records
+negative raw-18 probes for simple encodings of that run. It does not prove the
+`up3` target or self-recursion.
 
 For a portable check of the preserved evidence, run from the repository root:
 
@@ -48,6 +52,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py

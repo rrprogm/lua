@@ -106,6 +106,19 @@ def main() -> int:
         "231d4cf6d426b93a09dd0fbaf2dbf91897e911eb6143fa709d1bc5c1e592980a",
     )
 
+    counter = read_json("setlist_counter_run.json")
+    v.equal("SETLIST counter event count", counter["run"]["event_count"], 19998)
+    v.equal("SETLIST counter first value", counter["run"]["first_value"], 1)
+    v.equal("SETLIST counter last value", counter["run"]["last_value"], 19998)
+    v.check("SETLIST counter exact sequence", counter["run"]["values_are_exact_1_through_19998"])
+    v.equal("SETLIST counter following word", counter["following_event"]["value"], 21864056)
+    v.equal("SETLIST counter raw5 terminals", counter["raw5_correlation"]["terminal_comparisons"], [19997, 19998])
+    v.check("SETLIST counter scope", "not proof of the up3 target" in counter["scope"])
+    v.check(
+        "SETLIST counter raw18 negative probe",
+        all(not item["target_match"] for item in counter["raw18_sequence_probe"]["results"]),
+    )
+
     pg16 = read_json("pg16_replay.json")
     v.equal("Pg16 replay event count", pg16["event_count"], 108)
     v.equal("Pg16 replay run count", pg16["run_count"], 3)

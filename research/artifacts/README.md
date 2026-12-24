@@ -87,6 +87,11 @@ The newer stage-3 key-generation work is preserved in compact form:
   comparisons at `19997`/`19998`, plus related counter evidence from raw-6 and
   raw-8. These are structural leads, not a proven call graph. The raw-5 `19997`
   overlay warning is retained explicitly.
+- `setlist_counter_run.json` — exact extraction of 19,998 PC-506 singleton
+  events containing `1..19998` in order, followed by the recovered
+  `(21864056, 4)` candidate. It correlates the run with raw-5's terminal
+  comparisons without proving the `up3` target or self-recursion. See
+  `../scripts/analyze_setlist_counter.py`.
 
 Selected raw evidence is also preserved for the next offline analysis:
 
@@ -102,8 +107,8 @@ Selected raw evidence is also preserved for the next offline analysis:
 - `keygen_construction_state_clean4_56186.txt` and
   `keygen_all_writes_clean4_56186.txt` — older clean capture provenance; do not
   mix their register snapshots with a different run.
-- `keygen_setlist_source2_62423.txt` — SETLIST trace containing the two
-  relevant `(word, 4)` observations.
+- `keygen_setlist_source2_62423.txt` — SETLIST trace used for the recovered
+  word/byte events and the exact `1..19998` singleton-counter run.
 - `x_proto_decoded_annotated.txt` — decoded/annotated prototype instructions
   for mapping saved PCs and VM transitions.
 - `luraph15_structural_evidence.json` — selected static helper and VM-field

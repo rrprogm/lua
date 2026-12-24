@@ -60,8 +60,16 @@ It is newer than that document; where the two conflict, this supplement wins.
   Entry `265` remains on the separate final-byte path. This validates
   serialization semantics only: the input-value producer, runtime caller, and
   byte-for-byte parity remain unresolved.
-- Current portable verification results are `OK 1406 checks` from
-  `verify_research.py` and `OK 75 key-generation checks` from `verify_keygen.py`.
+- `scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
+  preserve an exact offline extraction of 19,998 PC-506 singleton events
+  containing every integer `1..19998` in order (sequences `1654..601565`). The
+  next event is the recovered `(21864056, 4)` candidate at sequence `1554109`.
+  This matches raw-5's `19997`/`19998` terminal domain and `r15 + 1`
+  continuation, but does not identify `up3`, prove self-recursion, or establish
+  the later-word producer. Simple raw-18 hash encodings of the new sequence were
+  also checked and did not match a recovered word.
+- Current portable verification results are `OK 1409 checks` from
+  `verify_research.py` and `OK 83 key-generation checks` from `verify_keygen.py`.
 
 ## Environment and scope
 
@@ -90,8 +98,10 @@ It is newer than that document; where the two conflict, this supplement wins.
    writer-specific replay to follow all word candidates, but do not assume the
    `(4, 4)` candidate is a table word or that serialization proves the producer.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
-   terminal paths using `generator_index_evidence.json`. Keep the different
-   overlays separate; do not combine the `19997` constants with PC-1780 arrays.
+   terminal paths using `generator_index_evidence.json` and
+   `artifacts/setlist_counter_run.json`. Keep the different overlays separate;
+   do not combine the `19997` constants with PC-1780 arrays or treat the exact
+   counter run as proof of self-recursion.
 4. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
