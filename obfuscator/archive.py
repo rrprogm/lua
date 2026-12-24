@@ -4,8 +4,15 @@ from dataclasses import dataclass
 
 BINARY_TAG = 0x3F
 STRING_TAG = 0xB8
-DEFAULT_GROUP_ORDER = None
-WIDE_GROUP_ORDER = (0, 2, 1)
+STANDARD_GROUP_ORDER = None
+READER_GROUP_ORDERS = {
+    1: (0,),
+    2: (0, 1),
+    3: (0, 2, 1),
+    4: (3, 1, 0, 2),
+}
+DEFAULT_GROUP_ORDER = "reader"
+WIDE_GROUP_ORDER = READER_GROUP_ORDERS[3]
 
 
 @dataclass(frozen=True)
@@ -32,7 +39,16 @@ def _groups(value):
     return list(reversed(groups))
 
 
+def _resolve_order(groups, group_order):
+    if group_order == "reader":
+        if len(groups) not in READER_GROUP_ORDERS:
+            raise ValueError("reader varint supports at most four bytes")
+        return READER_GROUP_ORDERS[len(groups)]
+    return group_order
+
+
 def _order(groups, group_order):
+    group_order = _resolve_order(groups, group_order)
     if group_order is None:
         return groups
     if len(group_order) != len(groups) or set(group_order) != set(range(len(groups))):
@@ -62,6 +78,7 @@ def get_archive_varint(data, offset=0, group_order=DEFAULT_GROUP_ORDER):
         groups.append(byte & 127)
         if byte < 128:
             break
+    group_order = _resolve_order(groups, group_order)
     if group_order is not None:
         if len(group_order) != len(groups) or set(group_order) != set(range(len(groups))):
             raise ValueError("group order does not match varint width")

@@ -10,7 +10,8 @@ class ArchiveTests(unittest.TestCase):
             225: "8161",
             1266: "8972",
             8556: "c26c",
-            62522: "83e83a",
+            62522: "83ba68",
+            6324737: "81828304",
         }
         for value, expected in vectors.items():
             encoded = archive.put_archive_varint(value)
@@ -31,6 +32,14 @@ class ArchiveTests(unittest.TestCase):
         )
         self.assertEqual(header.kind, "binary")
         self.assertEqual(header.data_offset, 4)
+
+    def test_standard_group_order_remains_available(self):
+        encoded = archive.put_archive_varint(62522, archive.STANDARD_GROUP_ORDER)
+        self.assertEqual(encoded.hex(), "83e83a")
+        self.assertEqual(
+            archive.get_archive_varint(encoded, group_order=archive.STANDARD_GROUP_ORDER),
+            (62522, 3),
+        )
 
     def test_recovered_string_block(self):
         source = bytes.fromhex(
