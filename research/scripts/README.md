@@ -53,7 +53,10 @@ remaining gaps and applies the reduced `(c0, K XOR y)` transform solver to
 preserved buffers, reference literals, and binary-record invariants. It recovers
 47 of 50 entries, including 46 reference-corroborated strings and one binary
 plaintext, but leaves three short blocks unresolved and does not recover
-original encoder parameters.
+original encoder parameters. `recover_contiguous_chains.py` extends the search
+to unambiguous contiguous header chains, preserving 220 chains and 593 distinct
+reference-corroborated plaintexts with zero overlaps. It does not claim a
+complete archive decoder.
 
 For a portable check of the preserved evidence, run from the repository root:
 
@@ -61,6 +64,7 @@ For a portable check of the preserved evidence, run from the repository root:
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
@@ -68,6 +72,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py

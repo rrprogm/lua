@@ -158,6 +158,12 @@ modified scratch Luau runtime are not included in this research bundle.
   only three short blocks remain unresolved. It preserves exact plaintexts and
   equivalent transform representations, not original encoder parameters. Reproduce with
   `../scripts/recover_nonwrite_entries.py` and check with `../verify_nonwrite.py`.
+- `contiguous_archive_chains.json` — 220 exact contiguous chains containing
+  593 distinct reference-corroborated plaintexts, with zero interval overlaps.
+  Combined with the known records, these cover 194,862 bytes; deduplication with
+  the original report gives 613 unique entries and 610 recovered plaintexts.
+  The remaining 25,735 bytes are unclassified. Reproduce with
+  `../scripts/recover_contiguous_chains.py` and check with `../verify_contiguous.py`.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian

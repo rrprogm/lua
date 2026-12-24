@@ -84,6 +84,10 @@ mean the underlying observation was useless.
 - The reduced non-write solution `(c0, t)` does not recover the original `K` or
   `y`. `K=t, y=0` is only an equivalent verified representation, and blocks
   shorter than four bytes remain underdetermined.
+- A raw scan of canonical headers produces many accidental matches. Do not
+  promote that raw list: the contiguous artifact accepts only one unambiguous
+  reference-corroborated plaintext per entry, exact chain continuity, and zero
+  interval overlaps. The remaining 25,735 bytes are still unclassified.
 
 ## VM/prototype and comparison dead ends
 

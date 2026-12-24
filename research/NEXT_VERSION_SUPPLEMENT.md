@@ -93,9 +93,18 @@ It is newer than that document; where the two conflict, this supplement wins.
   its first `0x84` at offset `23` (`N=3`). Equivalent representations are
   preserved; original per-block `K`/`y` parameters and encoder randomness are
   not recovered.
-- Current portable verification results are `OK 5756 checks` from
+- `scripts/recover_contiguous_chains.py`,
+  `artifacts/contiguous_archive_chains.json`, and `verify_contiguous.py` preserve
+  a broader filtered archive map: 220 exact contiguous chains with 593 distinct
+  reference-corroborated plaintexts and zero interval overlaps. The known and
+  contiguous intervals cover 194,862 bytes, leaving 25,735 unclassified.
+  Deduplication with the original report gives 613 unique entries and 610
+  recovered plaintexts; only the three short blocks remain unresolved. This is
+  a high-confidence string-pool map, not a complete archive decoder.
+- Current portable verification results are `OK 5759 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
-  and `OK 1027 non-write recovery checks` from `verify_nonwrite.py`.
+  `OK 1027 non-write recovery checks` from `verify_nonwrite.py`, and
+  `OK 11665 contiguous-chain checks` from `verify_contiguous.py`.
 
 ## Environment and scope
 
@@ -114,11 +123,12 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all three portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all four portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`,
    `scripts/analyze_setlist_counter.py`, `scripts/analyze_archive_records.py`,
-   `scripts/recover_nonwrite_entries.py`, and `scripts/replay_serializer.py`.
+   `scripts/recover_nonwrite_entries.py`, `scripts/recover_contiguous_chains.py`,
+   and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
@@ -129,10 +139,11 @@ It is newer than that document; where the two conflict, this supplement wins.
    `artifacts/setlist_counter_run.json`. Keep the different overlays separate;
    do not combine the `19997` constants with PC-1780 arrays or treat the exact
    counter run as proof of self-recursion.
-4. Analyze `artifacts/archive_record_map.json` and the 281 marker records to
-   determine whether their permutations and prefixes describe prototype
-   serialization. Do not treat first occurrence as proven field order or use
-   the ambiguous two-byte candidates as plaintext ground truth.
+4. Analyze `artifacts/archive_record_map.json`, the 281 marker records, and
+   `artifacts/contiguous_archive_chains.json` to determine whether their
+   permutations and prefixes describe prototype serialization. Classify the
+   remaining 25,735 bytes without treating first occurrence as proven field
+   order or using ambiguous candidates as plaintext ground truth.
 5. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
