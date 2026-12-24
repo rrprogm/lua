@@ -101,10 +101,23 @@ It is newer than that document; where the two conflict, this supplement wins.
   Deduplication with the original report gives 613 unique entries and 610
   recovered plaintexts; only the three short blocks remain unresolved. This is
   a high-confidence string-pool map, not a complete archive decoder.
-- Current portable verification results are `OK 5759 checks` from
+- `scripts/recover_expanded_strings.py`,
+  `artifacts/expanded_string_recovery.json`, and `verify_expanded_strings.py`
+  preserve a broader offline archive pass. It tests canonical headers in the
+  remaining intervals against preserved buffers and reference literals without
+  using recovered plaintexts as candidates. It accepts 345 new non-overlapping,
+  printable string entries (3,592 payload bytes), each with one exact
+  reduced-transform solution set and independent reference/buffer
+  corroboration. Six ambiguous candidates remain excluded. A separate binary
+  record at header offset `173438` matches all 2,087 bytes of
+  `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
+  and 19,099 remain unclassified. This is a string-pool/map result, not a
+  complete archive decoder or original `K`/`y` recovery.
+- Current portable verification results are `OK 5762 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
-  `OK 1027 non-write recovery checks` from `verify_nonwrite.py`, and
-  `OK 11665 contiguous-chain checks` from `verify_contiguous.py`.
+  `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
+  `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
+  `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
 
 ## Environment and scope
 
@@ -123,12 +136,12 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all four portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all five portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`,
    `scripts/analyze_setlist_counter.py`, `scripts/analyze_archive_records.py`,
    `scripts/recover_nonwrite_entries.py`, `scripts/recover_contiguous_chains.py`,
-   and `scripts/replay_serializer.py`.
+   `scripts/recover_expanded_strings.py`, and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
@@ -139,10 +152,11 @@ It is newer than that document; where the two conflict, this supplement wins.
    `artifacts/setlist_counter_run.json`. Keep the different overlays separate;
    do not combine the `19997` constants with PC-1780 arrays or treat the exact
    counter run as proof of self-recursion.
-4. Analyze `artifacts/archive_record_map.json`, the 281 marker records, and
-   `artifacts/contiguous_archive_chains.json` to determine whether their
+4. Analyze `artifacts/archive_record_map.json`, the 281 marker records,
+   `artifacts/contiguous_archive_chains.json`, and
+   `artifacts/expanded_string_recovery.json` to determine whether their
    permutations and prefixes describe prototype serialization. Classify the
-   remaining 25,735 bytes without treating first occurrence as proven field
+   remaining 19,099 bytes without treating first occurrence as proven field
    order or using ambiguous candidates as plaintext ground truth.
 5. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in

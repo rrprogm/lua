@@ -281,6 +281,22 @@ archive/string-pool map, not a complete decoder or proof of prototype semantics.
 Reproduce with `scripts/recover_contiguous_chains.py` and verify with
 `verify_contiguous.py`.
 
+An expanded offline pass tested every canonical header candidate in the
+remaining unclassified intervals against preserved buffers and reference
+literals, without using previously recovered plaintexts as candidates. It
+accepts only a single printable plaintext candidate with exact reduced-transform
+replay and independent reference/buffer corroboration. The resulting
+`artifacts/expanded_string_recovery.json` contains 345 new non-overlapping string
+entries (3,592 payload bytes), six explicitly ambiguous candidates, and one
+separate binary record at header offset `173438` whose 2,087-byte plaintext
+matches `recovered_2087.bin` exactly. Including existing intervals and this
+binary record, 201,498 bytes are covered and 19,099 bytes remain unclassified.
+The accepted entries have unique plaintexts and zero interval overlaps. This is
+still a string-pool/map recovery, not a complete archive decoder or original
+per-block `K`/`y` recovery. Reproduce with
+`scripts/recover_expanded_strings.py` and verify with
+`verify_expanded_strings.py`.
+
 `buffer.fill` calls mostly scrub the large buffer after a block has been read;
 they are not evidence of decompression or of the payload cipher.
 
@@ -419,6 +435,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
@@ -427,6 +444,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
@@ -436,8 +454,9 @@ The first verifier checks the packed buffer hashes, outer decoder, RC4
 regeneration, XOR relations, `ur` recurrence, every general block solution, and
 the aligned archive-record map. The key-generation verifier checks the recovered
 table, final S-box, stage-2 key, live arrays, recurrence examples, and
-serialization coverage. The non-write and contiguous verifiers check all
-recovered header chains, plaintext transforms, reference corroboration, and
+serialization coverage. The non-write, contiguous, and expanded-string
+verifiers check all recovered header chains, plaintext transforms, reference
+or buffer corroboration, ambiguity exclusion, interval non-overlap, and
 coverage accounting. Successful runs start with `OK` and report the number of
 checks.
 
@@ -468,8 +487,9 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
    results to Blox and additional preserved samples.
 3. Identify how each block's `K`, `y`, and `c0` are generated, and identify the
    second-stage `K2` generator beyond the preserved Speed sample.
-4. Classify the remaining 25,735 archive bytes and resolve the three short
-   non-write blocks; analyze the larger reader buffer and its cursor table.
+4. Classify the remaining 19,099 archive bytes after the expanded string map
+   and resolve the three short non-write blocks; analyze the larger reader
+   buffer and its cursor table.
 5. Recover payload serialization, prototype construction, and VM loading from
    the corrected archive representation.
 6. Recover encoder randomness and original identifier behavior before attempting

@@ -87,7 +87,16 @@ mean the underlying observation was useless.
 - A raw scan of canonical headers produces many accidental matches. Do not
   promote that raw list: the contiguous artifact accepts only one unambiguous
   reference-corroborated plaintext per entry, exact chain continuity, and zero
-  interval overlaps. The remaining 25,735 bytes are still unclassified.
+  interval overlaps. The expanded-string artifact uses a separate, stricter
+  acceptance rule: one printable plaintext, exact transform replay,
+  independent reference/buffer corroboration, unique plaintexts, and zero
+  interval overlaps. Ambiguous candidates remain excluded; 19,099 bytes are
+  still unclassified after that accepted map.
+- A possible `(K, c0)` pair-stream lead was rejected. Searching a roughly
+  305 KB preserved buffer for adjacent byte pairs produced many chance hits;
+  pair positions were not ordered and did not establish an encoder stream.
+  Do not treat pair membership in a large buffer as parameter-generation
+  evidence.
 
 ## VM/prototype and comparison dead ends
 

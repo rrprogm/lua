@@ -164,6 +164,14 @@ modified scratch Luau runtime are not included in this research bundle.
   the original report gives 613 unique entries and 610 recovered plaintexts.
   The remaining 25,735 bytes are unclassified. Reproduce with
   `../scripts/recover_contiguous_chains.py` and check with `../verify_contiguous.py`.
+- `expanded_string_recovery.json` — 345 additional non-overlapping printable
+  string entries with exact reduced-transform replay and independent
+  reference/buffer corroboration, six excluded ambiguous candidates, and one
+  binary record at header offset `173438` matching all 2,087 bytes of
+  `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
+  and 19,099 remain unclassified. Reproduce with
+  `../scripts/recover_expanded_strings.py` and check with
+  `../verify_expanded_strings.py`.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian

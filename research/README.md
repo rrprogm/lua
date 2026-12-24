@@ -20,6 +20,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
@@ -28,6 +29,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 ```
@@ -41,8 +43,10 @@ third checks exact non-write header chains, all 77 buffer matches, 19 reference
 literal matches, one binary-invariant match, equivalent transform
 representations, and reference-source corroboration for 46 strings. The fourth
 checks 220 contiguous chains, 593 distinct reference strings, interval
-overlaps, and the combined 613-entry/610-recovered map. None executes the
-reference sample or any probe.
+overlaps, and the combined 613-entry/610-recovered map. The fifth checks 345
+additional corroborated strings, the preserved 2,087-byte binary record,
+ambiguity exclusion, and the resulting 19,099-byte unclassified remainder. None
+executes the reference sample or any probe.
 
 ## Contents
 
@@ -57,6 +61,8 @@ reference sample or any probe.
   recovered string-pool evidence.
 - `verify_contiguous.py` — portable verification of the larger contiguous
   archive-chain map and coverage accounting.
+- `verify_expanded_strings.py` — portable verification of the expanded
+  corroborated string map and preserved binary record.
 - `REJECTED_APPROACHES.md` — failed experiments and superseded interpretations.
 - `scripts/active/` — analysis and probe scripts from the investigation.
 - `scripts/rejected/` — superseded scripts; do not treat their conclusions as
