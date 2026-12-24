@@ -39,6 +39,25 @@ EXPECTED_STRINGS = {
     "CheckerKey",
     "GetService",
     "Unloaded",
+    "Stage10Bridge",
+    "SendKeyEvent",
+    "WinBlock23",
+    "TouchInterest",
+    "AnimationId",
+    "ModalsFrame",
+    "TimerPart",
+    "Keyboard",
+    "Update",
+    "AssemblyLinearVelocity",
+    "ResetOnSpawn",
+    "Sold out",
+    "CorridorTrap",
+    "SkipWalls",
+    "UserInputType",
+    "EverythingElse",
+    "Player not near spawn, checking for 3 seconds...",
+    "Touched",
+    "Merge",
 }
 
 
@@ -130,13 +149,16 @@ def main() -> int:
     v.equal("nonwrite source hash", report["source_sha256"], hashlib.sha256(source).hexdigest())
     v.equal("nonwrite exact gaps", report["exact_gap_count"], 30)
     v.equal("nonwrite entries", report["entry_count"], 50)
-    v.equal("nonwrite recovered entries", report["recovered_entry_count"], 27)
-    v.equal("nonwrite unresolved entries", report["unresolved_entry_count"], 23)
+    v.equal("nonwrite recovered entries", report["recovered_entry_count"], 47)
+    v.equal("nonwrite unresolved entries", report["unresolved_entry_count"], 3)
     v.equal("nonwrite short entries", report["short_block_entry_count"], 3)
     v.equal("nonwrite buffer matches", report["buffer_match_count"], 77)
-    v.equal("nonwrite unique plaintexts", report["unique_plaintext_count"], 27)
-    v.equal("nonwrite printable entries", report["printable_entry_count"], 27)
-    v.equal("nonwrite reference entries", report["reference_corroborated_entry_count"], 27)
+    v.equal("nonwrite reference matches", report["reference_literal_match_count"], 19)
+    v.equal("nonwrite binary matches", report["binary_invariant_match_count"], 1)
+    v.equal("nonwrite match records", report["match_record_count"], 47)
+    v.equal("nonwrite unique plaintexts", report["unique_plaintext_count"], 47)
+    v.equal("nonwrite printable entries", report["printable_entry_count"], 46)
+    v.equal("nonwrite reference entries", report["reference_corroborated_entry_count"], 46)
     v.equal("nonwrite chains", len(report["chains"]), 30)
     v.check("nonwrite parameter scope", "not the original encoder parameters" in report["parameter_scope"])
 
@@ -170,22 +192,25 @@ def main() -> int:
         elif entry["length"] < 4:
             v.equal("nonwrite short status", entry["search_status"], "underdetermined_short_block")
         else:
-            v.equal("nonwrite unresolved status", entry["search_status"], "no_preserved_buffer_match")
+            v.equal("nonwrite unresolved status", entry["search_status"], "unresolved")
         for match in entry["matches"]:
             match_count += 1
             unique_hashes.add(match["plain_sha256"])
-            plain = None
-            for buffer_id in match["buffer_ids"]:
+            plain = bytes.fromhex(match["plaintext_hex"])
+            v.equal("nonwrite plaintext hash", hashlib.sha256(plain).hexdigest(), match["plain_sha256"])
+            v.check(
+                "nonwrite match source",
+                match["match_source"] in {"preserved_buffer", "reference_literal", "binary_invariant"},
+            )
+            for buffer_id in match.get("buffer_ids", []):
                 candidate = buffers[buffer_id - 1]
                 v.equal("nonwrite buffer length", len(candidate), entry["length"])
+                v.equal("nonwrite buffer plaintext", candidate, plain)
                 v.equal("nonwrite buffer hash", hashlib.sha256(candidate).hexdigest(), match["plain_sha256"])
-                if plain is None:
-                    plain = candidate
-                else:
-                    v.check("nonwrite duplicate plaintext", candidate == plain)
-            if plain is None:
-                v.check("nonwrite missing plaintext", False)
-                continue
+            if match["match_source"] == "preserved_buffer":
+                v.check("nonwrite buffer provenance", bool(match.get("buffer_ids")))
+            else:
+                v.check("nonwrite non-buffer provenance", not match.get("buffer_ids"))
             expected_solutions = reduced_solutions(block, plain)
             v.equal("nonwrite reduced solutions", match["solutions"], expected_solutions)
             for solution in match["solutions"]:
@@ -199,11 +224,26 @@ def main() -> int:
             v.equal("nonwrite printable text", match["printable_text"], text)
             corroborated = bool(text is not None and text.encode("ascii") in reference)
             v.equal("nonwrite reference flag", match["reference_corroborated"], corroborated)
+            if match["match_source"] == "reference_literal":
+                v.check("nonwrite literal in reference", plain in reference)
+            if match["match_source"] == "binary_invariant":
+                marker_position = plain.find(b"\x84")
+                v.equal("nonwrite binary marker offset", match["first_0x84_offset"], marker_position)
+                v.equal("nonwrite binary groups", match["pre_marker_u32_groups"], (marker_position - 11) // 4)
+                seen = set()
+                permutation = []
+                for value in plain:
+                    if 17 <= value <= 32 and value not in seen:
+                        seen.add(value)
+                        permutation.append(value)
+                v.equal("nonwrite binary permutation", match["first_occurrence_permutation"], permutation)
+                v.check("nonwrite binary complete permutation", sorted(permutation) == list(range(17, 33)))
+                v.equal("nonwrite binary marker", plain[8:11], bytes.fromhex("810a29"))
             if text is not None:
                 recovered_strings.add(text)
                 v.check("nonwrite reference text", text.encode("ascii") in reference)
-    v.equal("nonwrite match records", match_count, 27)
-    v.equal("nonwrite unique hashes", len(unique_hashes), 27)
+    v.equal("nonwrite match records", match_count, 47)
+    v.equal("nonwrite unique hashes", len(unique_hashes), 47)
     v.equal("nonwrite expected strings", recovered_strings, EXPECTED_STRINGS)
 
     if v.failures:

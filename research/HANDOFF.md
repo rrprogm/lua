@@ -255,13 +255,18 @@ D[i] = (K XOR y) XOR E[i](c0)
 
 Thus only `c0` and `t = K XOR y` are determined; `K=t, y=0` is a verified
 equivalent representation, not the original parameter pair. The portable
-`artifacts/nonwrite_recovery.json` report recovers 27 entries (77 matching
-buffer captures, 27 unique plaintexts). Every recovered plaintext is printable
-and occurs in `reference_recovered.lua`, including `Alphabet`, `CaramelTrail`,
-`HumanoidRootPart`, `SpeedGameUI`, `GetService`, and `Unloaded`. The other 23
-entries remain unresolved, including three underdetermined blocks shorter than
-four bytes. This is strong string-pool evidence, not a complete archive decode
-or a recovery of per-block encoder randomness. Reproduce with
+`artifacts/nonwrite_recovery.json` report now recovers 47 of the 50 entries:
+27 from 77 preserved-buffer captures, 19 from reference-literal candidates,
+and one from binary invariants. The 46 string plaintexts are printable and
+occur in `reference_recovered.lua`, including `Alphabet`, `CaramelTrail`,
+`Stage10Bridge`, `HumanoidRootPart`, `SpeedGameUI`, `GetService`, and
+`Unloaded`. The remaining binary entry at header offset `148956` has plaintext
+SHA-256 `c4a03831e5e9d03daf7e452022635abe9a4d049f16c093a3853468ea5f5d96d4`;
+its first `0x84` is at offset `23` (`N=3`) and its 16-value permutation is
+complete. Two equivalent `(c0,t)` representations produce the same plaintext.
+Only three underdetermined blocks shorter than four bytes remain unresolved.
+This is strong archive/string-pool evidence, not a complete archive decode or
+a recovery of per-block encoder randomness. Reproduce with
 `scripts/recover_nonwrite_entries.py` and verify with `verify_nonwrite.py`.
 
 `buffer.fill` calls mostly scrub the large buffer after a block has been read;

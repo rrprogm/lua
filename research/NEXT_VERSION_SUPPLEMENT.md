@@ -85,14 +85,17 @@ It is newer than that document; where the two conflict, this supplement wins.
 - `scripts/recover_nonwrite_entries.py`, `artifacts/nonwrite_recovery.json`, and
   `verify_nonwrite.py` preserve a new non-write recovery result: 2,731 canonical
   header candidates produce 30 unique exact gap chains containing 50 entries.
-  The reduced `(c0, K XOR y)` solver recovers 27 printable, reference-corroborated
-  plaintexts from 77 buffer captures. Twenty-three entries remain unresolved,
-  including three short underdetermined blocks. Equivalent representations are
+  The reduced `(c0, K XOR y)` solver and structural searches recover 47 entries:
+  27 from 77 buffer captures, 19 from reference literals, and one binary record
+  from invariants. Forty-six strings are reference-corroborated; only three
+  short underdetermined blocks remain unresolved. The binary plaintext hash is
+  `c4a03831e5e9d03daf7e452022635abe9a4d049f16c093a3853468ea5f5d96d4`, with
+  its first `0x84` at offset `23` (`N=3`). Equivalent representations are
   preserved; original per-block `K`/`y` parameters and encoder randomness are
   not recovered.
 - Current portable verification results are `OK 5756 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
-  and `OK 713 non-write recovery checks` from `verify_nonwrite.py`.
+  and `OK 1027 non-write recovery checks` from `verify_nonwrite.py`.
 
 ## Environment and scope
 
@@ -137,8 +140,9 @@ It is newer than that document; where the two conflict, this supplement wins.
    `Pg16` `vararg[1]` byte and each run's initial `up1`/`up2`. The final writer
    operation is verified by `replay_pg16.py`; do not infer an upstream recurrence
    from the modulus alone.
-7. For the 23 unresolved non-write entries, test preserved reference strings and
-   the newly recovered string pool against the reduced transform. Do not treat
-   short blocks or unverified header candidates as plaintext ground truth.
+7. For the three unresolved short non-write blocks, retain ambiguous candidates
+   rather than promoting them to ground truth. Use the recovered 47-entry map
+   for further archive analysis; do not treat unverified header candidates as
+   plaintext ground truth.
 8. Only after the format behavior is verified, implement focused changes on
    the implementation branch/PR #5 and rerun the required test matrices.

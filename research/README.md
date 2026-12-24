@@ -35,9 +35,10 @@ checks the outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all
 packed buffer hashes, and every recovered large-buffer block solution. The
 second checks the recovered 265-byte table, final S-box, stage-2 key, live
 key-generation arrays, recurrence examples, and serialization coverage. The
-third checks exact non-write header chains, all 77 buffer matches, equivalent
-transform representations, and reference-source corroboration for 27 strings.
-None executes the reference sample or any probe.
+third checks exact non-write header chains, all 77 buffer matches, 19 reference
+literal matches, one binary-invariant match, equivalent transform
+representations, and reference-source corroboration for 46 strings. None
+executes the reference sample or any probe.
 
 ## Contents
 

@@ -50,8 +50,10 @@ boundaries, including the independent 193-group `ur` reference. It does not
 claim a complete archive decoder, stock instruction layout, or prototype layout.
 `recover_nonwrite_entries.py` finds unique canonical header chains in the
 remaining gaps and applies the reduced `(c0, K XOR y)` transform solver to
-preserved buffers. It recovers 27 reference-corroborated strings but leaves 23
-entries unresolved and does not recover original encoder parameters.
+preserved buffers, reference literals, and binary-record invariants. It recovers
+47 of 50 entries, including 46 reference-corroborated strings and one binary
+plaintext, but leaves three short blocks unresolved and does not recover
+original encoder parameters.
 
 For a portable check of the preserved evidence, run from the repository root:
 
