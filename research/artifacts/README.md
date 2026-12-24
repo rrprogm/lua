@@ -54,6 +54,13 @@ The newer stage-3 key-generation work is preserved in compact form:
   pointers and raw trace rows are intentionally excluded.
 - `keygen_construction_summary.json` — construction runs, writer register
   roles, serialization runs, recurrence examples, and unresolved-path notes.
+- `keygen_frame_chain_replay.json` — a portable raw-IR replay of the initial
+  three-frame affine chain. The script derives its initial validation input by
+  modular inversion and reproduces `(112216433,16508204)`,
+  `(180547503,167496318)`, and `(122146949,21864056)`. This is only the initial
+  segment: it does not generate later full-width words or the complete table,
+  and the derived input is not a general encoder seed. See
+  `../scripts/replay_frame_chain.py`.
 
 Selected raw evidence is also preserved for the next offline analysis:
 

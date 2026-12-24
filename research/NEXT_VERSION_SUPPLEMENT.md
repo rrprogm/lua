@@ -15,10 +15,19 @@ It is newer than that document; where the two conflict, this supplement wins.
   call-stack result is available is obsolete.
 - The call-stack producer is still unresolved. The frame records are evidence
   to decode, not a completed answer.
-- Current portable verification results are `OK 1385 checks` from
+- Current portable verification results are `OK 1388 checks` from
   `verify_research.py` and `OK 44 key-generation checks` from
-  `verify_keygen.py` after adding the structural evidence manifest entry. The
+  `verify_keygen.py` after adding the frame-chain replay artifact. The
   archive-header parser also completed successfully.
+- `scripts/replay_frame_chain.py` and
+  `artifacts/keygen_frame_chain_replay.json` preserve a new offline raw-IR
+  check of the initial affine frame chain. Using Luau truthiness and deriving
+  the initial validation input by modular inversion reproduces all three
+  preserved output pairs: `(112216433,16508204)`,
+  `(180547503,167496318)`, and `(122146949,21864056)`. The derived input is
+  only a validation checkpoint, not a general encoder seed. Later full-width
+  words, the `Pg=1496` caller overlay, and the `Pg16` recurrence remain unresolved;
+  this is not a complete table replay or a parity claim.
 - `LURAPH15_STRUCTURAL_NOTES.md` and
   `artifacts/luraph15_structural_evidence.json` record selected static helper
   evidence from the preserved Luraph v15.0 pure-math sample. This is structural
@@ -41,14 +50,16 @@ It is newer than that document; where the two conflict, this supplement wins.
 ## Updated next actions
 
 1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run both portable
-   verifiers.
+   verifiers and `scripts/replay_frame_chain.py` to confirm the initial chain.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`.
 3. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
-4. Decode the PC `1780`/`1781` handoff and recover the `Pg16` byte recurrence
-   using the preserved raw source, target-state, and annotated-proto evidence.
+4. Decode the PC `1780`/`1781` handoff and recover the `Pg16` cross-call byte
+   recurrence using the preserved raw source, target-state, and annotated-proto
+   evidence. The modulus `256` and final write are established; initialization
+   and advancement of `X[15]` remain open.
 5. Only after the format behavior is verified, implement focused changes on
    the implementation branch/PR #5 and rerun the required test matrices.

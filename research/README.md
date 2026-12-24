@@ -18,9 +18,10 @@ From the repository root:
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 ```
 
-Both verifiers need only Python 3 and the files in this directory. The first
+The verifiers and replay need only Python 3 and the files in this directory. The first
 checks the outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all
 packed buffer hashes, and every recovered large-buffer block solution. The
 second checks the recovered 265-byte table, final S-box, stage-2 key, live
@@ -49,5 +50,5 @@ executes the reference sample or any probe.
 
 Many original scripts contain scratch paths under `/tmp/luraph-work` and
 absolute paths for the two public deobfuscator clones. Adapt those paths before
-rerunning them. The offline verifier and `scripts/active/parse_archive_headers.py`
-are the portable entry points.
+rerunning them. The offline verifiers, `scripts/replay_frame_chain.py`, and
+`scripts/active/parse_archive_headers.py` are the portable entry points.

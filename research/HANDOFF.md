@@ -281,6 +281,14 @@ for the initial word-generation segment; do not apply it to the whole table.
 Later full-width words arrive through a separate PC `506` vararg/SETLIST path,
 and the `Pg16` byte recurrence remains unresolved.
 
+`scripts/replay_frame_chain.py` now checks the initial raw-IR frame chain
+portably. It derives a validation input by modular inversion and reproduces
+`(112216433,16508204)`, `(180547503,167496318)`, and
+`(122146949,21864056)` in sequence. The derived input is not a general seed;
+the later full-width-word producer and the complete table construction remain
+unresolved. The JSON result is
+`artifacts/keygen_frame_chain_replay.json`.
+
 See [NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md) for the complete checklist,
 next actions, rejected approaches, and delivery constraints. Selected raw
 captures and extracted sources are included for offline analysis. Multi-gigabyte
@@ -295,6 +303,7 @@ From the repository root, with no Luau installation required:
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 

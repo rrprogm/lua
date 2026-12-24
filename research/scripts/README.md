@@ -20,11 +20,17 @@ In particular, do not run the rejected archive parser as a source of truth: its
 little-endian varint decoding was wrong. Use `active/parse_archive_headers.py`
 and `artifacts/archive_headers_corrected.txt` instead.
 
+`replay_frame_chain.py` is a self-contained offline raw-IR check for the
+initial affine frame chain. It uses Luau truthiness and derives its validation
+input from the preserved frame pairs; it is not a complete key-generation
+replay or a parity claim.
+
 For a portable check of the preserved evidence, run from the repository root:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 

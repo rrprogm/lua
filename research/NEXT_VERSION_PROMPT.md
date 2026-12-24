@@ -317,6 +317,15 @@ initial `X[5]`. The original global trace contained about 19,997 repetitions of
 this pattern. It is a streaming generator, not a one-off formula for the whole
 table.
 
+`scripts/replay_frame_chain.py` now validates this initial chain offline. It
+derives the first transform as `first = (35571*initial + 35565291) % 268435456`
+and the second as `second = (56059189*initial + 242678882) % 268435456`, then
+uses modular inversion to obtain the validation input `157896930`. Feeding each
+second output into the next frame reproduces all three preserved pairs. This
+input is only a checkpoint for the preserved segment, not a general encoder
+seed or a complete construction algorithm. The result is preserved in
+`artifacts/keygen_frame_chain_replay.json`.
+
 **Scope warning:** do not apply the 28-bit recurrence to the entire table.
 Later full-width words use a separate path.
 
@@ -350,8 +359,10 @@ PC 4047: read X[5]
 PC 4048/4049: write destination table
 ```
 
-Do not assume the operation is simply `X[15] % 256`; the initialization and
-modulus remain unknown.
+The preserved `raw_11.txt` and clean4 state establish the final operation as
+`X[2][X[4]] = X[15] % 256`, with a persistent destination index. The remaining
+unknowns are the cross-call initialization and advancement of `X[15]` and the
+producer of its arguments; do not infer a recurrence from the modulus alone.
 
 ### Nine embedded `P.X` words
 
@@ -390,6 +401,8 @@ matches the verified 44-byte stage-2 key.
 - [x] Serialization shape identified: 39 words, 108 byte writes, final byte.
 - [x] Initial multiply/add/reduce word recurrence identified for the preserved
   sample.
+- [x] Initial three-frame raw-IR chain replay validated with Luau truthiness;
+  the derived validation input is not a general seed.
 - [ ] General construction algorithm for the complete 265-byte table.
 - [ ] Offline replay validated against all 265 bytes without hardcoding the
   table.
@@ -420,17 +433,20 @@ matches the verified 44-byte stage-2 key.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt`; map its saved PCs
    through `artifacts/x_proto_decoded_annotated.txt` and identify the producer
    of the `(3338305603, 4)` varargs.
-3. Build an offline replay using `artifacts/keygen_source_arrays.json` and the
-   recurrence in `artifacts/keygen_construction_summary.json`.
-4. Validate the replay against all 265 bytes in
-   `artifacts/keygen_265_key_verified.bin`. Do not hardcode the table.
+3. Run `scripts/replay_frame_chain.py` to confirm the preserved initial chain,
+   then extend the raw-IR replay using `artifacts/keygen_source_arrays.json` and
+   the recurrence in `artifacts/keygen_construction_summary.json`.
+4. Validate any extended replay against all 265 bytes in
+   `artifacts/keygen_265_key_verified.bin`. Do not hardcode the table or treat
+   the derived validation input as a general seed.
 5. Decode the PC `1780`/`1781` handoff using the preserved raw source dumps,
    frame/array data, and annotated proto: which of the two words produced by
    each frame is serialized, how the nested `R` destination is selected, and
    how temporary `(word, 4)` tables are consumed by `Pg23`.
-6. Separately recover the `Pg16` byte recurrence using the preserved target
-   state and raw captures. If it cannot be reconstructed from the included
-   evidence, report that precise blocker instead of inventing a formula.
+6. Separately recover the `Pg16` cross-call byte recurrence using the preserved
+   target state and raw captures. The modulus `256` and final table write are
+   already established; recover `X[15]` initialization/advancement and its
+   producer rather than inventing a formula.
 7. Generalize only after the preserved Speed replay is exact. Then compare
    against Blox and other preserved samples.
 8. Only after verified format behavior is understood, implement focused
