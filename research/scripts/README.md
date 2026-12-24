@@ -25,15 +25,27 @@ initial affine frame chain. It uses Luau truthiness and derives its validation
 input from the preserved frame pairs; it is not a complete key-generation
 replay or a parity claim.
 
+`replay_guest_vm.py` checks the same initial chain with explicit mode-114
+handler operations and records the next-frame probe. Its nested R cell and
+helper-call scope are documented in the script; it is not a complete table
+replay. `replay_raw18.py` replays four preserved raw-18 CFG inputs and checks
+the simplified hash formula without claiming a connection to the key table.
+`extract_setlist_stream.py` recreates the pointer-free PC-506 stream report and
+validates the recovered word and byte sequences.
+
 For a portable check of the preserved evidence, run from the repository root:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 
 The first two commands verify preserved evidence without executing Lua. The
-third prints the corrected header candidates and gaps; it does not execute Lua
-or modify artifacts.
+replay and extraction commands print JSON reports; they do not execute Lua or
+modify artifacts. The archive-header command prints corrected candidates and
+gaps without executing Lua or modifying artifacts.

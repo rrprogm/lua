@@ -76,6 +76,43 @@ def main() -> int:
     )
     v.check("call-stack target value", "3338305603" in callstack)
 
+    guest = read_json("keygen_guest_vm_replay.json")
+    expected_chain = [
+        [112216433, 16508204],
+        [180547503, 167496318],
+        [122146949, 21864056],
+    ]
+    v.equal("guest replay chain", [item["outputs"] for item in guest["chain"]], expected_chain)
+    v.equal("guest replay next frame", guest["next_frame_probe"]["outputs"], [104385235, 97919802])
+    v.check("guest replay scope", "not a complete 265-byte replay" in guest["scope"])
+
+    raw18 = read_json("raw18_replay.json")
+    v.equal(
+        "raw18 outputs",
+        [item["output"] for item in raw18["results"]],
+        [4034744282, 2507012915, 1797667604, 1056898740],
+    )
+    v.equal("raw18 steps", [item["steps"] for item in raw18["results"]], [130, 223, 409, 595])
+    v.check("raw18 scope", "no link to the key-table producer" in raw18["scope"])
+
+    stream = read_json("keygen_setlist_stream.json")
+    v.equal("SETLIST word candidates", stream["word_candidate_count"], 40)
+    v.equal("SETLIST matched words", stream["matched_word_count"], 39)
+    v.equal("SETLIST byte events", stream["byte_event_count"], 108)
+    v.equal("SETLIST unmatched candidates", stream["unmatched_word_candidates"], [{"seq": 1558671, "value": 4}])
+    v.equal(
+        "SETLIST ordered stream hash",
+        stream["ordered_events_sha256"],
+        "231d4cf6d426b93a09dd0fbaf2dbf91897e911eb6143fa709d1bc5c1e592980a",
+    )
+
+    index_evidence = read_json("generator_index_evidence.json")
+    v.check(
+        "raw5 recursive index evidence",
+        any(item.get("operation") == "r5 = r15 + 1" for item in index_evidence["raw_5"]["observations"]),
+    )
+    v.check("raw5 overlay warning", "different array overlay" in index_evidence["raw_5"]["overlay_warning"])
+
     for number, example in enumerate(summary["word_recurrence"]["examples"], 1):
         product = arrays["K"][example["pg_mul"] - 1] * example["previous_word"]
         total = product + arrays["L"][example["pg_add"] - 1]

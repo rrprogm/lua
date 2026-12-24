@@ -1,0 +1,1774 @@
+{
+  "schema": 1,
+  "scope": "PC-506 SETLIST output evidence only; not a producer identification or parity claim",
+  "source": "artifacts/keygen_setlist_source2_62423.txt",
+  "word_candidate_count": 40,
+  "matched_word_count": 39,
+  "byte_event_count": 108,
+  "unmatched_word_candidates": [
+    {
+      "seq": 1558671,
+      "value": 4
+    }
+  ],
+  "word_candidates": [
+    {
+      "seq": 1554109,
+      "value": 21864056,
+      "matched_recovered_word": true,
+      "table_entry": 1,
+      "table_entry_end": 4
+    },
+    {
+      "seq": 1558064,
+      "value": 3338305603,
+      "matched_recovered_word": true,
+      "table_entry": 82,
+      "table_entry_end": 85
+    },
+    {
+      "seq": 1558094,
+      "value": 310857790,
+      "matched_recovered_word": true,
+      "table_entry": 86,
+      "table_entry_end": 89
+    },
+    {
+      "seq": 1558116,
+      "value": 2522087230,
+      "matched_recovered_word": true,
+      "table_entry": 90,
+      "table_entry_end": 93
+    },
+    {
+      "seq": 1558141,
+      "value": 1048599899,
+      "matched_recovered_word": true,
+      "table_entry": 94,
+      "table_entry_end": 97
+    },
+    {
+      "seq": 1558168,
+      "value": 3302286653,
+      "matched_recovered_word": true,
+      "table_entry": 98,
+      "table_entry_end": 101
+    },
+    {
+      "seq": 1558193,
+      "value": 1101936865,
+      "matched_recovered_word": true,
+      "table_entry": 102,
+      "table_entry_end": 105
+    },
+    {
+      "seq": 1558218,
+      "value": 2296625344,
+      "matched_recovered_word": true,
+      "table_entry": 106,
+      "table_entry_end": 109
+    },
+    {
+      "seq": 1558244,
+      "value": 0,
+      "matched_recovered_word": true,
+      "table_entry": 110,
+      "table_entry_end": 113
+    },
+    {
+      "seq": 1558264,
+      "value": 22721,
+      "matched_recovered_word": true,
+      "table_entry": 114,
+      "table_entry_end": 117
+    },
+    {
+      "seq": 1558294,
+      "value": 1040983503,
+      "matched_recovered_word": true,
+      "table_entry": 118,
+      "table_entry_end": 121
+    },
+    {
+      "seq": 1558316,
+      "value": 3699440446,
+      "matched_recovered_word": true,
+      "table_entry": 122,
+      "table_entry_end": 125
+    },
+    {
+      "seq": 1558346,
+      "value": 3168979705,
+      "matched_recovered_word": true,
+      "table_entry": 126,
+      "table_entry_end": 129
+    },
+    {
+      "seq": 1558368,
+      "value": 1056095910,
+      "matched_recovered_word": true,
+      "table_entry": 130,
+      "table_entry_end": 133
+    },
+    {
+      "seq": 1558404,
+      "value": 2058717250,
+      "matched_recovered_word": true,
+      "table_entry": 134,
+      "table_entry_end": 137
+    },
+    {
+      "seq": 1558428,
+      "value": 1073771712,
+      "matched_recovered_word": true,
+      "table_entry": 138,
+      "table_entry_end": 141
+    },
+    {
+      "seq": 1558456,
+      "value": 1122607718,
+      "matched_recovered_word": true,
+      "table_entry": 142,
+      "table_entry_end": 145
+    },
+    {
+      "seq": 1558483,
+      "value": 1083809684,
+      "matched_recovered_word": true,
+      "table_entry": 146,
+      "table_entry_end": 149
+    },
+    {
+      "seq": 1558671,
+      "value": 4,
+      "matched_recovered_word": false,
+      "table_entry": null
+    },
+    {
+      "seq": 1561265,
+      "value": 1059118976,
+      "matched_recovered_word": true,
+      "table_entry": 175,
+      "table_entry_end": 178
+    },
+    {
+      "seq": 1561287,
+      "value": 2815386174,
+      "matched_recovered_word": true,
+      "table_entry": 179,
+      "table_entry_end": 182
+    },
+    {
+      "seq": 1561319,
+      "value": 1031047388,
+      "matched_recovered_word": true,
+      "table_entry": 183,
+      "table_entry_end": 186
+    },
+    {
+      "seq": 1561342,
+      "value": 3699930173,
+      "matched_recovered_word": true,
+      "table_entry": 187,
+      "table_entry_end": 190
+    },
+    {
+      "seq": 1561368,
+      "value": 1058764007,
+      "matched_recovered_word": true,
+      "table_entry": 191,
+      "table_entry_end": 194
+    },
+    {
+      "seq": 1561396,
+      "value": 413,
+      "matched_recovered_word": true,
+      "table_entry": 195,
+      "table_entry_end": 198
+    },
+    {
+      "seq": 1561419,
+      "value": 1222,
+      "matched_recovered_word": true,
+      "table_entry": 199,
+      "table_entry_end": 202
+    },
+    {
+      "seq": 1561441,
+      "value": 1125,
+      "matched_recovered_word": true,
+      "table_entry": 203,
+      "table_entry_end": 206
+    },
+    {
+      "seq": 1561465,
+      "value": 1137,
+      "matched_recovered_word": true,
+      "table_entry": 207,
+      "table_entry_end": 210
+    },
+    {
+      "seq": 1561494,
+      "value": 1772279101,
+      "matched_recovered_word": true,
+      "table_entry": 211,
+      "table_entry_end": 214
+    },
+    {
+      "seq": 1561518,
+      "value": 775233599,
+      "matched_recovered_word": true,
+      "table_entry": 215,
+      "table_entry_end": 218
+    },
+    {
+      "seq": 1561541,
+      "value": 684,
+      "matched_recovered_word": true,
+      "table_entry": 219,
+      "table_entry_end": 222
+    },
+    {
+      "seq": 1575553,
+      "value": 23634,
+      "matched_recovered_word": true,
+      "table_entry": 229,
+      "table_entry_end": 232
+    },
+    {
+      "seq": 1575594,
+      "value": 4100699878,
+      "matched_recovered_word": true,
+      "table_entry": 233,
+      "table_entry_end": 236
+    },
+    {
+      "seq": 1575635,
+      "value": 1324781823,
+      "matched_recovered_word": true,
+      "table_entry": 237,
+      "table_entry_end": 240
+    },
+    {
+      "seq": 1575676,
+      "value": 4190233143,
+      "matched_recovered_word": true,
+      "table_entry": 241,
+      "table_entry_end": 244
+    },
+    {
+      "seq": 1575717,
+      "value": 1461192202,
+      "matched_recovered_word": true,
+      "table_entry": 245,
+      "table_entry_end": 248
+    },
+    {
+      "seq": 1575758,
+      "value": 1156111803,
+      "matched_recovered_word": true,
+      "table_entry": 249,
+      "table_entry_end": 252
+    },
+    {
+      "seq": 1575799,
+      "value": 1648071879,
+      "matched_recovered_word": true,
+      "table_entry": 253,
+      "table_entry_end": 256
+    },
+    {
+      "seq": 1575840,
+      "value": 368595639,
+      "matched_recovered_word": true,
+      "table_entry": 257,
+      "table_entry_end": 260
+    },
+    {
+      "seq": 1575881,
+      "value": 1371886709,
+      "matched_recovered_word": true,
+      "table_entry": 261,
+      "table_entry_end": 264
+    }
+  ],
+  "byte_events": [
+    {
+      "seq": 1554167,
+      "value": 136,
+      "table_entry": 5
+    },
+    {
+      "seq": 1554209,
+      "value": 57,
+      "table_entry": 6
+    },
+    {
+      "seq": 1555707,
+      "value": 171,
+      "table_entry": 7
+    },
+    {
+      "seq": 1555740,
+      "value": 236,
+      "table_entry": 8
+    },
+    {
+      "seq": 1555768,
+      "value": 175,
+      "table_entry": 9
+    },
+    {
+      "seq": 1555796,
+      "value": 132,
+      "table_entry": 10
+    },
+    {
+      "seq": 1555824,
+      "value": 134,
+      "table_entry": 11
+    },
+    {
+      "seq": 1555852,
+      "value": 143,
+      "table_entry": 12
+    },
+    {
+      "seq": 1555881,
+      "value": 171,
+      "table_entry": 13
+    },
+    {
+      "seq": 1555909,
+      "value": 147,
+      "table_entry": 14
+    },
+    {
+      "seq": 1555937,
+      "value": 236,
+      "table_entry": 15
+    },
+    {
+      "seq": 1555965,
+      "value": 138,
+      "table_entry": 16
+    },
+    {
+      "seq": 1555993,
+      "value": 133,
+      "table_entry": 17
+    },
+    {
+      "seq": 1556022,
+      "value": 129,
+      "table_entry": 18
+    },
+    {
+      "seq": 1556058,
+      "value": 132,
+      "table_entry": 19
+    },
+    {
+      "seq": 1556086,
+      "value": 130,
+      "table_entry": 20
+    },
+    {
+      "seq": 1556114,
+      "value": 166,
+      "table_entry": 21
+    },
+    {
+      "seq": 1556143,
+      "value": 169,
+      "table_entry": 22
+    },
+    {
+      "seq": 1556171,
+      "value": 225,
+      "table_entry": 23
+    },
+    {
+      "seq": 1556200,
+      "value": 130,
+      "table_entry": 24
+    },
+    {
+      "seq": 1556228,
+      "value": 181,
+      "table_entry": 25
+    },
+    {
+      "seq": 1556256,
+      "value": 225,
+      "table_entry": 26
+    },
+    {
+      "seq": 1556284,
+      "value": 225,
+      "table_entry": 27
+    },
+    {
+      "seq": 1556312,
+      "value": 225,
+      "table_entry": 28
+    },
+    {
+      "seq": 1556347,
+      "value": 138,
+      "table_entry": 29
+    },
+    {
+      "seq": 1556375,
+      "value": 235,
+      "table_entry": 30
+    },
+    {
+      "seq": 1556403,
+      "value": 225,
+      "table_entry": 31
+    },
+    {
+      "seq": 1556431,
+      "value": 237,
+      "table_entry": 32
+    },
+    {
+      "seq": 1556460,
+      "value": 170,
+      "table_entry": 33
+    },
+    {
+      "seq": 1556488,
+      "value": 167,
+      "table_entry": 34
+    },
+    {
+      "seq": 1556516,
+      "value": 235,
+      "table_entry": 35
+    },
+    {
+      "seq": 1556544,
+      "value": 225,
+      "table_entry": 36
+    },
+    {
+      "seq": 1556573,
+      "value": 133,
+      "table_entry": 37
+    },
+    {
+      "seq": 1556601,
+      "value": 146,
+      "table_entry": 38
+    },
+    {
+      "seq": 1556629,
+      "value": 167,
+      "table_entry": 39
+    },
+    {
+      "seq": 1556661,
+      "value": 225,
+      "table_entry": 40
+    },
+    {
+      "seq": 1556689,
+      "value": 225,
+      "table_entry": 41
+    },
+    {
+      "seq": 1556717,
+      "value": 133,
+      "table_entry": 42
+    },
+    {
+      "seq": 1556745,
+      "value": 149,
+      "table_entry": 43
+    },
+    {
+      "seq": 1556774,
+      "value": 132,
+      "table_entry": 44
+    },
+    {
+      "seq": 1556802,
+      "value": 225,
+      "table_entry": 45
+    },
+    {
+      "seq": 1556830,
+      "value": 158,
+      "table_entry": 46
+    },
+    {
+      "seq": 1556859,
+      "value": 133,
+      "table_entry": 47
+    },
+    {
+      "seq": 1556887,
+      "value": 145,
+      "table_entry": 48
+    },
+    {
+      "seq": 1556916,
+      "value": 177,
+      "table_entry": 49
+    },
+    {
+      "seq": 1556948,
+      "value": 225,
+      "table_entry": 50
+    },
+    {
+      "seq": 1556976,
+      "value": 133,
+      "table_entry": 51
+    },
+    {
+      "seq": 1557004,
+      "value": 135,
+      "table_entry": 52
+    },
+    {
+      "seq": 1557032,
+      "value": 225,
+      "table_entry": 53
+    },
+    {
+      "seq": 1557060,
+      "value": 225,
+      "table_entry": 54
+    },
+    {
+      "seq": 1557088,
+      "value": 168,
+      "table_entry": 55
+    },
+    {
+      "seq": 1557116,
+      "value": 235,
+      "table_entry": 56
+    },
+    {
+      "seq": 1557145,
+      "value": 236,
+      "table_entry": 57
+    },
+    {
+      "seq": 1557173,
+      "value": 133,
+      "table_entry": 58
+    },
+    {
+      "seq": 1557201,
+      "value": 191,
+      "table_entry": 59
+    },
+    {
+      "seq": 1557235,
+      "value": 176,
+      "table_entry": 60
+    },
+    {
+      "seq": 1557263,
+      "value": 132,
+      "table_entry": 61
+    },
+    {
+      "seq": 1557291,
+      "value": 225,
+      "table_entry": 62
+    },
+    {
+      "seq": 1557319,
+      "value": 131,
+      "table_entry": 63
+    },
+    {
+      "seq": 1557347,
+      "value": 225,
+      "table_entry": 64
+    },
+    {
+      "seq": 1557375,
+      "value": 182,
+      "table_entry": 65
+    },
+    {
+      "seq": 1557404,
+      "value": 178,
+      "table_entry": 66
+    },
+    {
+      "seq": 1557432,
+      "value": 134,
+      "table_entry": 67
+    },
+    {
+      "seq": 1557459,
+      "value": 132,
+      "table_entry": 68
+    },
+    {
+      "seq": 1557486,
+      "value": 133,
+      "table_entry": 69
+    },
+    {
+      "seq": 1557513,
+      "value": 158,
+      "table_entry": 70
+    },
+    {
+      "seq": 1557544,
+      "value": 225,
+      "table_entry": 71
+    },
+    {
+      "seq": 1557571,
+      "value": 225,
+      "table_entry": 72
+    },
+    {
+      "seq": 1557598,
+      "value": 236,
+      "table_entry": 73
+    },
+    {
+      "seq": 1557626,
+      "value": 225,
+      "table_entry": 74
+    },
+    {
+      "seq": 1557653,
+      "value": 190,
+      "table_entry": 75
+    },
+    {
+      "seq": 1557680,
+      "value": 143,
+      "table_entry": 76
+    },
+    {
+      "seq": 1557708,
+      "value": 132,
+      "table_entry": 77
+    },
+    {
+      "seq": 1557735,
+      "value": 165,
+      "table_entry": 78
+    },
+    {
+      "seq": 1557762,
+      "value": 134,
+      "table_entry": 79
+    },
+    {
+      "seq": 1557790,
+      "value": 144,
+      "table_entry": 80
+    },
+    {
+      "seq": 1557822,
+      "value": 134,
+      "table_entry": 81
+    },
+    {
+      "seq": 1558988,
+      "value": 65,
+      "table_entry": 150
+    },
+    {
+      "seq": 1559325,
+      "value": 164,
+      "table_entry": 151
+    },
+    {
+      "seq": 1559362,
+      "value": 150,
+      "table_entry": 152
+    },
+    {
+      "seq": 1559465,
+      "value": 196,
+      "table_entry": 153
+    },
+    {
+      "seq": 1559503,
+      "value": 74,
+      "table_entry": 154
+    },
+    {
+      "seq": 1559547,
+      "value": 234,
+      "table_entry": 155
+    },
+    {
+      "seq": 1559736,
+      "value": 204,
+      "table_entry": 156
+    },
+    {
+      "seq": 1559928,
+      "value": 226,
+      "table_entry": 157
+    },
+    {
+      "seq": 1560161,
+      "value": 253,
+      "table_entry": 158
+    },
+    {
+      "seq": 1560203,
+      "value": 95,
+      "table_entry": 159
+    },
+    {
+      "seq": 1560247,
+      "value": 46,
+      "table_entry": 160
+    },
+    {
+      "seq": 1560282,
+      "value": 195,
+      "table_entry": 161
+    },
+    {
+      "seq": 1560353,
+      "value": 166,
+      "table_entry": 162
+    },
+    {
+      "seq": 1560389,
+      "value": 180,
+      "table_entry": 163
+    },
+    {
+      "seq": 1560428,
+      "value": 188,
+      "table_entry": 164
+    },
+    {
+      "seq": 1560535,
+      "value": 98,
+      "table_entry": 165
+    },
+    {
+      "seq": 1560575,
+      "value": 204,
+      "table_entry": 166
+    },
+    {
+      "seq": 1560616,
+      "value": 24,
+      "table_entry": 167
+    },
+    {
+      "seq": 1560653,
+      "value": 234,
+      "table_entry": 168
+    },
+    {
+      "seq": 1560691,
+      "value": 9,
+      "table_entry": 169
+    },
+    {
+      "seq": 1560727,
+      "value": 119,
+      "table_entry": 170
+    },
+    {
+      "seq": 1560899,
+      "value": 139,
+      "table_entry": 171
+    },
+    {
+      "seq": 1560938,
+      "value": 250,
+      "table_entry": 172
+    },
+    {
+      "seq": 1561037,
+      "value": 26,
+      "table_entry": 173
+    },
+    {
+      "seq": 1561075,
+      "value": 248,
+      "table_entry": 174
+    },
+    {
+      "seq": 1572091,
+      "value": 200,
+      "table_entry": 223
+    },
+    {
+      "seq": 1572133,
+      "value": 156,
+      "table_entry": 224
+    },
+    {
+      "seq": 1572174,
+      "value": 162,
+      "table_entry": 225
+    },
+    {
+      "seq": 1575132,
+      "value": 41,
+      "table_entry": 226
+    },
+    {
+      "seq": 1575172,
+      "value": 174,
+      "table_entry": 227
+    },
+    {
+      "seq": 1575216,
+      "value": 5,
+      "table_entry": 228
+    }
+  ],
+  "ordered_events": [
+    {
+      "seq": 1554109,
+      "kind": "word_candidate",
+      "value": 21864056,
+      "table_entry": 1,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1554167,
+      "kind": "byte",
+      "value": 136,
+      "table_entry": 5
+    },
+    {
+      "seq": 1554209,
+      "kind": "byte",
+      "value": 57,
+      "table_entry": 6
+    },
+    {
+      "seq": 1555707,
+      "kind": "byte",
+      "value": 171,
+      "table_entry": 7
+    },
+    {
+      "seq": 1555740,
+      "kind": "byte",
+      "value": 236,
+      "table_entry": 8
+    },
+    {
+      "seq": 1555768,
+      "kind": "byte",
+      "value": 175,
+      "table_entry": 9
+    },
+    {
+      "seq": 1555796,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 10
+    },
+    {
+      "seq": 1555824,
+      "kind": "byte",
+      "value": 134,
+      "table_entry": 11
+    },
+    {
+      "seq": 1555852,
+      "kind": "byte",
+      "value": 143,
+      "table_entry": 12
+    },
+    {
+      "seq": 1555881,
+      "kind": "byte",
+      "value": 171,
+      "table_entry": 13
+    },
+    {
+      "seq": 1555909,
+      "kind": "byte",
+      "value": 147,
+      "table_entry": 14
+    },
+    {
+      "seq": 1555937,
+      "kind": "byte",
+      "value": 236,
+      "table_entry": 15
+    },
+    {
+      "seq": 1555965,
+      "kind": "byte",
+      "value": 138,
+      "table_entry": 16
+    },
+    {
+      "seq": 1555993,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 17
+    },
+    {
+      "seq": 1556022,
+      "kind": "byte",
+      "value": 129,
+      "table_entry": 18
+    },
+    {
+      "seq": 1556058,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 19
+    },
+    {
+      "seq": 1556086,
+      "kind": "byte",
+      "value": 130,
+      "table_entry": 20
+    },
+    {
+      "seq": 1556114,
+      "kind": "byte",
+      "value": 166,
+      "table_entry": 21
+    },
+    {
+      "seq": 1556143,
+      "kind": "byte",
+      "value": 169,
+      "table_entry": 22
+    },
+    {
+      "seq": 1556171,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 23
+    },
+    {
+      "seq": 1556200,
+      "kind": "byte",
+      "value": 130,
+      "table_entry": 24
+    },
+    {
+      "seq": 1556228,
+      "kind": "byte",
+      "value": 181,
+      "table_entry": 25
+    },
+    {
+      "seq": 1556256,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 26
+    },
+    {
+      "seq": 1556284,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 27
+    },
+    {
+      "seq": 1556312,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 28
+    },
+    {
+      "seq": 1556347,
+      "kind": "byte",
+      "value": 138,
+      "table_entry": 29
+    },
+    {
+      "seq": 1556375,
+      "kind": "byte",
+      "value": 235,
+      "table_entry": 30
+    },
+    {
+      "seq": 1556403,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 31
+    },
+    {
+      "seq": 1556431,
+      "kind": "byte",
+      "value": 237,
+      "table_entry": 32
+    },
+    {
+      "seq": 1556460,
+      "kind": "byte",
+      "value": 170,
+      "table_entry": 33
+    },
+    {
+      "seq": 1556488,
+      "kind": "byte",
+      "value": 167,
+      "table_entry": 34
+    },
+    {
+      "seq": 1556516,
+      "kind": "byte",
+      "value": 235,
+      "table_entry": 35
+    },
+    {
+      "seq": 1556544,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 36
+    },
+    {
+      "seq": 1556573,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 37
+    },
+    {
+      "seq": 1556601,
+      "kind": "byte",
+      "value": 146,
+      "table_entry": 38
+    },
+    {
+      "seq": 1556629,
+      "kind": "byte",
+      "value": 167,
+      "table_entry": 39
+    },
+    {
+      "seq": 1556661,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 40
+    },
+    {
+      "seq": 1556689,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 41
+    },
+    {
+      "seq": 1556717,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 42
+    },
+    {
+      "seq": 1556745,
+      "kind": "byte",
+      "value": 149,
+      "table_entry": 43
+    },
+    {
+      "seq": 1556774,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 44
+    },
+    {
+      "seq": 1556802,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 45
+    },
+    {
+      "seq": 1556830,
+      "kind": "byte",
+      "value": 158,
+      "table_entry": 46
+    },
+    {
+      "seq": 1556859,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 47
+    },
+    {
+      "seq": 1556887,
+      "kind": "byte",
+      "value": 145,
+      "table_entry": 48
+    },
+    {
+      "seq": 1556916,
+      "kind": "byte",
+      "value": 177,
+      "table_entry": 49
+    },
+    {
+      "seq": 1556948,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 50
+    },
+    {
+      "seq": 1556976,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 51
+    },
+    {
+      "seq": 1557004,
+      "kind": "byte",
+      "value": 135,
+      "table_entry": 52
+    },
+    {
+      "seq": 1557032,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 53
+    },
+    {
+      "seq": 1557060,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 54
+    },
+    {
+      "seq": 1557088,
+      "kind": "byte",
+      "value": 168,
+      "table_entry": 55
+    },
+    {
+      "seq": 1557116,
+      "kind": "byte",
+      "value": 235,
+      "table_entry": 56
+    },
+    {
+      "seq": 1557145,
+      "kind": "byte",
+      "value": 236,
+      "table_entry": 57
+    },
+    {
+      "seq": 1557173,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 58
+    },
+    {
+      "seq": 1557201,
+      "kind": "byte",
+      "value": 191,
+      "table_entry": 59
+    },
+    {
+      "seq": 1557235,
+      "kind": "byte",
+      "value": 176,
+      "table_entry": 60
+    },
+    {
+      "seq": 1557263,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 61
+    },
+    {
+      "seq": 1557291,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 62
+    },
+    {
+      "seq": 1557319,
+      "kind": "byte",
+      "value": 131,
+      "table_entry": 63
+    },
+    {
+      "seq": 1557347,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 64
+    },
+    {
+      "seq": 1557375,
+      "kind": "byte",
+      "value": 182,
+      "table_entry": 65
+    },
+    {
+      "seq": 1557404,
+      "kind": "byte",
+      "value": 178,
+      "table_entry": 66
+    },
+    {
+      "seq": 1557432,
+      "kind": "byte",
+      "value": 134,
+      "table_entry": 67
+    },
+    {
+      "seq": 1557459,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 68
+    },
+    {
+      "seq": 1557486,
+      "kind": "byte",
+      "value": 133,
+      "table_entry": 69
+    },
+    {
+      "seq": 1557513,
+      "kind": "byte",
+      "value": 158,
+      "table_entry": 70
+    },
+    {
+      "seq": 1557544,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 71
+    },
+    {
+      "seq": 1557571,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 72
+    },
+    {
+      "seq": 1557598,
+      "kind": "byte",
+      "value": 236,
+      "table_entry": 73
+    },
+    {
+      "seq": 1557626,
+      "kind": "byte",
+      "value": 225,
+      "table_entry": 74
+    },
+    {
+      "seq": 1557653,
+      "kind": "byte",
+      "value": 190,
+      "table_entry": 75
+    },
+    {
+      "seq": 1557680,
+      "kind": "byte",
+      "value": 143,
+      "table_entry": 76
+    },
+    {
+      "seq": 1557708,
+      "kind": "byte",
+      "value": 132,
+      "table_entry": 77
+    },
+    {
+      "seq": 1557735,
+      "kind": "byte",
+      "value": 165,
+      "table_entry": 78
+    },
+    {
+      "seq": 1557762,
+      "kind": "byte",
+      "value": 134,
+      "table_entry": 79
+    },
+    {
+      "seq": 1557790,
+      "kind": "byte",
+      "value": 144,
+      "table_entry": 80
+    },
+    {
+      "seq": 1557822,
+      "kind": "byte",
+      "value": 134,
+      "table_entry": 81
+    },
+    {
+      "seq": 1558064,
+      "kind": "word_candidate",
+      "value": 3338305603,
+      "table_entry": 82,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558094,
+      "kind": "word_candidate",
+      "value": 310857790,
+      "table_entry": 86,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558116,
+      "kind": "word_candidate",
+      "value": 2522087230,
+      "table_entry": 90,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558141,
+      "kind": "word_candidate",
+      "value": 1048599899,
+      "table_entry": 94,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558168,
+      "kind": "word_candidate",
+      "value": 3302286653,
+      "table_entry": 98,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558193,
+      "kind": "word_candidate",
+      "value": 1101936865,
+      "table_entry": 102,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558218,
+      "kind": "word_candidate",
+      "value": 2296625344,
+      "table_entry": 106,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558244,
+      "kind": "word_candidate",
+      "value": 0,
+      "table_entry": 110,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558264,
+      "kind": "word_candidate",
+      "value": 22721,
+      "table_entry": 114,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558294,
+      "kind": "word_candidate",
+      "value": 1040983503,
+      "table_entry": 118,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558316,
+      "kind": "word_candidate",
+      "value": 3699440446,
+      "table_entry": 122,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558346,
+      "kind": "word_candidate",
+      "value": 3168979705,
+      "table_entry": 126,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558368,
+      "kind": "word_candidate",
+      "value": 1056095910,
+      "table_entry": 130,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558404,
+      "kind": "word_candidate",
+      "value": 2058717250,
+      "table_entry": 134,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558428,
+      "kind": "word_candidate",
+      "value": 1073771712,
+      "table_entry": 138,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558456,
+      "kind": "word_candidate",
+      "value": 1122607718,
+      "table_entry": 142,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558483,
+      "kind": "word_candidate",
+      "value": 1083809684,
+      "table_entry": 146,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1558671,
+      "kind": "word_candidate",
+      "value": 4,
+      "table_entry": null,
+      "matched_recovered_word": false
+    },
+    {
+      "seq": 1558988,
+      "kind": "byte",
+      "value": 65,
+      "table_entry": 150
+    },
+    {
+      "seq": 1559325,
+      "kind": "byte",
+      "value": 164,
+      "table_entry": 151
+    },
+    {
+      "seq": 1559362,
+      "kind": "byte",
+      "value": 150,
+      "table_entry": 152
+    },
+    {
+      "seq": 1559465,
+      "kind": "byte",
+      "value": 196,
+      "table_entry": 153
+    },
+    {
+      "seq": 1559503,
+      "kind": "byte",
+      "value": 74,
+      "table_entry": 154
+    },
+    {
+      "seq": 1559547,
+      "kind": "byte",
+      "value": 234,
+      "table_entry": 155
+    },
+    {
+      "seq": 1559736,
+      "kind": "byte",
+      "value": 204,
+      "table_entry": 156
+    },
+    {
+      "seq": 1559928,
+      "kind": "byte",
+      "value": 226,
+      "table_entry": 157
+    },
+    {
+      "seq": 1560161,
+      "kind": "byte",
+      "value": 253,
+      "table_entry": 158
+    },
+    {
+      "seq": 1560203,
+      "kind": "byte",
+      "value": 95,
+      "table_entry": 159
+    },
+    {
+      "seq": 1560247,
+      "kind": "byte",
+      "value": 46,
+      "table_entry": 160
+    },
+    {
+      "seq": 1560282,
+      "kind": "byte",
+      "value": 195,
+      "table_entry": 161
+    },
+    {
+      "seq": 1560353,
+      "kind": "byte",
+      "value": 166,
+      "table_entry": 162
+    },
+    {
+      "seq": 1560389,
+      "kind": "byte",
+      "value": 180,
+      "table_entry": 163
+    },
+    {
+      "seq": 1560428,
+      "kind": "byte",
+      "value": 188,
+      "table_entry": 164
+    },
+    {
+      "seq": 1560535,
+      "kind": "byte",
+      "value": 98,
+      "table_entry": 165
+    },
+    {
+      "seq": 1560575,
+      "kind": "byte",
+      "value": 204,
+      "table_entry": 166
+    },
+    {
+      "seq": 1560616,
+      "kind": "byte",
+      "value": 24,
+      "table_entry": 167
+    },
+    {
+      "seq": 1560653,
+      "kind": "byte",
+      "value": 234,
+      "table_entry": 168
+    },
+    {
+      "seq": 1560691,
+      "kind": "byte",
+      "value": 9,
+      "table_entry": 169
+    },
+    {
+      "seq": 1560727,
+      "kind": "byte",
+      "value": 119,
+      "table_entry": 170
+    },
+    {
+      "seq": 1560899,
+      "kind": "byte",
+      "value": 139,
+      "table_entry": 171
+    },
+    {
+      "seq": 1560938,
+      "kind": "byte",
+      "value": 250,
+      "table_entry": 172
+    },
+    {
+      "seq": 1561037,
+      "kind": "byte",
+      "value": 26,
+      "table_entry": 173
+    },
+    {
+      "seq": 1561075,
+      "kind": "byte",
+      "value": 248,
+      "table_entry": 174
+    },
+    {
+      "seq": 1561265,
+      "kind": "word_candidate",
+      "value": 1059118976,
+      "table_entry": 175,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561287,
+      "kind": "word_candidate",
+      "value": 2815386174,
+      "table_entry": 179,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561319,
+      "kind": "word_candidate",
+      "value": 1031047388,
+      "table_entry": 183,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561342,
+      "kind": "word_candidate",
+      "value": 3699930173,
+      "table_entry": 187,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561368,
+      "kind": "word_candidate",
+      "value": 1058764007,
+      "table_entry": 191,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561396,
+      "kind": "word_candidate",
+      "value": 413,
+      "table_entry": 195,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561419,
+      "kind": "word_candidate",
+      "value": 1222,
+      "table_entry": 199,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561441,
+      "kind": "word_candidate",
+      "value": 1125,
+      "table_entry": 203,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561465,
+      "kind": "word_candidate",
+      "value": 1137,
+      "table_entry": 207,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561494,
+      "kind": "word_candidate",
+      "value": 1772279101,
+      "table_entry": 211,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561518,
+      "kind": "word_candidate",
+      "value": 775233599,
+      "table_entry": 215,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1561541,
+      "kind": "word_candidate",
+      "value": 684,
+      "table_entry": 219,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1572091,
+      "kind": "byte",
+      "value": 200,
+      "table_entry": 223
+    },
+    {
+      "seq": 1572133,
+      "kind": "byte",
+      "value": 156,
+      "table_entry": 224
+    },
+    {
+      "seq": 1572174,
+      "kind": "byte",
+      "value": 162,
+      "table_entry": 225
+    },
+    {
+      "seq": 1575132,
+      "kind": "byte",
+      "value": 41,
+      "table_entry": 226
+    },
+    {
+      "seq": 1575172,
+      "kind": "byte",
+      "value": 174,
+      "table_entry": 227
+    },
+    {
+      "seq": 1575216,
+      "kind": "byte",
+      "value": 5,
+      "table_entry": 228
+    },
+    {
+      "seq": 1575553,
+      "kind": "word_candidate",
+      "value": 23634,
+      "table_entry": 229,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575594,
+      "kind": "word_candidate",
+      "value": 4100699878,
+      "table_entry": 233,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575635,
+      "kind": "word_candidate",
+      "value": 1324781823,
+      "table_entry": 237,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575676,
+      "kind": "word_candidate",
+      "value": 4190233143,
+      "table_entry": 241,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575717,
+      "kind": "word_candidate",
+      "value": 1461192202,
+      "table_entry": 245,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575758,
+      "kind": "word_candidate",
+      "value": 1156111803,
+      "table_entry": 249,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575799,
+      "kind": "word_candidate",
+      "value": 1648071879,
+      "table_entry": 253,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575840,
+      "kind": "word_candidate",
+      "value": 368595639,
+      "table_entry": 257,
+      "matched_recovered_word": true
+    },
+    {
+      "seq": 1575881,
+      "kind": "word_candidate",
+      "value": 1371886709,
+      "table_entry": 261,
+      "matched_recovered_word": true
+    }
+  ],
+  "ordered_events_sha256": "231d4cf6d426b93a09dd0fbaf2dbf91897e911eb6143fa709d1bc5c1e592980a",
+  "notes": [
+    "The 39 recovered words occur as (word, 4) tables in serialization order.",
+    "One additional (4, 4) candidate occurs between word runs and is retained as unmatched evidence.",
+    "All 108 singleton byte events match the recovered Pg16 byte runs in order.",
+    "Runtime pointers are deliberately excluded."
+  ]
+}

@@ -61,6 +61,23 @@ The newer stage-3 key-generation work is preserved in compact form:
   segment: it does not generate later full-width words or the complete table,
   and the derived input is not a general encoder seed. See
   `../scripts/replay_frame_chain.py`.
+- `keygen_guest_vm_replay.json` — a direct mode-114 guest replay of the same
+  initial frame chain, including the next-frame probe. The nested R cell is
+  abstracted by `up[2]`; helper side effects are not modeled. This is not a
+  complete table replay. See `../scripts/replay_guest_vm.py`.
+- `raw18_replay.json` — four raw-18 CFG replays and the independently checked
+  simplified formula `h=2166136261`, then `h=((h XOR b)*16777619) mod 2^32`
+  per input byte, with final `h XOR 1902236191`. It is a separate hash lead,
+  not an identified key-table producer. See `../scripts/replay_raw18.py`.
+- `keygen_setlist_stream.json` — pointer-free extraction of the PC-506 output
+  stream: 40 `(value, 4)` candidates, of which 39 match the recovered words in
+  order, plus all 108 singleton byte events matching the Pg16 runs. One
+  `(4, 4)` candidate at sequence `1558671` remains unmatched. See
+  `../scripts/extract_setlist_stream.py`.
+- `generator_index_evidence.json` — raw-5 `vararg + 1`/`up3` and terminal
+  comparisons at `19997`/`19998`, plus related counter evidence from raw-6 and
+  raw-8. These are structural leads, not a proven call graph. The raw-5 `19997`
+  overlay warning is retained explicitly.
 
 Selected raw evidence is also preserved for the next offline analysis:
 

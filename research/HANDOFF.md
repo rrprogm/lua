@@ -289,6 +289,19 @@ the later full-width-word producer and the complete table construction remain
 unresolved. The JSON result is
 `artifacts/keygen_frame_chain_replay.json`.
 
+A second checkpoint adds three scope-qualified results. `replay_guest_vm.py`
+reproduces the initial chain with explicit mode-114 operations and a next-frame
+probe, while documenting the nested-cell/helper-call limitations. `replay_raw18.py`
+reproduces four raw-18 CFG outputs with the exact simplified hash formula; this
+is a separate lead and not a key-table producer identification.
+`extract_setlist_stream.py` preserves the pointer-free PC-506 stream: 40
+`(value, 4)` candidates, 39 matched recovered words in order, 108 matched byte
+events, and one unmatched `(4, 4)` candidate at sequence `1558671`.
+`generator_index_evidence.json` records raw-5's `vararg + 1`/`up3` call and
+terminal comparisons at `19997`/`19998`, including the warning that the `19997`
+constants belong to a different overlay. These findings do not yet provide a
+complete producer or a parity claim.
+
 See [NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md) for the complete checklist,
 next actions, rejected approaches, and delivery constraints. Selected raw
 captures and extracted sources are included for offline analysis. Multi-gigabyte
@@ -304,6 +317,9 @@ From the repository root, with no Luau installation required:
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 

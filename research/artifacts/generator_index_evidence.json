@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "Structural observations from preserved raw CFGs; these do not identify the complete producer or establish parity.",
+  "sources": [
+    "probes/raw_5.txt",
+    "probes/raw_6.txt",
+    "probes/raw_8.txt"
+  ],
+  "raw_5": {
+    "entry": "114:1",
+    "observations": [
+      {
+        "pc": 1,
+        "operation": "r15 = vararg[1]"
+      },
+      {
+        "pc": 22,
+        "operation": "r3 = up3"
+      },
+      {
+        "pc": 23,
+        "operation": "r5 = r15 + 1"
+      },
+      {
+        "pc": 24,
+        "operation": "call r3(r5); result is stored in a temporary"
+      },
+      {
+        "pc": 25,
+        "operation": "compare r15 with 19997"
+      },
+      {
+        "pc": 108,
+        "operation": "compare r15 with 19998"
+      }
+    ],
+    "interpretation": "The vararg+1 call and terminal comparisons are consistent with an indexed continuation or streaming state machine. The preserved artifacts do not prove the target of up3 or the complete call graph.",
+    "overlay_warning": "The 19997 path contains constants 245219, 39957039, 689279, and 33436153. Those constants belong to a different array overlay and must not be combined with the PC-1780 arrays.",
+    "array_matched_19998_constants": [
+      888355,
+      183110421,
+      1045787,
+      75898677,
+      35571,
+      35565291,
+      854327,
+      63579365,
+      252893,
+      765311,
+      110501699
+    ]
+  },
+  "raw_8": {
+    "observations": [
+      {
+        "pc": 61,
+        "operation": "compare up1 with 2498"
+      },
+      {
+        "pc": 106,
+        "operation": "compare up1 with 2499"
+      },
+      {
+        "recurrence_modulus": 268435456
+      }
+    ],
+    "interpretation": "Another preserved affine state machine has explicit counter terminals. This is structural evidence only and is not linked to the recovered words without a call-graph mapping."
+  },
+  "raw_6": {
+    "observations": [
+      {
+        "recurrence_modulus": 268435456,
+        "constants": [
+          311875,
+          97121591,
+          264327,
+          184391981,
+          444711,
+          162997143,
+          309047,
+          131489317,
+          478885
+        ]
+      }
+    ],
+    "interpretation": "Preserved affine fragments use the same modulus family, but their constants differ from raw_5 and are not Speed ground truth for the complete table."
+  }
+}

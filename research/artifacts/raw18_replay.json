@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": "raw_18 CFG replay only; no link to the key-table producer is claimed",
+  "formula": "h=2166136261; for each byte b: h=((h XOR b)*16777619) mod 2^32; return h XOR 1902236191",
+  "results": [
+    {
+      "input": "",
+      "output": 4034744282,
+      "output_hex": "0xf07d4fda",
+      "steps": 130
+    },
+    {
+      "input": "a",
+      "output": 2507012915,
+      "output_hex": "0x956dfb33",
+      "steps": 223
+    },
+    {
+      "input": "abc",
+      "output": 1797667604,
+      "output_hex": "0x6b263b14",
+      "steps": 409
+    },
+    {
+      "input": "hello",
+      "output": 1056898740,
+      "output_hex": "0x3efefeb4",
+      "steps": 595
+    }
+  ]
+}
