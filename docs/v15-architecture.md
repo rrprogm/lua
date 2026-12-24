@@ -258,8 +258,20 @@ permanent fixtures and `tests/regression.py` runs them through both
 deobfuscators while rejecting recovery-error stubs. An unexecuted lazy-string
 branch also completes a constant-request round.
 
-The payload format and instruction encoding remain clean-room designs, not a
-byte-for-byte copy of Luraph's proprietary 128-bias format.
+The default outer payload implements the verified `LPH%` five-byte base-85-style
+transform and its loader decoder. The optional substitution layer reversibly
+reproduces the preserved speed and Blox raw `LPH%` payloads and their distinct
+outer decoder parameters. The inner payload format and instruction encoding
+remain clean-room designs, not a byte-for-byte copy of Luraph's proprietary
+128-bias format. `docs/reference-corpus.md` records the metadata-only sample
+inventory; its original samples declare v15.0, not v15.2. `--no-luraph-outer` selects the previous outer
+representation. The experimental `--numeric-vm` backend stores instructions in
+parallel `L/K/q/o` arrays with one PC slot per instruction and supports numeric
+payload round trips; its opcode assignments and serialization are still
+clean-room formats rather than byte-identical Luraph output. The experimental
+`--reference-vm` backend implements the recovered mode-0 hello subset, including
+its exact initial `B/M/X/h` arrays and self-decode transforms. It is not yet a
+complete VM-mode, archive, payload, or byte-for-byte implementation.
 
 The optional `anti_devirt` emitter mode adds a transient root-prototype value
 to register 1 and clears it before dispatch in both program VM makers. It is
@@ -275,14 +287,15 @@ variants also passed runtime equivalence.
 
 ## Self-hosted runtime decoder
 
-The payload decoder, checksum verifier, trap, and lazy-string decoder are
-written as Luau source in `obfuscator/runtime.py`, compiled with the same
-frontend as user programs, and emitted as plain proto data at keys `[1500]`
-(bootstrap), `[1501]` (root loader), and `[1502]` (lazy strings). The loader
-maker `[2001]` executes those protos; its dispatch is generated over the
-combined loader instruction set, with loader table shapes at
-`[6000+shape]`. The entry function only creates the bootstrap closure, calls
-it with `(K, K.Payload)`, assigns program makers, and starts the root loader.
+The outer and payload decoders, checksum verifier, trap, and lazy-string
+decoder are written as Luau source in `obfuscator/runtime.py`, compiled with
+the same frontend as user programs, and emitted as plain proto data at keys
+`[1500]` (bootstrap), `[1501]` (root loader), `[1502]` (lazy strings), and
+`[1503]` (outer decoder when enabled). The loader maker `[2001]` executes
+those protos; its dispatch is generated over the combined loader instruction
+set, with loader table shapes at `[6000+shape]`. The entry function creates
+the bootstrap and optional outer closures, decodes the payload, assigns
+program makers, and starts the root loader.
 The stream cipher, checksum, payload parser, and lazy decoder therefore no
 longer appear as readable plaintext Lua. `--no-self-host` restores the
 previous plaintext `[3000]`–`[3003]` decoder functions.

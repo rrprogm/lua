@@ -53,8 +53,22 @@ local count=varint()
 local result={}
 for p=1,count do
 local code={}
+local numeric_mode,numeric_entry,numeric_L,numeric_K,numeric_o
 local n=varint()
+if n==2147483647 then
+numeric_mode=varint()
+numeric_entry=varint()
+local array_count=varint()
+numeric_L={}
+numeric_K={}
+numeric_o={}
+for i=1,array_count do numeric_L[i]=varint() end
+for i=1,array_count do numeric_K[i]=varint() end
+for i=1,array_count do code[i]=varint() end
+for i=1,array_count do numeric_o[i]=varint() end
+else
 for i=1,n do code[i]=varint() end
+end
 local constants={}
 local lazy={}
 local nonces={}
@@ -89,7 +103,15 @@ local vararg=string.byte(text,pos)
 pos+=1
 local depth=varint()
 local reg_count=varint()
-result[p]={[1]=2,[2]=code,[3]=constants,[4]=params,[5]=vararg,[6]=depth,[7]=reg_count}
+local proto={[1]=2,[2]=code,[3]=constants,[4]=params,[5]=vararg,[6]=depth,[7]=reg_count}
+if numeric_mode then
+proto[10]=numeric_L
+proto[11]=numeric_K
+proto[13]=numeric_o
+proto[14]=numeric_mode
+proto[15]=numeric_entry
+end
+result[p]=proto
 end
 return result
 end'''
@@ -116,11 +138,15 @@ end
 end'''
 
 
-def decoder_entry(anti_tamper=True):
-    check = "if not K[3003](K,K.Payload) then K[3002](K)() end\n" if anti_tamper else ""
-    return check + """local decoded=K[3000](K,K.Payload)
+def decoder_entry(anti_tamper=True, outer=False):
+    if outer:
+        payload = "local payload=K[3004](K,K.Payload)\n"
+    else:
+        payload = "local payload=K.Payload\n"
+    check = "if not K[3003](K,payload) then K[3002](K)() end\n" if anti_tamper else ""
+    return payload + check + """local decoded=K[3000](K,payload)
 for i=1,#decoded do
 local proto=decoded[i]
-if K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end
+if proto[14]==0 then proto[9]=K[2003] elseif proto[14] then proto[9]=K[2002] elseif K.__MK0 then proto[9]=K.__MK0 else proto[9]=K[2002] end
 K[999+i]=proto
 end"""

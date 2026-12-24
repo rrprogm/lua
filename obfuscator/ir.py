@@ -38,6 +38,7 @@ class Proto:
     reg_count: int = 32
     captures: list = field(default_factory=list)
     capture_slots: dict = field(default_factory=dict)
+    numeric: dict = field(default_factory=dict)
 
 
 @dataclass

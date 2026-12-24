@@ -1,6 +1,7 @@
 """Binary payload serialization and the Luraph-shaped byte stream."""
 
 PREFIX = b"LPH:"
+NUMERIC_CODE_TAG = 0x7FFFFFFF
 TAG_NIL = 0
 TAG_NUMBER = 1
 TAG_STRING = 2
@@ -42,15 +43,32 @@ def _number(value):
     return repr(value).encode("ascii")
 
 
+def _serialize_numeric(proto, out):
+    image = proto.numeric
+    length = len(image["q"])
+    out += put_varint(NUMERIC_CODE_TAG)
+    out += put_varint(image["mode"])
+    out += put_varint(image["entry"])
+    out += put_varint(length)
+    for name in ("L", "K", "q", "o"):
+        if len(image[name]) != length:
+            raise ValueError("numeric VM arrays have different lengths")
+        for value in image[name]:
+            out += put_varint(value)
+
+
 def serialize_program(program, lazy_strings=False):
     out = bytearray(put_varint(len(program.protos)))
     for proto in program.protos:
         if proto is None:
             raise ValueError("cannot serialize an incomplete prototype")
-        code = [value for ins in proto.instructions for value in ins.values()]
-        out += put_varint(len(code))
-        for value in code:
-            out += put_varint(value)
+        if proto.numeric:
+            _serialize_numeric(proto, out)
+        else:
+            code = [value for ins in proto.instructions for value in ins.values()]
+            out += put_varint(len(code))
+            for value in code:
+                out += put_varint(value)
         out += put_varint(len(proto.constants))
         for constant_index, value in enumerate(proto.constants, 1):
             if value is None:
@@ -138,10 +156,24 @@ def decode_payload(data):
     protos = []
     for _ in range(count):
         code_count, offset = get_varint(plain, offset)
-        code = []
-        for _ in range(code_count):
-            value, offset = get_varint(plain, offset)
-            code.append(value)
+        numeric = None
+        if code_count == NUMERIC_CODE_TAG:
+            mode, offset = get_varint(plain, offset)
+            entry, offset = get_varint(plain, offset)
+            length, offset = get_varint(plain, offset)
+            numeric = {"mode": mode, "entry": entry}
+            for name in ("L", "K", "q", "o"):
+                values = []
+                for _ in range(length):
+                    value, offset = get_varint(plain, offset)
+                    values.append(value)
+                numeric[name] = values
+            code = numeric["q"]
+        else:
+            code = []
+            for _ in range(code_count):
+                value, offset = get_varint(plain, offset)
+                code.append(value)
         const_count, offset = get_varint(plain, offset)
         constants = []
         for _ in range(const_count):
@@ -179,17 +211,21 @@ def decode_payload(data):
         offset += 1
         depth, offset = get_varint(plain, offset)
         reg_count, offset = get_varint(plain, offset)
-        instructions = [code[i:i + 4] for i in range(0, len(code), 4)]
-        if any(len(ins) != 4 for ins in instructions):
-            raise ValueError("partial instruction in payload")
-        protos.append({
+        decoded = {
             "code": code,
             "constants": constants,
             "params": params,
             "vararg": vararg,
             "depth": depth,
             "reg_count": reg_count,
-        })
+        }
+        if numeric is not None:
+            decoded["numeric"] = numeric
+        else:
+            instructions = [code[i:i + 4] for i in range(0, len(code), 4)]
+            if any(len(ins) != 4 for ins in instructions):
+                raise ValueError("partial instruction in payload")
+        protos.append(decoded)
     if offset != len(plain):
         raise ValueError("trailing payload data")
     return protos

@@ -53,6 +53,7 @@ class CompilerTests(unittest.TestCase):
         source = emit_program(
             program,
             encrypt=False,
+            luraph_outer=False,
             self_modifying=False,
             lazy_strings=False,
             anti_tamper=False,
@@ -70,6 +71,7 @@ class CompilerTests(unittest.TestCase):
         source = emit_program(
             program,
             encrypt=False,
+            luraph_outer=False,
             self_modifying=False,
             lazy_strings=False,
             anti_tamper=False,
@@ -146,6 +148,9 @@ class CompilerTests(unittest.TestCase):
         self.assertNotIn("hash=(hash*33", source)
         self.assertNotIn("function(K,s)", source)
         self.assertIn("[1500]=", source)
+        self.assertIn("[1503]=", source)
+        self.assertIn("outer_decode", source)
+        self.assertNotIn("[3004]=function", source)
         self.assertIn("Payload=", source)
 
 
