@@ -408,6 +408,20 @@ terminal comparisons at `19997`/`19998`, including the warning that the `19997`
 constants belong to a different overlay. These findings do not yet provide a
 complete producer or a parity claim.
 
+`scripts/audit_guest_modes.py` adds a narrower offline audit of the preserved
+mode-52/mode-209 dispatcher. The mode-52 PC `191` opcode `96` rewrite is
+reproduced exactly: for `d=1..13`, it XORs `(105 XOR d) mod 128` into the four
+instruction arrays at entries `165..177`, then sets `q[191]=18`. All 13 rewritten
+entries match the raw-5 operations, including the alternate constants
+`245219`, `39957039`, `689279`, and `33436153`. Standalone replays verify the
+rewritten `209:165..177` block, the `52:159..164` block, and the
+`52:181..190 -> 52:257 -> 52:159..164` computed-jump path against independent
+affine formulas and the preserved CFG. The mode-114 PC `113` transition to
+`(209,76)` is also confirmed. These are block-level results only: the scratch
+terminal pairs are retained as exploratory probes, not runtime ground truth,
+because raw-5's `up3` and other helper call values remain unknown. See
+`artifacts/keygen_guest_mode_audit.json` and `verify_guest_modes.py`.
+
 `scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
 add a separate exact extraction from the preserved PC-506 trace: 19,998
 singleton events contain every integer from `1` through `19998` in order
@@ -433,11 +447,13 @@ From the repository root, with no Luau installation required:
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
@@ -457,8 +473,9 @@ table, final S-box, stage-2 key, live arrays, recurrence examples, and
 serialization coverage. The non-write, contiguous, and expanded-string
 verifiers check all recovered header chains, plaintext transforms, reference
 or buffer corroboration, ambiguity exclusion, interval non-overlap, and
-coverage accounting. Successful runs start with `OK` and report the number of
-checks.
+coverage accounting. The guest-mode verifier regenerates the mode audit
+byte-for-byte and checks the rewrite, standalone affine formulas, and raw CFG
+paths. Successful runs start with `OK` and report the number of checks.
 
 The source project's existing tests were run in PR #1 with:
 
@@ -480,8 +497,10 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 ## Prioritized remaining work
 
 1. Identify the producer of the PC-506 input values and decode the PC
-   `1780`/`1781` handoff. The raw-9 serializer replay now covers entries
-   `1..264`, but it does not generate those input values or entry `265`.
+   `1780`/`1781` handoff. Resolve raw-5's `up3` and other helper call values
+   before promoting the exploratory terminal paths. The raw-9 serializer replay
+   now covers entries `1..264`, but it does not generate those input values or
+   entry `265`.
 2. Identify the upstream `Pg16` byte producer and run initialization, then
    generalize the verified RC4/KSA/PRGA
    results to Blox and additional preserved samples.

@@ -35,6 +35,15 @@ It is newer than that document; where the two conflict, this supplement wins.
   mode-114 frame chain with explicit handler operations and a next-frame probe.
   The nested R cell is abstracted by `up[2]`, and helper side effects are not
   modeled; this is still not a complete table replay.
+- `scripts/audit_guest_modes.py`, `artifacts/keygen_guest_mode_audit.json`, and
+  `verify_guest_modes.py` preserve an exact offline audit of the mode-52 PC
+  `191` self-modifying XOR rewrite and standalone mode-52/mode-209 affine
+  blocks. All 13 rewritten entries match `raw_5.txt`; the rewritten
+  `209:165..177`, `52:159..164`, and `52:181..190 -> 52:257 -> 52:159..164`
+  paths match independent formulas and the preserved CFG. The mode-114 PC `113`
+  handoff to `(209,76)` is also confirmed. Terminal full-VM propagation remains
+  exploratory only: raw-5's `up3` and other helper values are not modeled, so
+  the quoted terminal pairs are not runtime ground truth or a parity claim.
 - `scripts/replay_raw18.py` and `artifacts/raw18_replay.json` preserve four
   exact raw-18 CFG replays. The simplified formula is FNV-1a-style multiplication
   by `16777619` modulo `2^32`, with initial value `2166136261` and final XOR
@@ -113,8 +122,9 @@ It is newer than that document; where the two conflict, this supplement wins.
   `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
   and 19,099 remain unclassified. This is a string-pool/map result, not a
   complete archive decoder or original `K`/`y` recovery.
-- Current portable verification results are `OK 5762 checks` from
+- Current portable verification results are `OK 5765 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
+  `OK 48 guest-mode checks` from `verify_guest_modes.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
   `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
@@ -136,22 +146,25 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all five portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all six portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
-   `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`,
-   `scripts/analyze_setlist_counter.py`, `scripts/analyze_archive_records.py`,
-   `scripts/recover_nonwrite_entries.py`, `scripts/recover_contiguous_chains.py`,
-   `scripts/recover_expanded_strings.py`, and `scripts/replay_serializer.py`.
+   `scripts/audit_guest_modes.py`, `scripts/replay_raw18.py`,
+   `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
+   `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
+   `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
+   and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
    writer-specific replay to follow all word candidates, but do not assume the
    `(4, 4)` candidate is a table word or that serialization proves the producer.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
-   terminal paths using `generator_index_evidence.json` and
-   `artifacts/setlist_counter_run.json`. Keep the different overlays separate;
+   terminal paths using `generator_index_evidence.json`,
+   `artifacts/setlist_counter_run.json`, and the standalone block audit in
+   `artifacts/keygen_guest_mode_audit.json`. Keep the different overlays separate;
    do not combine the `19997` constants with PC-1780 arrays or treat the exact
-   counter run as proof of self-recursion.
+   counter run as proof of self-recursion. The audit's terminal pairs are
+   exploratory until the helper values are recovered.
 4. Analyze `artifacts/archive_record_map.json`, the 281 marker records,
    `artifacts/contiguous_archive_chains.json`, and
    `artifacts/expanded_string_recovery.json` to determine whether their

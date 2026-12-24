@@ -65,6 +65,13 @@ The newer stage-3 key-generation work is preserved in compact form:
   initial frame chain, including the next-frame probe. The nested R cell is
   abstracted by `up[2]`; helper side effects are not modeled. This is not a
   complete table replay. See `../scripts/replay_guest_vm.py`.
+- `keygen_guest_mode_audit.json` — an offline audit of the preserved mode-52
+  self-modifying XOR overlay and standalone mode-52/mode-209 affine blocks.
+  It checks all 13 rewritten instruction entries against `raw_5.txt`, verifies
+  the mode-114 `(209,76)` handoff, and regenerates every standalone path and
+  formula byte-for-byte. Terminal caller propagation remains exploratory because
+  the raw-5 `up3` and other helper values are unresolved. See
+  `../scripts/audit_guest_modes.py` and `../verify_guest_modes.py`.
 - `raw18_replay.json` — four raw-18 CFG replays and the independently checked
   simplified formula `h=2166136261`, then `h=((h XOR b)*16777619) mod 2^32`
   per input byte, with final `h XOR 1902236191`. It is a separate hash lead,

@@ -28,7 +28,12 @@ replay or a parity claim.
 `replay_guest_vm.py` checks the same initial chain with explicit mode-114
 handler operations and records the next-frame probe. Its nested R cell and
 helper-call scope are documented in the script; it is not a complete table
-replay. `replay_raw18.py` replays four preserved raw-18 CFG inputs and checks
+replay. `audit_guest_modes.py` audits the preserved mode-52 self-modifying XOR
+overlay and standalone mode-52/mode-209 affine blocks against `raw_5.txt` and
+the extracted dispatcher. `verify_guest_modes.py` regenerates the audit
+byte-for-byte and checks every standalone formula and CFG path; terminal caller
+propagation remains unresolved because the raw-5 helper values are not modeled.
+`replay_raw18.py` replays four preserved raw-18 CFG inputs and checks
 the simplified hash formula without claiming a connection to the key table.
 `extract_setlist_stream.py` recreates the pointer-free PC-506 stream report and
 validates the recovered word and byte sequences. `replay_pg16.py` replays the
@@ -71,8 +76,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py

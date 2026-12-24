@@ -115,6 +115,11 @@ mean the underlying observation was useless.
   identifiers such as `Players`, `ReplicatedStorage`, and
   `virtualInputManager`; original identifiers and encoder randomness are not
   recoverable from that pair alone.
+- Do not promote the scratch full-VM terminal paths or their output pairs to
+  runtime ground truth while raw-5's `up3` and other helper call values are
+  unmodeled. The standalone mode-52/mode-209 block replays are valid only for
+  their explicitly supplied inputs; they do not validate the terminal caller,
+  the PC-506 producer, or byte-for-byte parity.
 
 ## Obfuscator implementations that were reverted
 
