@@ -432,9 +432,13 @@ annotated proto upvalue slots, not raw-CFG symbolic `upN` box aliases. The
 captured values make the arguments `3338305603` and `4`; the SETLIST events at sequences `1558064` and
 `1558066` and recovered table entries `82..85` independently match them. This
 identifies the call-site dataflow, not the runtime contents or original generator
-of `U7`, `U8`, `U31`, and `R11`. The saved-PC coordinate interpretation is not
-assumed to be universal, and frame 2 is excluded because it has a different
-proto. See `artifacts/keygen_pc506_caller.json` and `verify_pc506_caller.py`.
+of `U7`, `U8`, `U31`, and `R11`. The preserved source-frame dump directly names
+these slots as `U7=L`, `U8=K`, `U31=O`, and `R11=X`; see
+`artifacts/keygen_upvalue_map.json` and `verify_upvalue_map.py`. The actual
+values at index `1496` remain unresolved. The saved-PC coordinate interpretation
+is not assumed to be universal, and frame 2 is excluded because it has a
+different proto. See `artifacts/keygen_pc506_caller.json` and
+`verify_pc506_caller.py`.
 
 `scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
 add a separate exact extraction from the preserved PC-506 trace: 19,998

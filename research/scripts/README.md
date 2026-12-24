@@ -40,7 +40,10 @@ preserved annotations and call-stack registers, including the `R13=1496`
 lookups and the `R18(R19,R20)` call at PC `7888`. `verify_pc506_caller.py`
 regenerates its artifact byte-for-byte and checks the SETLIST/table corroboration;
 it does not recover the runtime upvalue/table contents or prove a universal
-saved-PC mapping. `extract_setlist_stream.py` recreates the pointer-free PC-506 stream report and
+saved-PC mapping. `extract_upvalue_map.py` and `verify_upvalue_map.py` extract and
+check the pointer-free names of all 32 upvalue slots and the local register slots,
+including `U7=L`, `U8=K`, `U31=O`, and `R11=X`; they do not infer values at index
+`1496`. `extract_setlist_stream.py` recreates the pointer-free PC-506 stream report and
 validates the recovered word and byte sequences. `replay_pg16.py` replays the
 preserved `raw_11` writer against all 108 singleton byte events in the three
 recovered runs; it validates the final writer operation, not the upstream byte
@@ -83,6 +86,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py

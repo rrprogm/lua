@@ -51,8 +51,13 @@ It is newer than that document; where the two conflict, this supplement wins.
   `U7`, `U8`, and `U31` are annotated proto upvalue slots, distinct from
   raw-CFG symbolic `upN` box aliases. The SETLIST events and recovered table entries `82..85` independently match
   the pair. The PC-coordinate saved-PC reading is supported by adjacent
-  instructions but is not assumed universal; runtime upvalue/table contents and
-  the original generator remain unresolved.
+  instructions but is not assumed universal; the upvalue names are now mapped,
+  but runtime upvalue/table contents and the original generator remain unresolved.
+- `scripts/extract_upvalue_map.py`, `artifacts/keygen_upvalue_map.json`, and
+  `verify_upvalue_map.py` preserve a pointer-free extraction of all 32 annotated
+  upvalue names and local register names from the source-frame dump. They confirm
+  `U7=L`, `U8=K`, `U31=O`, and `R11=X`, and cross-check the live `o`, `L`, `K`,
+  and `q` arrays. The runtime values at index `1496` are still not recovered.
 - `scripts/replay_raw18.py` and `artifacts/raw18_replay.json` preserve four
   exact raw-18 CFG replays. The simplified formula is FNV-1a-style multiplication
   by `16777619` modulo `2^32`, with initial value `2166136261` and final XOR
@@ -166,11 +171,12 @@ It is newer than that document; where the two conflict, this supplement wins.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the static caller dataflow in
-   `artifacts/keygen_pc506_caller.json`, the SETLIST stream, and the verified
-   raw-9 writer-specific replay to follow all word candidates, but do not assume
-   the `(4, 4)` candidate is a table word or that serialization proves the
-   producer. Recover the runtime `U7`, `U8`, `U31`, and `R11` contents at
-   index `1496`; do not treat the static call-site expression as their values.
+   `artifacts/keygen_pc506_caller.json`, `artifacts/keygen_upvalue_map.json`,
+   the SETLIST stream, and the verified raw-9 writer-specific replay to follow all
+   word candidates, but do not assume the `(4, 4)` candidate is a table word or
+   that serialization proves the producer. The names `U7=L`, `U8=K`, `U31=O`, and
+   `R11=X` are verified; recover their runtime contents at index `1496` without
+   treating the static call-site expression as those values.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
    terminal paths using `generator_index_evidence.json`,
    `artifacts/setlist_counter_run.json`, and the standalone block audit in

@@ -1,0 +1,247 @@
+{
+  "array_cross_check": {
+    "K": {
+      "entries": 257,
+      "matches_source_frame": true
+    },
+    "L": {
+      "entries": 257,
+      "matches_source_frame": true
+    },
+    "o": {
+      "entries": 257,
+      "matches_source_frame": true
+    },
+    "q": {
+      "entries": 257,
+      "matches_source_frame": true
+    }
+  },
+  "caller_symbolic_mapping": {
+    "R11": "X",
+    "U31": "O",
+    "U7": "L",
+    "U8": "K",
+    "arg1": "X[K[1496]]",
+    "arg2": "O[1496]",
+    "captured_values": [
+      3338305603,
+      4
+    ],
+    "function": "X[L[1496]]",
+    "runtime_values_recovered": false
+  },
+  "local_registers": {
+    "0": "F",
+    "1": "Y",
+    "10": "u",
+    "11": "X",
+    "12": "n",
+    "13": "Pg",
+    "14": "zg",
+    "15": "J",
+    "16": "Rg",
+    "17": "y",
+    "2": "a",
+    "3": "i",
+    "4": "H",
+    "5": "V",
+    "6": "U",
+    "7": "h",
+    "8": "T",
+    "9": "f"
+  },
+  "notes": [
+    "UN and LN records are direct preserved frame metadata, not inferred from pointer reuse.",
+    "The annotated first-use PCs are included as an independent slot-use check.",
+    "No runtime pointers are included, and no value at index 1496 is inferred."
+  ],
+  "schema": 1,
+  "scope": "Pointer-free names and metadata from one preserved source-frame dump; runtime table contents at index 1496 remain unresolved",
+  "sources": {
+    "annotations": "artifacts/x_proto_decoded_annotated.txt",
+    "annotations_sha256": "02634824fee853d4d62fbc20ffab79dd8de140a83f2e27e1601560138db89aba",
+    "arrays": "artifacts/keygen_source_arrays.json",
+    "arrays_sha256": "5e996c9908f4e2386ea93f4cee52571dbffad54a27fc9e055a08e1b798eaea47",
+    "outer_source": "probes/payload_interpreter_494798.lua",
+    "outer_source_sha256": "de323829a7fe399eeec25dfea42f0d70de4b8f69d9900a901443c9e4a9f7f22f",
+    "source_frame": "artifacts/keygen_source_source2_62423.txt",
+    "source_frame_sha256": "981bcba9a493b7f7e2632a28649588b11684665da4f156a48b1d999bb3ccd372"
+  },
+  "upvalues": [
+    {
+      "array_size": 32,
+      "first_annotated_pc": 3,
+      "name": "z",
+      "slot": 0
+    },
+    {
+      "first_annotated_pc": 80,
+      "name": "c",
+      "slot": 1
+    },
+    {
+      "first_annotated_pc": 81,
+      "initial_number": 16,
+      "name": "n",
+      "slot": 2
+    },
+    {
+      "first_annotated_pc": 85,
+      "initial_number": 1,
+      "name": "J",
+      "slot": 3
+    },
+    {
+      "first_annotated_pc": 87,
+      "initial_number": 114,
+      "name": "w",
+      "slot": 4
+    },
+    {
+      "first_annotated_pc": 88,
+      "name": "y",
+      "slot": 5
+    },
+    {
+      "array_size": 257,
+      "first_annotated_pc": 93,
+      "name": "o",
+      "slot": 6
+    },
+    {
+      "array_size": 257,
+      "first_annotated_pc": 127,
+      "name": "L",
+      "slot": 7
+    },
+    {
+      "array_size": 257,
+      "first_annotated_pc": 129,
+      "name": "K",
+      "slot": 8
+    },
+    {
+      "array_size": 257,
+      "first_annotated_pc": 138,
+      "name": "q",
+      "slot": 9
+    },
+    {
+      "array_size": 16,
+      "first_annotated_pc": 150,
+      "name": "R",
+      "slot": 10
+    },
+    {
+      "array_size": 0,
+      "first_annotated_pc": 165,
+      "name": "S",
+      "slot": 11
+    },
+    {
+      "first_annotated_pc": 189,
+      "name": "r",
+      "slot": 12
+    },
+    {
+      "first_annotated_pc": 191,
+      "name": "s",
+      "slot": 13
+    },
+    {
+      "first_annotated_pc": 200,
+      "name": "m",
+      "slot": 14
+    },
+    {
+      "array_size": 0,
+      "first_annotated_pc": 207,
+      "name": "P",
+      "slot": 15
+    },
+    {
+      "first_annotated_pc": 221,
+      "name": "Z",
+      "slot": 16
+    },
+    {
+      "first_annotated_pc": 243,
+      "name": "E",
+      "slot": 17
+    },
+    {
+      "first_annotated_pc": 451,
+      "name": "g",
+      "slot": 18
+    },
+    {
+      "first_annotated_pc": 452,
+      "name": "e",
+      "slot": 19
+    },
+    {
+      "first_annotated_pc": 472,
+      "name": "G",
+      "slot": 20
+    },
+    {
+      "first_annotated_pc": 511,
+      "name": "k",
+      "slot": 21
+    },
+    {
+      "first_annotated_pc": 589,
+      "name": "N",
+      "slot": 22
+    },
+    {
+      "first_annotated_pc": 591,
+      "name": "_",
+      "slot": 23
+    },
+    {
+      "first_annotated_pc": 708,
+      "name": "v",
+      "slot": 24
+    },
+    {
+      "first_annotated_pc": 898,
+      "name": "d",
+      "slot": 25
+    },
+    {
+      "array_size": 0,
+      "first_annotated_pc": 1212,
+      "name": "D",
+      "slot": 26
+    },
+    {
+      "first_annotated_pc": 1498,
+      "name": "j",
+      "slot": 27
+    },
+    {
+      "first_annotated_pc": 1618,
+      "name": "b",
+      "slot": 28
+    },
+    {
+      "first_annotated_pc": 1687,
+      "name": "l",
+      "slot": 29
+    },
+    {
+      "array_size": 0,
+      "first_annotated_pc": 1838,
+      "name": "B",
+      "slot": 30
+    },
+    {
+      "array_size": 0,
+      "first_annotated_pc": 2429,
+      "name": "O",
+      "slot": 31
+    }
+  ]
+}

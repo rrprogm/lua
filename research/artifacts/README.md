@@ -81,6 +81,12 @@ The newer stage-3 key-generation work is preserved in compact form:
   independently corroborated. Runtime upvalue/table contents and a universal
   saved-PC mapping remain unresolved. See
   `../scripts/analyze_pc506_caller.py` and `../verify_pc506_caller.py`.
+- `keygen_upvalue_map.json` — pointer-free extraction of all 32 annotated
+  upvalue names and local register names from the preserved source-frame dump.
+  It confirms `U7=L`, `U8=K`, `U31=O`, and `R11=X`, and cross-checks the four
+  live arrays against `keygen_source_arrays.json`. It does not recover the
+  runtime values at index `1496`. See `../scripts/extract_upvalue_map.py` and
+  `../verify_upvalue_map.py`.
 - `raw18_replay.json` — four raw-18 CFG replays and the independently checked
   simplified formula `h=2166136261`, then `h=((h XOR b)*16777619) mod 2^32`
   per input byte, with final `h XOR 1902236191`. It is a separate hash lead,
