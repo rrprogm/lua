@@ -32,6 +32,8 @@ executes the reference sample or any probe.
 - `HANDOFF.md` — goals, exact findings, repository state, and next steps.
 - `NEXT_VERSION_PROMPT.md` — copy/paste prompt for a session without scratch
   paths; includes the current checklist and immediate offline actions.
+- `NEXT_VERSION_SUPPLEMENT.md` — newer evidence and updated next actions; read
+  it after the original prompt and treat it as authoritative on conflicts.
 - `verify_keygen.py` — portable verification of the compact key-generation
   evidence.
 - `REJECTED_APPROACHES.md` — failed experiments and superseded interpretations.

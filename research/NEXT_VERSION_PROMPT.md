@@ -5,6 +5,10 @@ point for a session that does not have access to `/tmp/luraph-work`.
 
 ---
 
+> **New developments:** read [NEXT_VERSION_SUPPLEMENT.md](NEXT_VERSION_SUPPLEMENT.md)
+> after this prompt. It contains newer evidence and supersedes conflicting status
+> notes.
+
 You are continuing a clean-room reverse-engineering project for the Luraph
 FiveM Lua/Luau obfuscator. Do not restart the investigation from scratch and do
 not produce another research-only handoff. The user wants the obfuscator

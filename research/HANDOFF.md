@@ -10,7 +10,9 @@ encoder randomness.
 
 For a self-contained prompt for the next session, see
 [NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md). It uses repository-relative
-artifacts and does not require access to `/tmp/luraph-work`.
+artifacts and does not require access to `/tmp/luraph-work`. Read
+[NEXT_VERSION_SUPPLEMENT.md](NEXT_VERSION_SUPPLEMENT.md) afterward for newer
+evidence and updated next actions.
 
 Do **not** describe the current obfuscator as 100% Luraph-compatible or
 byte-for-byte identical. The source implementation in PR #1 explicitly uses a
