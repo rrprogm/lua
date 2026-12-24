@@ -73,6 +73,11 @@ Selected raw evidence is also preserved for the next offline analysis:
   relevant `(word, 4)` observations.
 - `x_proto_decoded_annotated.txt` — decoded/annotated prototype instructions
   for mapping saved PCs and VM transitions.
+- `luraph15_structural_evidence.json` — selected static helper and VM-field
+  evidence from the preserved Luraph v15.0 pure-math sample. This is a
+  structural analogue only, not Speed or v15.2 ground truth; the original
+  sample and executable harness are not included. See
+  `../LURAPH15_STRUCTURAL_NOTES.md`.
 
 The table SHA-256 is
 `bba3b9a7ada315bd6bf50e79d0d9835450a766d7cdcae8eed8764e37a8de4691`.

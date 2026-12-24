@@ -15,9 +15,15 @@ It is newer than that document; where the two conflict, this supplement wins.
   call-stack result is available is obsolete.
 - The call-stack producer is still unresolved. The frame records are evidence
   to decode, not a completed answer.
-- Current portable verification results are `OK 1382 checks` from
+- Current portable verification results are `OK 1385 checks` from
   `verify_research.py` and `OK 44 key-generation checks` from
-  `verify_keygen.py`. The archive-header parser also completed successfully.
+  `verify_keygen.py` after adding the structural evidence manifest entry. The
+  archive-header parser also completed successfully.
+- `LURAPH15_STRUCTURAL_NOTES.md` and
+  `artifacts/luraph15_structural_evidence.json` record selected static helper
+  evidence from the preserved Luraph v15.0 pure-math sample. This is structural
+  analogue material only: it does not supply Speed constants or establish
+  v15.2 parity. The original sample and executable harness are not included.
 
 ## Environment and scope
 
