@@ -121,8 +121,9 @@ mean the underlying observation was useless.
   their explicitly supplied inputs; they do not validate the terminal caller,
   the PC-506 producer, or byte-for-byte parity.
 - Do not treat the PC-coordinate saved-PC reading as a universal mapping or
-  infer the contents of `up7`, `up8`, `up31`, and `R11` from the captured pair.
-  `artifacts/keygen_pc506_caller.json` verifies the static call-site dataflow
+  infer the contents of `U7`, `U8`, `U31`, and `R11` from the captured pair.
+  These `U` names are annotated proto upvalue slots, not raw-CFG symbolic
+  `upN` box aliases. `artifacts/keygen_pc506_caller.json` verifies the static call-site dataflow
   and SETLIST corroboration only; the runtime table initialization and original
   value generator remain open.
 

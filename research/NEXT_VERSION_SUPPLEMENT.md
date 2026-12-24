@@ -46,9 +46,10 @@ It is newer than that document; where the two conflict, this supplement wins.
   the quoted terminal pairs are not runtime ground truth or a parity claim.
 - `scripts/analyze_pc506_caller.py`, `artifacts/keygen_pc506_caller.json`, and
   `verify_pc506_caller.py` preserve the static caller dataflow for the captured
-  `(3338305603, 4)` pair. PC `7880..7888` computes `fn=R11[up7[1496]]`,
-  `arg1=R11[up8[1496]]`, and `arg2=up31[1496]`, then calls `R18(R19,R20)`.
-  The SETLIST events and recovered table entries `82..85` independently match
+  `(3338305603, 4)` pair. PC `7880..7888` computes `fn=R11[U7[1496]]`,
+  `arg1=R11[U8[1496]]`, and `arg2=U31[1496]`, then calls `R18(R19,R20)`.
+  `U7`, `U8`, and `U31` are annotated proto upvalue slots, distinct from
+  raw-CFG symbolic `upN` box aliases. The SETLIST events and recovered table entries `82..85` independently match
   the pair. The PC-coordinate saved-PC reading is supported by adjacent
   instructions but is not assumed universal; runtime upvalue/table contents and
   the original generator remain unresolved.
@@ -133,7 +134,7 @@ It is newer than that document; where the two conflict, this supplement wins.
 - Current portable verification results are `OK 5768 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
   `OK 48 guest-mode checks` from `verify_guest_modes.py`,
-  `OK 34 PC-506 caller checks` from `verify_pc506_caller.py`,
+  `OK 35 PC-506 caller checks` from `verify_pc506_caller.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
   `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
@@ -168,7 +169,7 @@ It is newer than that document; where the two conflict, this supplement wins.
    `artifacts/keygen_pc506_caller.json`, the SETLIST stream, and the verified
    raw-9 writer-specific replay to follow all word candidates, but do not assume
    the `(4, 4)` candidate is a table word or that serialization proves the
-   producer. Recover the runtime `up7`, `up8`, `up31`, and `R11` contents at
+   producer. Recover the runtime `U7`, `U8`, `U31`, and `R11` contents at
    index `1496`; do not treat the static call-site expression as their values.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
    terminal paths using `generator_index_evidence.json`,

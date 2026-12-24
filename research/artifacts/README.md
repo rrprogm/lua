@@ -75,8 +75,9 @@ The newer stage-3 key-generation work is preserved in compact form:
 - `keygen_pc506_caller.json` — static caller dataflow for the captured
   `(3338305603, 4)` pair. It maps the PC-coordinate saved-PC evidence to the
   `506` SETLIST neighborhood and decodes PC `7880..7888` as
-  `fn=R11[up7[1496]]`, `arg1=R11[up8[1496]]`, and `arg2=up31[1496]`, followed by
-  `R18(R19,R20)` at PC `7888`. The SETLIST events and recovered table word are
+  `fn=R11[U7[1496]]`, `arg1=R11[U8[1496]]`, and `arg2=U31[1496]`, followed by
+  `R18(R19,R20)` at PC `7888`. `U7`, `U8`, and `U31` are annotated proto
+  upvalue slots, not raw-CFG symbolic `upN` box aliases. The SETLIST events and recovered table word are
   independently corroborated. Runtime upvalue/table contents and a universal
   saved-PC mapping remain unresolved. See
   `../scripts/analyze_pc506_caller.py` and `../verify_pc506_caller.py`.

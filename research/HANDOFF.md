@@ -426,12 +426,13 @@ because raw-5's `up3` and other helper call values remain unknown. See
 `(3338305603, 4)` pair. Under the PC-coordinate reading supported by the adjacent
 instructions, frame 0 is immediately after the PC `506` SETLIST and frame 1 is
 immediately after the PC `7888` CALLFB. The caller at PC `7880..7888` uses
-`R13=1496` to compute `fn=R11[up7[1496]]`, `arg1=R11[up8[1496]]`, and
-`arg2=up31[1496]`, then calls `R18(R19,R20)`. The captured values make the
-arguments `3338305603` and `4`; the SETLIST events at sequences `1558064` and
+`R13=1496` to compute `fn=R11[U7[1496]]`, `arg1=R11[U8[1496]]`, and
+`arg2=U31[1496]`, then calls `R18(R19,R20)`. Here `U7`, `U8`, and `U31` are
+annotated proto upvalue slots, not raw-CFG symbolic `upN` box aliases. The
+captured values make the arguments `3338305603` and `4`; the SETLIST events at sequences `1558064` and
 `1558066` and recovered table entries `82..85` independently match them. This
 identifies the call-site dataflow, not the runtime contents or original generator
-of `up7`, `up8`, `up31`, and `R11`. The saved-PC coordinate interpretation is not
+of `U7`, `U8`, `U31`, and `R11`. The saved-PC coordinate interpretation is not
 assumed to be universal, and frame 2 is excluded because it has a different
 proto. See `artifacts/keygen_pc506_caller.json` and `verify_pc506_caller.py`.
 
@@ -515,8 +516,8 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 
 1. Identify the producer of the PC-506 input values and decode the PC
    `1780`/`1781` handoff. The static PC `7888` caller dataflow is preserved in
-   `artifacts/keygen_pc506_caller.json`; recover the runtime `up7`, `up8`,
-   `up31`, and `R11` contents at index `1496`, and resolve raw-5's `up3` and
+   `artifacts/keygen_pc506_caller.json`; recover the runtime `U7`, `U8`,
+   `U31`, and `R11` contents at index `1496`, and resolve raw-5's `up3` and
    other helper call values before promoting exploratory terminal paths. The
    raw-9 serializer replay now covers entries `1..264`, but it does not generate
    those input values or entry `265`.

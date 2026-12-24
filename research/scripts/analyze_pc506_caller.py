@@ -141,6 +141,7 @@ def main():
     report = {
         "schema": 1,
         "scope": "static PC-506 caller dataflow from preserved annotations and call-stack registers; saved-PC coordinate interpretation is evidence, not a universal mapping; runtime upvalue/table contents and parity remain unresolved",
+        "upvalue_naming": "U7, U8, and U31 denote annotated proto upvalue slots 7, 8, and 31; they are not raw-CFG symbolic upN box aliases.",
         "sources": {
             "annotations": "artifacts/x_proto_decoded_annotated.txt",
             "annotations_sha256": sha256(ARTIFACTS / "x_proto_decoded_annotated.txt"),
@@ -172,9 +173,9 @@ def main():
             "index_value": frame1["registers"][13],
             "steps": steps,
             "expression": {
-                "function": "R11[up7[1496]]",
-                "arg1": "R11[up8[1496]] = 3338305603",
-                "arg2": "up31[1496] = 4",
+                "function": "R11[U7[1496]]",
+                "arg1": "R11[U8[1496]] = 3338305603",
+                "arg2": "U31[1496] = 4",
                 "call": "R18(R19, R20) at PC 7888",
             },
             "captured_pair": [frame1["registers"][19], frame1["registers"][20]],
@@ -188,7 +189,7 @@ def main():
         },
         "runtime_validated": False,
         "unresolved": [
-            "contents and initialization of up7, up8, up31, and R11 at index 1496",
+            "contents and initialization of U7, U8, U31, and R11 at index 1496",
             "the original generator of the table entries supplying 3338305603 and 4",
             "whether the PC-coordinate saved-PC interpretation holds for every frame",
             "complete PC-1780/1781 handoff and 265-byte construction",

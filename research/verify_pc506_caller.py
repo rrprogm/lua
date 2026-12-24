@@ -41,6 +41,7 @@ def main() -> int:
     v.equal("byte-for-byte caller artifact regeneration", result.stdout, ARTIFACT.read_bytes())
     report = json.loads(ARTIFACT.read_text())
     v.check("scope limitation", "runtime upvalue/table contents" in report["scope"])
+    v.check("upvalue naming distinction", "not raw-CFG symbolic" in report["upvalue_naming"])
     v.equal("runtime validation flag", report["runtime_validated"], False)
 
     frames = report["callstack"]
@@ -71,9 +72,9 @@ def main() -> int:
     v.equal("caller step count", len(caller["steps"]), 9)
     v.equal("caller opcodes", [step["opcode"] for step in caller["steps"]], ["LOP_GETUPVAL", "LOP_GETTABLE", "LOP_GETTABLE", "LOP_GETUPVAL", "LOP_GETTABLE", "LOP_GETTABLE", "LOP_GETUPVAL", "LOP_GETTABLE", "LOP_CALLFB"])
     v.equal("caller expression", caller["expression"], {
-        "function": "R11[up7[1496]]",
-        "arg1": "R11[up8[1496]] = 3338305603",
-        "arg2": "up31[1496] = 4",
+        "function": "R11[U7[1496]]",
+        "arg1": "R11[U8[1496]] = 3338305603",
+        "arg2": "U31[1496] = 4",
         "call": "R18(R19, R20) at PC 7888",
     })
     v.equal("caller captured pair", caller["captured_pair"], [3338305603, 4])
@@ -85,7 +86,7 @@ def main() -> int:
     v.equal("recovered table entries", corroboration["recovered_table_entries"], [82, 85])
     v.equal("recovered table word hex", corroboration["recovered_table_word_le"], "4380fac6")
     v.check("SETLIST pair match", corroboration["matches_callstack_pair"])
-    v.check("upvalue contents unresolved", any("up7" in item and "up8" in item and "up31" in item for item in report["unresolved"]))
+    v.check("upvalue contents unresolved", any("U7" in item and "U8" in item and "U31" in item for item in report["unresolved"]))
 
     if v.failures:
         print(f"FAIL {len(v.failures)} of {v.checks} checks")

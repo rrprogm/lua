@@ -48,10 +48,10 @@
       4
     ],
     "expression": {
-      "arg1": "R11[up8[1496]] = 3338305603",
-      "arg2": "up31[1496] = 4",
+      "arg1": "R11[U8[1496]] = 3338305603",
+      "arg2": "U31[1496] = 4",
       "call": "R18(R19, R20) at PC 7888",
-      "function": "R11[up7[1496]]"
+      "function": "R11[U7[1496]]"
     },
     "index_register": "R13",
     "index_value": 1496,
@@ -204,9 +204,10 @@
     "setlist_trace_sha256": "f5b6169f560d20bc737db705fd86c4c92fefe4add28b768412cba6e112263b96"
   },
   "unresolved": [
-    "contents and initialization of up7, up8, up31, and R11 at index 1496",
+    "contents and initialization of U7, U8, U31, and R11 at index 1496",
     "the original generator of the table entries supplying 3338305603 and 4",
     "whether the PC-coordinate saved-PC interpretation holds for every frame",
     "complete PC-1780/1781 handoff and 265-byte construction"
-  ]
+  ],
+  "upvalue_naming": "U7, U8, and U31 denote annotated proto upvalue slots 7, 8, and 31; they are not raw-CFG symbolic upN box aliases."
 }
