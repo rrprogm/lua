@@ -101,6 +101,12 @@ The newer stage-3 key-generation work is preserved in compact form:
   live arrays against `keygen_source_arrays.json`. It does not recover the
   runtime values at index `1496`. See `../scripts/extract_upvalue_map.py` and
   `../verify_upvalue_map.py`.
+- `raw29_replay.json` — exact raw-29 reduced-transform replay for the known
+  2,087-byte record, 389 unambiguous archive records, and 2,076 additional
+  preserved solution replays. It verifies `t=K XOR y` and
+  `adjusted_initial=(c0-t) mod 256` with zero mismatches, without recovering
+  original K/y pairs. See `../scripts/replay_raw29.py` and
+  `../verify_raw29.py`.
 - `raw18_replay.json` — four raw-18 CFG replays and the independently checked
   simplified formula `h=2166136261`, then `h=((h XOR b)*16777619) mod 2^32`
   per input byte, with final `h XOR 1902236191`. It is a separate hash lead,

@@ -24,6 +24,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc1780_handoff.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_raw29.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
@@ -44,6 +45,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 nested-box write, the `SETTABLE`/`GETTABLEN` operand conventions, the live
 `Pg=144` array entries, and the mode-209 opcode-22 caller dataflow. It does not
 recover runtime table identities or the original value producer.
+
+`verify_raw29.py` checks the raw-29 reduced buffer-transform mapping and all
+2,467 preserved solution replays, including the independent 2,087-byte record.
+It does not recover original K/y pairs or the parameter generator.
 
 The verifiers and replay need only Python 3 and the files in this directory. The first
 checks the outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all

@@ -432,6 +432,16 @@ terminal pairs are retained as exploratory probes, not runtime ground truth,
 because raw-5's `up3` and other helper call values remain unknown. See
 `artifacts/keygen_guest_mode_audit.json` and `verify_guest_modes.py`.
 
+`scripts/replay_raw29.py` and `artifacts/raw29_replay.json` add an exact offline
+replay of the raw-29 buffer transform. With `t=K XOR y` and
+`adjusted_initial=(c0-t) mod 256`, it initializes `s0=(t+adjusted_initial) mod 256`,
+updates `s=(133*s+15) mod 256` before each byte, and writes
+`input XOR t XOR s`. Both reduced solutions for the preserved 2,087-byte record
+match exactly, as do 389 unambiguous archive records and 2,076 additional
+preserved solution replays, with zero mismatches. This validates the reduced
+transform representation only; original K/y pairs and their generator remain
+unresolved. See `verify_raw29.py`.
+
 `scripts/analyze_pc506_caller.py` now decodes the static caller for the captured
 `(3338305603, 4)` pair. Under the PC-coordinate reading supported by the adjacent
 instructions, frame 0 is immediately after the PC `506` SETLIST and frame 1 is
@@ -489,6 +499,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc1780_handoff.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_raw29.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
@@ -499,6 +510,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc1780_handoff.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw29.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
@@ -524,7 +536,9 @@ paths. The PC-506 caller verifier checks the static `1496` dataflow and its
 SETLIST/table corroboration without claiming recovery of runtime table contents.
 The PC-1780 verifier checks the nested-box write, operand conventions, live
 `Pg=144` entries, and mode-209 caller opcode without claiming runtime table
-identity or parity. Successful runs start with `OK` and report the number of checks.
+identity or parity. The raw-29 verifier checks the reduced transform mapping and
+all preserved replay groups without claiming original parameter recovery. Successful
+runs start with `OK` and report the number of checks.
 
 The source project's existing tests were run in PR #1 with:
 

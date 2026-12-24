@@ -38,7 +38,10 @@ overlay and standalone mode-52/mode-209 affine blocks against `raw_5.txt` and
 the extracted dispatcher. `verify_guest_modes.py` regenerates the audit
 byte-for-byte and checks every standalone formula and CFG path; terminal caller
 propagation remains unresolved because the raw-5 helper values are not modeled.
-`replay_raw18.py` replays four preserved raw-18 CFG inputs and checks
+`replay_raw29.py` replays the raw-29 reduced buffer transform against the known
+2,087-byte record, 389 archive records, and 2,076 additional preserved solution
+replays. `verify_raw29.py` checks all 2,467 replays and the reduced parameter
+mapping without claiming original K/y recovery. `replay_raw18.py` replays four preserved raw-18 CFG inputs and checks
 the simplified hash formula without claiming a connection to the key table.
 `analyze_pc506_caller.py` extracts the static PC-506 caller dataflow from the
 preserved annotations and call-stack registers, including the `R13=1496`
@@ -112,6 +115,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw29.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 

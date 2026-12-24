@@ -78,6 +78,17 @@ It is newer than that document; where the two conflict, this supplement wins.
   `(3338305603,4)`. Runtime table identities, the `Pg=1496` overlay contents, and
   the original value producer remain unresolved; this is not a complete table
   replay or a parity claim.
+- `scripts/replay_raw29.py`, `artifacts/raw29_replay.json`, and
+  `verify_raw29.py` preserve an exact offline replay of the raw-29 buffer
+  transform. Its model is `s0=(t+adjusted_initial) mod 256`, then
+  `s=(133*s+15) mod 256` before each byte and
+  `output=input XOR t XOR s`, with `t=K XOR y` and
+  `adjusted_initial=(c0-t) mod 256`. The known 2,087-byte record matches for
+  both reduced solutions `(c0=71,t=135)` and `(c0=199,t=7)`, both with adjusted
+  initial `192`. The replay also covers 389 unambiguous archive records and
+  2,076 additional preserved solution replays with zero mismatches. This
+  clarifies the reduced representation only; it does not recover original K/y
+  pairs, the parameter generator, or parity.
 - `scripts/replay_raw18.py` and `artifacts/raw18_replay.json` preserve four
   exact raw-18 CFG replays. The simplified formula is FNV-1a-style multiplication
   by `16777619` modulo `2^32`, with initial value `2166136261` and final XOR
@@ -156,13 +167,14 @@ It is newer than that document; where the two conflict, this supplement wins.
   `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
   and 19,099 remain unclassified. This is a string-pool/map result, not a
   complete archive decoder or original `K`/`y` recovery.
-- Current portable verification results are `OK 5777 checks` from
+- Current portable verification results are `OK 5780 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
   `OK 48 guest-mode checks` from `verify_guest_modes.py`,
   `OK 35 PC-506 caller checks` from `verify_pc506_caller.py`,
   `OK 36 upvalue-map checks` from `verify_upvalue_map.py`,
   `OK 32 recursive-counter checks` from `verify_recursive_counter.py`,
   `OK 67 PC-1780 handoff checks` from `verify_pc1780_handoff.py`,
+  `OK 37 raw-29 replay checks` from `verify_raw29.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
   `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
@@ -185,14 +197,14 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all ten portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all eleven portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_recursive_counter.py`, `scripts/audit_guest_modes.py`,
    `scripts/analyze_pc506_caller.py`, `scripts/analyze_pc1780_handoff.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
    `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
    `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
-   and `scripts/replay_serializer.py`.
+   `scripts/replay_serializer.py`, and `scripts/replay_raw29.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the static caller dataflow in
