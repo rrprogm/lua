@@ -34,10 +34,10 @@ the simplified hash formula without claiming a connection to the key table.
 validates the recovered word and byte sequences. `replay_pg16.py` replays the
 preserved `raw_11` writer against all 108 singleton byte events in the three
 recovered runs; it validates the final writer operation, not the upstream byte
-producer or a complete table replay. `replay_serializer.py` replays the
-preserved `raw_9` CFG against all 147 PC-506 events, validating little-endian
-serialization of entries `1..264`; it does not identify the input-value producer
-or establish parity.
+producer or a complete table replay. `replay_serializer.py` replays all 147
+PC-506 events through the preserved Pg23/raw-9 and Pg16/raw-11 writer CFGs,
+validating serialization of entries `1..264`; it does not identify the
+input-value producer or establish parity.
 
 For a portable check of the preserved evidence, run from the repository root:
 

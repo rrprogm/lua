@@ -79,10 +79,10 @@ The newer stage-3 key-generation work is preserved in compact form:
   persistent `up1` increment, and `up2[up1] = input % 256`; the upstream byte
   producer and run initialization remain unresolved. See
   `../scripts/replay_pg16.py`.
-- `raw9_serializer_replay.json` — per-event raw-9 CFG serialization replay for
-  all 147 PC-506 events. The 39 `[word, 4]` inputs and 108 `[byte, 1]` inputs
-  reproduce entries `1..264` exactly; entry `265` and the input-value producer
-  remain unresolved. See `../scripts/replay_serializer.py`.
+- `raw9_serializer_replay.json` — per-event writer replay for all 147 PC-506
+  events: raw-9/Pg23 for the 39 `[word, 4]` inputs and raw-11/Pg16 for the 108
+  singleton bytes. Entries `1..264` reproduce exactly; entry `265` and the
+  input-value producer remain unresolved. See `../scripts/replay_serializer.py`.
 - `generator_index_evidence.json` — raw-5 `vararg + 1`/`up3` and terminal
   comparisons at `19997`/`19998`, plus related counter evidence from raw-6 and
   raw-8. These are structural leads, not a proven call graph. The raw-5 `19997`

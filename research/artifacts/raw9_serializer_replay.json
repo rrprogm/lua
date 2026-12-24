@@ -1,28 +1,55 @@
 {
   "schema": 1,
-  "scope": "raw-9 serialization replay only; input-value producer, runtime caller, and parity remain unresolved",
-  "source": "probes/raw_9.txt and artifacts/keygen_setlist_stream.json",
-  "raw_cfg": {
-    "prototype": 9,
-    "entry": [
-      114,
-      1
-    ],
-    "computed_dispatch_register": 14,
-    "return": [
-      52,
-      90
-    ]
+  "scope": "Pg23/Pg16 serialization replay only; input-value producer, runtime caller, and parity remain unresolved",
+  "source": "probes/raw_9.txt, probes/raw_11.txt, and artifacts/keygen_setlist_stream.json",
+  "writers": {
+    "Pg23": {
+      "raw_cfg": "probes/raw_9.txt",
+      "entry": [
+        114,
+        1
+      ],
+      "write_site": [
+        204,
+        23
+      ],
+      "computed_dispatch_register": 14,
+      "return": [
+        52,
+        90
+      ],
+      "input": "[value, 4]"
+    },
+    "Pg16": {
+      "raw_cfg": "probes/raw_11.txt",
+      "entry": [
+        114,
+        25
+      ],
+      "write_site": [
+        204,
+        16
+      ],
+      "computed_dispatch_register": 6,
+      "return": [
+        52,
+        28
+      ],
+      "input": "vararg[1]"
+    }
   },
   "initialization": {
-    "registers": "R[0..99] = 0",
-    "upvalues": "U[0..99] = 0 except up1 = table_entry - 1 and up2 = shared output table",
-    "varargs": "[value, 4] for words and [value, 1] for singleton bytes"
+    "Pg23": "R[0..99] = 0; U[0..99] = 0 except up1 = table_entry - 1 and up2 = shared output table",
+    "Pg16": "up1 = table_entry - 1 and up2 = shared output table; other raw-CFG state follows replay_pg16.py"
   },
   "event_count": 147,
   "word_event_count": 39,
   "byte_event_count": 108,
   "matched_event_count": 147,
+  "writer_event_counts": {
+    "Pg23": 39,
+    "Pg16": 108
+  },
   "covered_entries": [
     1,
     264
@@ -42,1472 +69,2207 @@
     {
       "seq": 1554109,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 21864056,
       "table_entry": 1,
       "byte_count": 4,
       "output_hex": "789e4d01",
       "final_up1": 4,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1554167,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 136,
       "table_entry": 5,
       "byte_count": 1,
       "output_hex": "88",
       "final_up1": 5,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1554209,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 57,
       "table_entry": 6,
       "byte_count": 1,
       "output_hex": "39",
       "final_up1": 6,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555707,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 171,
       "table_entry": 7,
       "byte_count": 1,
       "output_hex": "ab",
       "final_up1": 7,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555740,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 236,
       "table_entry": 8,
       "byte_count": 1,
       "output_hex": "ec",
       "final_up1": 8,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555768,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 175,
       "table_entry": 9,
       "byte_count": 1,
       "output_hex": "af",
       "final_up1": 9,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555796,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 10,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 10,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555824,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 134,
       "table_entry": 11,
       "byte_count": 1,
       "output_hex": "86",
       "final_up1": 11,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555852,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 143,
       "table_entry": 12,
       "byte_count": 1,
       "output_hex": "8f",
       "final_up1": 12,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555881,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 171,
       "table_entry": 13,
       "byte_count": 1,
       "output_hex": "ab",
       "final_up1": 13,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555909,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 147,
       "table_entry": 14,
       "byte_count": 1,
       "output_hex": "93",
       "final_up1": 14,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555937,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 236,
       "table_entry": 15,
       "byte_count": 1,
       "output_hex": "ec",
       "final_up1": 15,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555965,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 138,
       "table_entry": 16,
       "byte_count": 1,
       "output_hex": "8a",
       "final_up1": 16,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1555993,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 17,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 17,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556022,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 129,
       "table_entry": 18,
       "byte_count": 1,
       "output_hex": "81",
       "final_up1": 18,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556058,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 19,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 19,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556086,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 130,
       "table_entry": 20,
       "byte_count": 1,
       "output_hex": "82",
       "final_up1": 20,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556114,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 166,
       "table_entry": 21,
       "byte_count": 1,
       "output_hex": "a6",
       "final_up1": 21,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556143,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 169,
       "table_entry": 22,
       "byte_count": 1,
       "output_hex": "a9",
       "final_up1": 22,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556171,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 23,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 23,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556200,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 130,
       "table_entry": 24,
       "byte_count": 1,
       "output_hex": "82",
       "final_up1": 24,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556228,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 181,
       "table_entry": 25,
       "byte_count": 1,
       "output_hex": "b5",
       "final_up1": 25,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556256,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 26,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 26,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556284,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 27,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 27,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556312,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 28,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 28,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556347,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 138,
       "table_entry": 29,
       "byte_count": 1,
       "output_hex": "8a",
       "final_up1": 29,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556375,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 235,
       "table_entry": 30,
       "byte_count": 1,
       "output_hex": "eb",
       "final_up1": 30,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556403,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 31,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 31,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556431,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 237,
       "table_entry": 32,
       "byte_count": 1,
       "output_hex": "ed",
       "final_up1": 32,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556460,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 170,
       "table_entry": 33,
       "byte_count": 1,
       "output_hex": "aa",
       "final_up1": 33,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556488,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 167,
       "table_entry": 34,
       "byte_count": 1,
       "output_hex": "a7",
       "final_up1": 34,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556516,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 235,
       "table_entry": 35,
       "byte_count": 1,
       "output_hex": "eb",
       "final_up1": 35,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556544,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 36,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 36,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556573,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 37,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 37,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556601,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 146,
       "table_entry": 38,
       "byte_count": 1,
       "output_hex": "92",
       "final_up1": 38,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556629,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 167,
       "table_entry": 39,
       "byte_count": 1,
       "output_hex": "a7",
       "final_up1": 39,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556661,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 40,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 40,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556689,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 41,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 41,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556717,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 42,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 42,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556745,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 149,
       "table_entry": 43,
       "byte_count": 1,
       "output_hex": "95",
       "final_up1": 43,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556774,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 44,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 44,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556802,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 45,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 45,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556830,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 158,
       "table_entry": 46,
       "byte_count": 1,
       "output_hex": "9e",
       "final_up1": 46,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556859,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 47,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 47,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556887,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 145,
       "table_entry": 48,
       "byte_count": 1,
       "output_hex": "91",
       "final_up1": 48,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556916,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 177,
       "table_entry": 49,
       "byte_count": 1,
       "output_hex": "b1",
       "final_up1": 49,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556948,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 50,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 50,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1556976,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 51,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 51,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557004,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 135,
       "table_entry": 52,
       "byte_count": 1,
       "output_hex": "87",
       "final_up1": 52,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557032,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 53,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 53,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557060,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 54,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 54,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557088,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 168,
       "table_entry": 55,
       "byte_count": 1,
       "output_hex": "a8",
       "final_up1": 55,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557116,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 235,
       "table_entry": 56,
       "byte_count": 1,
       "output_hex": "eb",
       "final_up1": 56,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557145,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 236,
       "table_entry": 57,
       "byte_count": 1,
       "output_hex": "ec",
       "final_up1": 57,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557173,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 58,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 58,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557201,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 191,
       "table_entry": 59,
       "byte_count": 1,
       "output_hex": "bf",
       "final_up1": 59,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557235,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 176,
       "table_entry": 60,
       "byte_count": 1,
       "output_hex": "b0",
       "final_up1": 60,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557263,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 61,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 61,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557291,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 62,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 62,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557319,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 131,
       "table_entry": 63,
       "byte_count": 1,
       "output_hex": "83",
       "final_up1": 63,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557347,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 64,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 64,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557375,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 182,
       "table_entry": 65,
       "byte_count": 1,
       "output_hex": "b6",
       "final_up1": 65,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557404,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 178,
       "table_entry": 66,
       "byte_count": 1,
       "output_hex": "b2",
       "final_up1": 66,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557432,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 134,
       "table_entry": 67,
       "byte_count": 1,
       "output_hex": "86",
       "final_up1": 67,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557459,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 68,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 68,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557486,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 133,
       "table_entry": 69,
       "byte_count": 1,
       "output_hex": "85",
       "final_up1": 69,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557513,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 158,
       "table_entry": 70,
       "byte_count": 1,
       "output_hex": "9e",
       "final_up1": 70,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557544,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 71,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 71,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557571,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 72,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 72,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557598,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 236,
       "table_entry": 73,
       "byte_count": 1,
       "output_hex": "ec",
       "final_up1": 73,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557626,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 225,
       "table_entry": 74,
       "byte_count": 1,
       "output_hex": "e1",
       "final_up1": 74,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557653,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 190,
       "table_entry": 75,
       "byte_count": 1,
       "output_hex": "be",
       "final_up1": 75,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557680,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 143,
       "table_entry": 76,
       "byte_count": 1,
       "output_hex": "8f",
       "final_up1": 76,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557708,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 132,
       "table_entry": 77,
       "byte_count": 1,
       "output_hex": "84",
       "final_up1": 77,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557735,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 165,
       "table_entry": 78,
       "byte_count": 1,
       "output_hex": "a5",
       "final_up1": 78,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557762,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 134,
       "table_entry": 79,
       "byte_count": 1,
       "output_hex": "86",
       "final_up1": 79,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557790,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 144,
       "table_entry": 80,
       "byte_count": 1,
       "output_hex": "90",
       "final_up1": 80,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1557822,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 134,
       "table_entry": 81,
       "byte_count": 1,
       "output_hex": "86",
       "final_up1": 81,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1558064,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 3338305603,
       "table_entry": 82,
       "byte_count": 4,
       "output_hex": "4380fac6",
       "final_up1": 85,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558094,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 310857790,
       "table_entry": 86,
       "byte_count": 4,
       "output_hex": "3e508712",
       "final_up1": 89,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558116,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 2522087230,
       "table_entry": 90,
       "byte_count": 4,
       "output_hex": "3eff5396",
       "final_up1": 93,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558141,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1048599899,
       "table_entry": 94,
       "byte_count": 4,
       "output_hex": "5b5d803e",
       "final_up1": 97,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558168,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 3302286653,
       "table_entry": 98,
       "byte_count": 4,
       "output_hex": "3de5d4c4",
       "final_up1": 101,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558193,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1101936865,
       "table_entry": 102,
       "byte_count": 4,
       "output_hex": "e138ae41",
       "final_up1": 105,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558218,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 2296625344,
       "table_entry": 106,
       "byte_count": 4,
       "output_hex": "c0b8e388",
       "final_up1": 109,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558244,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 0,
       "table_entry": 110,
       "byte_count": 4,
       "output_hex": "00000000",
       "final_up1": 113,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558264,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 22721,
       "table_entry": 114,
       "byte_count": 4,
       "output_hex": "c1580000",
       "final_up1": 117,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558294,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1040983503,
       "table_entry": 118,
       "byte_count": 4,
       "output_hex": "cf250c3e",
       "final_up1": 121,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558316,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 3699440446,
       "table_entry": 122,
       "byte_count": 4,
       "output_hex": "3efb80dc",
       "final_up1": 125,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558346,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 3168979705,
       "table_entry": 126,
       "byte_count": 4,
       "output_hex": "f9cae2bc",
       "final_up1": 129,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558368,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1056095910,
       "table_entry": 130,
       "byte_count": 4,
       "output_hex": "a6bef23e",
       "final_up1": 133,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558404,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 2058717250,
       "table_entry": 134,
       "byte_count": 4,
       "output_hex": "4288b57a",
       "final_up1": 137,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558428,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1073771712,
       "table_entry": 138,
       "byte_count": 4,
       "output_hex": "c0740040",
       "final_up1": 141,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558456,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1122607718,
       "table_entry": 142,
       "byte_count": 4,
       "output_hex": "66a2e942",
       "final_up1": 145,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558483,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1083809684,
       "table_entry": 146,
       "byte_count": 4,
       "output_hex": "949f9940",
       "final_up1": 149,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1558988,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 65,
       "table_entry": 150,
       "byte_count": 1,
       "output_hex": "41",
       "final_up1": 150,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559325,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 164,
       "table_entry": 151,
       "byte_count": 1,
       "output_hex": "a4",
       "final_up1": 151,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559362,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 150,
       "table_entry": 152,
       "byte_count": 1,
       "output_hex": "96",
       "final_up1": 152,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559465,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 196,
       "table_entry": 153,
       "byte_count": 1,
       "output_hex": "c4",
       "final_up1": 153,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559503,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 74,
       "table_entry": 154,
       "byte_count": 1,
       "output_hex": "4a",
       "final_up1": 154,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559547,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 234,
       "table_entry": 155,
       "byte_count": 1,
       "output_hex": "ea",
       "final_up1": 155,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559736,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 204,
       "table_entry": 156,
       "byte_count": 1,
       "output_hex": "cc",
       "final_up1": 156,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1559928,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 226,
       "table_entry": 157,
       "byte_count": 1,
       "output_hex": "e2",
       "final_up1": 157,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560161,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 253,
       "table_entry": 158,
       "byte_count": 1,
       "output_hex": "fd",
       "final_up1": 158,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560203,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 95,
       "table_entry": 159,
       "byte_count": 1,
       "output_hex": "5f",
       "final_up1": 159,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560247,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 46,
       "table_entry": 160,
       "byte_count": 1,
       "output_hex": "2e",
       "final_up1": 160,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560282,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 195,
       "table_entry": 161,
       "byte_count": 1,
       "output_hex": "c3",
       "final_up1": 161,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560353,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 166,
       "table_entry": 162,
       "byte_count": 1,
       "output_hex": "a6",
       "final_up1": 162,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560389,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 180,
       "table_entry": 163,
       "byte_count": 1,
       "output_hex": "b4",
       "final_up1": 163,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560428,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 188,
       "table_entry": 164,
       "byte_count": 1,
       "output_hex": "bc",
       "final_up1": 164,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560535,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 98,
       "table_entry": 165,
       "byte_count": 1,
       "output_hex": "62",
       "final_up1": 165,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560575,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 204,
       "table_entry": 166,
       "byte_count": 1,
       "output_hex": "cc",
       "final_up1": 166,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560616,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 24,
       "table_entry": 167,
       "byte_count": 1,
       "output_hex": "18",
       "final_up1": 167,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560653,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 234,
       "table_entry": 168,
       "byte_count": 1,
       "output_hex": "ea",
       "final_up1": 168,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560691,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 9,
       "table_entry": 169,
       "byte_count": 1,
       "output_hex": "09",
       "final_up1": 169,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560727,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 119,
       "table_entry": 170,
       "byte_count": 1,
       "output_hex": "77",
       "final_up1": 170,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560899,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 139,
       "table_entry": 171,
       "byte_count": 1,
       "output_hex": "8b",
       "final_up1": 171,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1560938,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 250,
       "table_entry": 172,
       "byte_count": 1,
       "output_hex": "fa",
       "final_up1": 172,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1561037,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 26,
       "table_entry": 173,
       "byte_count": 1,
       "output_hex": "1a",
       "final_up1": 173,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1561075,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 248,
       "table_entry": 174,
       "byte_count": 1,
       "output_hex": "f8",
       "final_up1": 174,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1561265,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1059118976,
       "table_entry": 175,
       "byte_count": 4,
       "output_hex": "80df203f",
       "final_up1": 178,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561287,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 2815386174,
       "table_entry": 179,
       "byte_count": 4,
       "output_hex": "3e62cfa7",
       "final_up1": 182,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561319,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1031047388,
       "table_entry": 183,
       "byte_count": 4,
       "output_hex": "dc88743d",
       "final_up1": 186,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561342,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 3699930173,
       "table_entry": 187,
       "byte_count": 4,
       "output_hex": "3d7488dc",
       "final_up1": 190,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561368,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1058764007,
       "table_entry": 191,
       "byte_count": 4,
       "output_hex": "e7741b3f",
       "final_up1": 194,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561396,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 413,
       "table_entry": 195,
       "byte_count": 4,
       "output_hex": "9d010000",
       "final_up1": 198,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561419,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1222,
       "table_entry": 199,
       "byte_count": 4,
       "output_hex": "c6040000",
       "final_up1": 202,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561441,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1125,
       "table_entry": 203,
       "byte_count": 4,
       "output_hex": "65040000",
       "final_up1": 206,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561465,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1137,
       "table_entry": 207,
       "byte_count": 4,
       "output_hex": "71040000",
       "final_up1": 210,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561494,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1772279101,
       "table_entry": 211,
       "byte_count": 4,
       "output_hex": "3dd5a269",
       "final_up1": 214,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561518,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 775233599,
       "table_entry": 215,
       "byte_count": 4,
       "output_hex": "3f20352e",
       "final_up1": 218,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1561541,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 684,
       "table_entry": 219,
       "byte_count": 4,
       "output_hex": "ac020000",
       "final_up1": 222,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1572091,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 200,
       "table_entry": 223,
       "byte_count": 1,
       "output_hex": "c8",
       "final_up1": 223,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1572133,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 156,
       "table_entry": 224,
       "byte_count": 1,
       "output_hex": "9c",
       "final_up1": 224,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1572174,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 162,
       "table_entry": 225,
       "byte_count": 1,
       "output_hex": "a2",
       "final_up1": 225,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1575132,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 41,
       "table_entry": 226,
       "byte_count": 1,
       "output_hex": "29",
       "final_up1": 226,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1575172,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 174,
       "table_entry": 227,
       "byte_count": 1,
       "output_hex": "ae",
       "final_up1": 227,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1575216,
       "kind": "byte",
+      "writer": "Pg16",
       "value": 5,
       "table_entry": 228,
       "byte_count": 1,
       "output_hex": "05",
       "final_up1": 228,
-      "steps": 151
+      "steps": 26,
+      "return": [
+        52,
+        28
+      ]
     },
     {
       "seq": 1575553,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 23634,
       "table_entry": 229,
       "byte_count": 4,
       "output_hex": "525c0000",
       "final_up1": 232,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575594,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 4100699878,
       "table_entry": 233,
       "byte_count": 4,
       "output_hex": "e6b66bf4",
       "final_up1": 236,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575635,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1324781823,
       "table_entry": 237,
       "byte_count": 4,
       "output_hex": "ff90f64e",
       "final_up1": 240,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575676,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 4190233143,
       "table_entry": 241,
       "byte_count": 4,
       "output_hex": "37e2c1f9",
       "final_up1": 244,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575717,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1461192202,
       "table_entry": 245,
       "byte_count": 4,
       "output_hex": "0a061857",
       "final_up1": 248,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575758,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1156111803,
       "table_entry": 249,
       "byte_count": 4,
       "output_hex": "bbdde844",
       "final_up1": 252,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575799,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1648071879,
       "table_entry": 253,
       "byte_count": 4,
       "output_hex": "c7943b62",
       "final_up1": 256,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575840,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 368595639,
       "table_entry": 257,
       "byte_count": 4,
       "output_hex": "b752f815",
       "final_up1": 260,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     },
     {
       "seq": 1575881,
       "kind": "word_candidate",
+      "writer": "Pg23",
       "value": 1371886709,
       "table_entry": 261,
       "byte_count": 4,
       "output_hex": "7554c551",
       "final_up1": 264,
-      "steps": 343
+      "steps": 343,
+      "return": [
+        52,
+        90
+      ]
     }
   ]
 }

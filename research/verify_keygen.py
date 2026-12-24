@@ -143,7 +143,8 @@ def main() -> int:
             bytes.fromhex(record["output_hex"])
             == key[record["table_entry"] - 1:record["table_entry"] - 1 + record["byte_count"]]
             and record["final_up1"] == record["table_entry"] - 1 + record["byte_count"]
-            and record["steps"] == (343 if record["byte_count"] == 4 else 151)
+            and record["steps"] == (343 if record["writer"] == "Pg23" else 26)
+            and record["return"] == ([52, 90] if record["writer"] == "Pg23" else [52, 28])
             for record in serializer["records"]
         ),
     )

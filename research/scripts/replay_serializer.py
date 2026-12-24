@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Replay the preserved raw-9 serializer against the PC-506 event stream.
+"""Replay preserved Pg23/Pg16 writers against the PC-506 event stream.
 
-This validates little-endian serialization of the preserved inputs. It does not
-identify the producer of those inputs, establish the runtime caller, or claim
-byte-for-byte parity with Luraph.
+This validates serialization of the preserved inputs through the two recovered
+writer CFGs. It does not identify the producer of those inputs, establish the
+runtime caller, or claim byte-for-byte parity with Luraph.
 """
 
 from __future__ import annotations
@@ -31,34 +31,52 @@ def main() -> None:
         entry = event.get("table_entry")
         if entry is None:
             continue
-        count = 4 if event["kind"] == "word_candidate" else 1
-        value = event["value"]
-        start = entry - 1
 
-        replay = RawCFG(9, 14, vararg=[value, count])
-        replay.R = {index: 0 for index in range(100)}
-        replay.U = {index: 0 for index in range(100)}
-        replay.U[1] = start
-        replay.U[2] = output
-        result = replay.run(114, 1, limit=2000)
+        if event["kind"] == "word_candidate":
+            writer = "Pg23"
+            count = 4
+            replay = RawCFG(9, 14, vararg=[event["value"], count])
+            replay.R = {index: 0 for index in range(100)}
+            replay.U = {index: 0 for index in range(100)}
+            replay.U[1] = entry - 1
+            replay.U[2] = output
+            replay.run(114, 1, limit=2000)
+            expected_steps = 343
+            expected_return = (52, 90)
+        else:
+            writer = "Pg16"
+            count = 1
+            replay = RawCFG(
+                11,
+                6,
+                vararg=event["value"],
+                initial={"up1": entry - 1, "up2": output},
+            )
+            replay.run(114, 25, limit=100)
+            expected_steps = 26
+            expected_return = (52, 28)
+
+        if replay.path[-1] != expected_return or len(replay.path) != expected_steps:
+            raise ValueError(f"unexpected writer path at sequence {event['seq']}: {replay.path[-1]}")
+        if replay.U[1] != entry - 1 + count:
+            raise ValueError(f"writer index mismatch at sequence {event['seq']}")
 
         actual = bytes(int(output[index]) & 255 for index in range(entry, entry + count))
         wanted = expected[entry - 1:entry - 1 + count]
-        if actual != wanted or replay.U[1] != entry - 1 + count:
+        if actual != wanted:
             raise ValueError(f"serializer mismatch at sequence {event['seq']}: {actual.hex()} != {wanted.hex()}")
-        expected_steps = 343 if count == 4 else 151
-        if len(replay.path) != expected_steps or result["return"] != "return":
-            raise ValueError(f"unexpected raw-9 path at sequence {event['seq']}: {len(replay.path)}")
         records.append(
             {
                 "seq": event["seq"],
                 "kind": event["kind"],
-                "value": value,
+                "writer": writer,
+                "value": event["value"],
                 "table_entry": entry,
                 "byte_count": count,
                 "output_hex": actual.hex(),
                 "final_up1": replay.U[1],
                 "steps": len(replay.path),
+                "return": list(expected_return),
             }
         )
 
@@ -74,23 +92,38 @@ def main() -> None:
 
     report = {
         "schema": 1,
-        "scope": "raw-9 serialization replay only; input-value producer, runtime caller, and parity remain unresolved",
-        "source": "probes/raw_9.txt and artifacts/keygen_setlist_stream.json",
-        "raw_cfg": {
-            "prototype": 9,
-            "entry": [114, 1],
-            "computed_dispatch_register": 14,
-            "return": [52, 90],
+        "scope": "Pg23/Pg16 serialization replay only; input-value producer, runtime caller, and parity remain unresolved",
+        "source": "probes/raw_9.txt, probes/raw_11.txt, and artifacts/keygen_setlist_stream.json",
+        "writers": {
+            "Pg23": {
+                "raw_cfg": "probes/raw_9.txt",
+                "entry": [114, 1],
+                "write_site": [204, 23],
+                "computed_dispatch_register": 14,
+                "return": [52, 90],
+                "input": "[value, 4]",
+            },
+            "Pg16": {
+                "raw_cfg": "probes/raw_11.txt",
+                "entry": [114, 25],
+                "write_site": [204, 16],
+                "computed_dispatch_register": 6,
+                "return": [52, 28],
+                "input": "vararg[1]",
+            },
         },
         "initialization": {
-            "registers": "R[0..99] = 0",
-            "upvalues": "U[0..99] = 0 except up1 = table_entry - 1 and up2 = shared output table",
-            "varargs": "[value, 4] for words and [value, 1] for singleton bytes",
+            "Pg23": "R[0..99] = 0; U[0..99] = 0 except up1 = table_entry - 1 and up2 = shared output table",
+            "Pg16": "up1 = table_entry - 1 and up2 = shared output table; other raw-CFG state follows replay_pg16.py",
         },
         "event_count": len(records),
         "word_event_count": sum(record["kind"] == "word_candidate" for record in records),
         "byte_event_count": sum(record["kind"] == "byte" for record in records),
         "matched_event_count": len(records),
+        "writer_event_counts": {
+            "Pg23": sum(record["writer"] == "Pg23" for record in records),
+            "Pg16": sum(record["writer"] == "Pg16" for record in records),
+        },
         "covered_entries": [1, 264],
         "uncovered_entries": [265],
         "unmatched_word_candidates": stream["unmatched_word_candidates"],
