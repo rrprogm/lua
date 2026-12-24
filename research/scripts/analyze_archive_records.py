@@ -110,9 +110,13 @@ def main() -> None:
             "data_offset": row["start"],
             "data_end": row["start"] + row["length"],
             "header_hex": header["header_hex"],
+            "header_tag": header["header_hex"][:2],
             "length": row["length"],
             "candidate_count": len(matches),
             "plaintext_sha256": plain_hashes[0] if len(plain_hashes) == 1 else None,
+            "contains_0x84": None,
+            "pre_marker_u32_groups": None,
+            "pre_marker_aligned": None,
         }
         if len(plain_hashes) != 1:
             record["plaintext_candidates_sha256"] = plain_hashes
@@ -130,10 +134,18 @@ def main() -> None:
                 "c0": matches[0][0]["c0"],
             }
             plain = matches[0][1]
+            marker_position = plain.find(b"\x84")
+            record["contains_0x84"] = marker_position >= 0
+            if marker_position >= 0:
+                record["pre_marker_u32_groups"] = (marker_position - 11) // 4
+                record["pre_marker_aligned"] = marker_position >= 11 and (marker_position - 11) % 4 == 0
             if len(plain) >= 11 and plain[8:11] == MARKER:
                 permutation = first_occurrence_permutation(plain)
+                rank = {value: index for index, value in enumerate(permutation)}
+                normalized = bytes(rank.get(value, value) for value in plain)
                 record["binary_marker"] = "810a29"
                 record["prefix_hex"] = plain[:11].hex()
+                record["normalized_prefix_hex"] = normalized[:11].hex()
                 record["first_occurrence_permutation"] = permutation
                 record["permutation_is_complete"] = sorted(permutation) == FIELD_VALUES
                 record["first_occurrence_positions"] = {
@@ -168,6 +180,20 @@ def main() -> None:
     trailing_bytes = len(source) - trailing_start
     marker_records = [record for record in records if "first_occurrence_permutation" in record]
     permutations = [tuple(record["first_occurrence_permutation"]) for record in marker_records]
+    tag_counts = {}
+    for record in records:
+        tag = record["header_tag"]
+        tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    aligned_by_tag = {}
+    without_marker_by_tag = {}
+    for record in records:
+        tag = record["header_tag"]
+        if record["pre_marker_aligned"]:
+            aligned_by_tag[tag] = aligned_by_tag.get(tag, 0) + 1
+        if record["contains_0x84"] is False:
+            without_marker_by_tag[tag] = without_marker_by_tag.get(tag, 0) + 1
+    ur_reference = (ARTIFACTS / "recovered_2087.bin").read_bytes()
+    ur_marker_position = ur_reference.find(b"\x84")
     report = {
         "schema": 1,
         "scope": "Hash-validated candidate runs and structural marker evidence only; not a complete archive decoder, per-block parameter generator, prototype parser, or parity claim",
@@ -197,6 +223,17 @@ def main() -> None:
         "marker_record_count": len(marker_records),
         "unique_permutation_count": len(set(permutations)),
         "all_marker_permutations_complete": all(sorted(item) == FIELD_VALUES for item in permutations),
+        "header_tag_counts": tag_counts,
+        "aligned_pre_marker_records_by_tag": aligned_by_tag,
+        "unambiguous_records_without_0x84_by_tag": without_marker_by_tag,
+        "normalized_prefix_scope": "Diagnostic rank-by-first-occurrence normalization only; not proof of a substitution cipher or field order",
+        "reference_ur_record": {
+            "length": len(ur_reference),
+            "header_hex": ur_reference[:11].hex(),
+            "first_0x84_offset": ur_marker_position,
+            "pre_marker_u32_groups": (ur_marker_position - 11) // 4,
+            "pre_marker_aligned": ur_marker_position >= 11 and (ur_marker_position - 11) % 4 == 0,
+        },
         "permutation_scope": "First occurrence of each byte in 17..32 scanning the complete decrypted record from offset 0; this is a structural invariant, not proven field order",
         "records": records,
     }

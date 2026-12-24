@@ -74,6 +74,10 @@ mean the underlying observation was useless.
   or scan only after the `81 0a 29` marker. The verified invariant scans the
   complete decrypted record from offset `0`; it remains structural evidence,
   not a prototype parser.
+- The aligned first-`0x84` boundary does not make the preceding four-byte
+  groups stock Luau instructions or a count-prefixed array. Only 84 of the 193
+  groups in the independent `ur` record have known stock opcodes; retain the
+  boundary as an alignment result and leave the field semantics open.
 
 ## VM/prototype and comparison dead ends
 

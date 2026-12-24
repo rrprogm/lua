@@ -275,6 +275,21 @@ def verify_archive_records(v: Verification) -> None:
         if not selected:
             continue
         plain = selected[0]
+        marker_position = plain.find(b"\x84")
+        v.check(
+            f"archive 0x84 presence at {data_offset}",
+            record["contains_0x84"] == (marker_position >= 0),
+        )
+        if marker_position >= 0:
+            v.equal(
+                f"archive pre-marker groups at {data_offset}",
+                record["pre_marker_u32_groups"],
+                (marker_position - 11) // 4,
+            )
+            v.check(
+                f"archive pre-marker alignment at {data_offset}",
+                record["pre_marker_aligned"] and (marker_position - 11) % 4 == 0,
+            )
         if "first_occurrence_permutation" not in record:
             continue
         marker_count += 1
@@ -290,10 +305,24 @@ def verify_archive_records(v: Verification) -> None:
         v.check(f"archive complete permutation at {data_offset}", sorted(permutation) == list(range(17, 33)))
         expected_positions = {str(value): plain.index(value) for value in permutation}
         v.check(f"archive positions at {data_offset}", expected_positions == record["first_occurrence_positions"])
+        rank = {value: index for index, value in enumerate(permutation)}
+        normalized = bytes(rank.get(value, value) for value in plain)
+        v.equal(f"archive normalized prefix at {data_offset}", record["normalized_prefix_hex"], normalized[:11].hex())
     v.equal("archive marker count", marker_count, 281)
     v.equal("archive marker report count", report["marker_record_count"], marker_count)
     v.equal("archive unique permutations", len({tuple(item) for item in permutations}), 281)
     v.check("archive permutation report", report["all_marker_permutations_complete"])
+    v.equal("archive header tag counts", report["header_tag_counts"], {"3f": 281, "b8": 111})
+    v.equal("archive aligned tags", report["aligned_pre_marker_records_by_tag"], {"3f": 281})
+    v.equal("archive no-marker tags", report["unambiguous_records_without_0x84_by_tag"], {"b8": 108})
+    ur = read_artifact("recovered_2087.bin")
+    ur_position = ur.find(b"\x84")
+    v.equal("archive ur reference length", report["reference_ur_record"]["length"], len(ur))
+    v.equal("archive ur reference header", report["reference_ur_record"]["header_hex"], ur[:11].hex())
+    v.equal("archive ur reference marker offset", report["reference_ur_record"]["first_0x84_offset"], ur_position)
+    v.equal("archive ur reference groups", report["reference_ur_record"]["pre_marker_u32_groups"], (ur_position - 11) // 4)
+    v.check("archive ur reference alignment", report["reference_ur_record"]["pre_marker_aligned"])
+    v.equal("archive ur reference expected groups", (ur_position - 11) // 4, 193)
     v.check("archive scope", "not a complete archive decoder" in report["scope"])
 
 

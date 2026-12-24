@@ -230,6 +230,16 @@ once; all 281 resulting permutations are distinct. This is evidence for further
 format analysis, not proof of field boundaries, prototype identity, or a complete
 archive decoder. Reproduce it with `scripts/analyze_archive_records.py`.
 
+The header tag also partitions the preserved runs exactly: all 281 unambiguous
+`0x3f` records have the `81 0a 29` marker and a first `0x84` byte at offset
+`11 + 4*N`; the 108 unambiguous `0xb8` records contain no `0x84`. The three
+remaining ambiguous runs are two-byte `0xb8` entries. For every `0x3f` record,
+the bytes before that first `0x84` therefore form `N` aligned four-byte groups.
+The independent `recovered_2087.bin` record has the same header shape and has
+`N=193`, with its first `0x84` at offset `783`. These are alignment observations,
+not proof that the groups are stock instructions, a count-prefixed array, or a
+complete prototype layout.
+
 `buffer.fill` calls mostly scrub the large buffer after a block has been read;
 they are not evidence of decompression or of the payload cipher.
 

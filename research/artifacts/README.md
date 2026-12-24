@@ -145,9 +145,12 @@ modified scratch Luau runtime are not included in this research bundle.
   runs, including the resolved offset-189 run. It records source/header offsets,
   candidate counts, transform parameters where the plaintext is unambiguous,
   plaintext hashes, gaps, and the 281 marker-record first-occurrence
-  permutations. Three two-byte runs with multiple plaintext candidates remain
-  explicitly ambiguous. This is not a complete archive decoder or a proof of
-  prototype field order. Reproduce with `../scripts/analyze_archive_records.py`.
+  permutations, aligned pre-`0x84` four-byte-group counts, and the exact
+  `0x3f`/`0xb8` tag partition. Three two-byte runs with multiple plaintext
+  candidates remain explicitly ambiguous. The independent `recovered_2087.bin`
+  check records `N=193` before offset `783`. This is not a complete archive
+  decoder or a proof of prototype field order or stock instruction layout.
+  Reproduce with `../scripts/analyze_archive_records.py`.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian

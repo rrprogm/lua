@@ -45,7 +45,9 @@ negative raw-18 probes for simple encodings of that run. It does not prove the
 392-run archive map from the preserved source and block summary, marks the three
 ambiguous two-byte runs, and extracts the 281 complete first-occurrence
 permutations for records with plaintext marker `81 0a 29` at bytes `8..10`.
-It does not claim a complete archive decoder or prototype layout.
+It also checks the exact `0x3f`/`0xb8` partition and the aligned first-`0x84`
+boundaries, including the independent 193-group `ur` reference. It does not
+claim a complete archive decoder, stock instruction layout, or prototype layout.
 
 For a portable check of the preserved evidence, run from the repository root:
 

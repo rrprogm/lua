@@ -75,9 +75,14 @@ It is newer than that document; where the two conflict, this supplement wins.
   because multiple plaintext hashes are valid; their parameters are not
   selected. For the 281 records with plaintext `81 0a 29` at bytes `8..10`,
   first occurrences of bytes `17..32` scanned from plaintext offset `0` form
-  281 distinct complete 16-value permutations. This is structural evidence,
-  not a proven prototype layout or complete archive decoder.
-- Current portable verification results are `OK 4512 checks` from
+  281 distinct complete 16-value permutations. Additionally, all 281
+  unambiguous `0x3f` records have their first `0x84` at `11 + 4*N`, while all
+  108 unambiguous `0xb8` records contain no `0x84`; the independent `ur`
+  record has `N=193` and its first `0x84` at offset `783`. These are aligned
+  four-byte-group observations, not proof of stock instructions or a
+  count-prefixed array. This is structural evidence, not a proven prototype
+  layout or complete archive decoder.
+- Current portable verification results are `OK 5753 checks` from
   `verify_research.py` and `OK 83 key-generation checks` from `verify_keygen.py`.
 
 ## Environment and scope
