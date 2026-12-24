@@ -1,0 +1,213 @@
+{
+  "callee": {
+    "getvarargs_pc": {
+      "A": 19,
+      "B": 0,
+      "C": 0,
+      "aux": 0,
+      "idx": 391,
+      "opcode": "LOP_GETVARARGS",
+      "pc": 505,
+      "word": "0000133f"
+    },
+    "interpretation": "GETVARARGS supplies R19/R20 to SETLIST; the following MOVE is consistent with frame 0.",
+    "move_pc": {
+      "A": 9,
+      "B": 18,
+      "C": 0,
+      "aux": 0,
+      "idx": 393,
+      "opcode": "LOP_MOVE",
+      "pc": 508,
+      "word": "00120906"
+    },
+    "newtable_pc": {
+      "A": 18,
+      "B": 0,
+      "C": 0,
+      "aux": 0,
+      "idx": 390,
+      "opcode": "LOP_NEWTABLE",
+      "pc": 503,
+      "word": "00001235"
+    },
+    "setlist_pc": {
+      "A": 18,
+      "B": 19,
+      "C": 0,
+      "aux": 1,
+      "idx": 392,
+      "opcode": "LOP_SETLIST",
+      "pc": 506,
+      "word": "00131237"
+    }
+  },
+  "caller_dataflow": {
+    "captured_pair": [
+      3338305603,
+      4
+    ],
+    "expression": {
+      "arg1": "R11[U8[1496]] = 3338305603",
+      "arg2": "U31[1496] = 4",
+      "call": "R18(R19, R20) at PC 7888",
+      "function": "R11[U7[1496]]"
+    },
+    "index_register": "R13",
+    "index_value": 1496,
+    "steps": [
+      {
+        "A": 20,
+        "B": 7,
+        "C": 0,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7880
+      },
+      {
+        "A": 19,
+        "B": 20,
+        "C": 13,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7881
+      },
+      {
+        "A": 18,
+        "B": 11,
+        "C": 19,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7882
+      },
+      {
+        "A": 21,
+        "B": 8,
+        "C": 0,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7883
+      },
+      {
+        "A": 20,
+        "B": 21,
+        "C": 13,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7884
+      },
+      {
+        "A": 19,
+        "B": 11,
+        "C": 20,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7885
+      },
+      {
+        "A": 21,
+        "B": 31,
+        "C": 0,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7886
+      },
+      {
+        "A": 20,
+        "B": 21,
+        "C": 13,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7887
+      },
+      {
+        "A": 18,
+        "B": 3,
+        "C": 1,
+        "opcode": "LOP_CALLFB",
+        "pc": 7888
+      }
+    ]
+  },
+  "callstack": {
+    "frame0": {
+      "base": 27,
+      "func": 24,
+      "registers": {
+        "13": 1,
+        "15": 114,
+        "17": 27,
+        "19": 3338305603,
+        "20": 4,
+        "23": 1,
+        "34": 205
+      },
+      "savedpc": 508,
+      "sizecode": 10879,
+      "top": 64
+    },
+    "frame1": {
+      "base": 6,
+      "func": 5,
+      "registers": {
+        "0": 3,
+        "2": 1,
+        "6": 1,
+        "9": 1,
+        "12": 2,
+        "13": 1496,
+        "14": 1,
+        "15": 209,
+        "17": 22,
+        "19": 3338305603,
+        "20": 4,
+        "34": 1,
+        "36": 114
+      },
+      "savedpc": 7890,
+      "sizecode": 10879,
+      "top": 43
+    },
+    "frame2": {
+      "mapping": "excluded; different proto sizecode",
+      "savedpc": 870,
+      "sizecode": 871
+    }
+  },
+  "coordinate_evidence": {
+    "alternative": "The idx coordinate and frame 2 are not used as a universal mapping.",
+    "frame0": "PC 506 SETLIST is immediately followed by PC 508 MOVE, matching savedpc=508.",
+    "frame1": "PC 7888 CALLFB is immediately followed by PC 7890 JUMP, matching savedpc=7890.",
+    "model": "For frames 0 and 1, savedpc is interpreted as the annotated pc coordinate."
+  },
+  "runtime_validated": false,
+  "schema": 1,
+  "scope": "static PC-506 caller dataflow from preserved annotations and call-stack registers; saved-PC coordinate interpretation is evidence, not a universal mapping; runtime upvalue/table contents and parity remain unresolved",
+  "setlist_corroboration": {
+    "matches_callstack_pair": true,
+    "recovered_table_entries": [
+      82,
+      85
+    ],
+    "recovered_table_word_le": "4380fac6",
+    "second_event": {
+      "count": 2,
+      "key": 2,
+      "pc": 506,
+      "value": 4
+    },
+    "word_event": {
+      "count": 2,
+      "key": 1,
+      "pc": 506,
+      "value": 3338305603
+    }
+  },
+  "sources": {
+    "annotations": "artifacts/x_proto_decoded_annotated.txt",
+    "annotations_sha256": "02634824fee853d4d62fbc20ffab79dd8de140a83f2e27e1601560138db89aba",
+    "callstack": "artifacts/keygen_callstack_callstack1_62646.txt",
+    "callstack_sha256": "86925272f4fc54f314e6d2c1ac5f8cd304c7804b950bb3bb671838cee9f5c60e",
+    "setlist_trace": "artifacts/keygen_setlist_source2_62423.txt",
+    "setlist_trace_sha256": "f5b6169f560d20bc737db705fd86c4c92fefe4add28b768412cba6e112263b96"
+  },
+  "unresolved": [
+    "contents and initialization of U7, U8, U31, and R11 at index 1496",
+    "the original generator of the table entries supplying 3338305603 and 4",
+    "whether the PC-coordinate saved-PC interpretation holds for every frame",
+    "complete 265-byte construction and runtime producer identities"
+  ],
+  "upvalue_naming": "U7, U8, and U31 denote annotated proto upvalue slots 7, 8, and 31; they are not raw-CFG symbolic upN box aliases."
+}

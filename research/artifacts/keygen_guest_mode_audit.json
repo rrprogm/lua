@@ -1,0 +1,583 @@
+{
+  "mode114_handoff": {
+    "K": 75,
+    "L": 209,
+    "o": 40,
+    "pc": 113,
+    "q": 0,
+    "raw": {
+      "next": [
+        "209:76"
+      ],
+      "operations": []
+    }
+  },
+  "propagation_probe": {
+    "note": "Scratch full-VM propagation reached these block inputs, but terminal caller paths are not runtime-validated.",
+    "status": "exploratory only; upstream helper calls and up3 are not modeled",
+    "vararg_19997_pair": [
+      10438121,
+      203949200
+    ],
+    "vararg_19998_pair": [
+      128508,
+      211710791
+    ]
+  },
+  "schema": 1,
+  "scope": "offline audit of preserved guest-VM arrays and raw-5 CFGs; standalone blocks only, not a complete table replay or parity claim",
+  "self_modifying_rewrite": {
+    "dispatcher_confirmed": true,
+    "entries": [
+      {
+        "K": 0,
+        "L": 2,
+        "o": 5,
+        "pc": 165,
+        "q": 19,
+        "raw": {
+          "next": [
+            "209:166"
+          ],
+          "operations": [
+            "r5 = up2"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 5,
+        "o": 245219,
+        "pc": 166,
+        "q": 58,
+        "raw": {
+          "next": [
+            "209:167"
+          ],
+          "operations": [
+            "r3 = (245219 Mul r5)"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 3,
+        "o": 39957039,
+        "pc": 167,
+        "q": 69,
+        "raw": {
+          "next": [
+            "209:168"
+          ],
+          "operations": [
+            "r3 = (r3 Add 39957039)"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 3,
+        "o": 268435456,
+        "pc": 168,
+        "q": 83,
+        "raw": {
+          "next": [
+            "209:169"
+          ],
+          "operations": [
+            "r3 = (r3 Mod 268435456)"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 2,
+        "o": 0,
+        "pc": 169,
+        "q": 75,
+        "raw": {
+          "next": [
+            "209:170"
+          ],
+          "operations": [
+            "up2 = r3"
+          ]
+        }
+      },
+      {
+        "K": 0,
+        "L": 2,
+        "o": 5,
+        "pc": 170,
+        "q": 19,
+        "raw": {
+          "next": [
+            "209:171"
+          ],
+          "operations": [
+            "r5 = up2"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 5,
+        "o": 689279,
+        "pc": 171,
+        "q": 58,
+        "raw": {
+          "next": [
+            "209:172"
+          ],
+          "operations": [
+            "r3 = (689279 Mul r5)"
+          ]
+        }
+      },
+      {
+        "K": 173,
+        "L": 2,
+        "o": 0,
+        "pc": 172,
+        "q": 48,
+        "raw": {
+          "next": [
+            "209:173"
+          ],
+          "operations": [
+            "r2 = 173"
+          ]
+        }
+      },
+      {
+        "K": 0,
+        "L": 0,
+        "o": 250,
+        "pc": 173,
+        "q": 26,
+        "raw": {
+          "next": [
+            "209:251"
+          ],
+          "operations": []
+        }
+      },
+      {
+        "K": 3,
+        "L": 3,
+        "o": 33436153,
+        "pc": 174,
+        "q": 69,
+        "raw": {
+          "next": [
+            "209:175"
+          ],
+          "operations": [
+            "r3 = (r3 Add 33436153)"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 3,
+        "o": 268435456,
+        "pc": 175,
+        "q": 83,
+        "raw": {
+          "next": [
+            "209:176"
+          ],
+          "operations": [
+            "r3 = (r3 Mod 268435456)"
+          ]
+        }
+      },
+      {
+        "K": 3,
+        "L": 2,
+        "o": 0,
+        "pc": 176,
+        "q": 75,
+        "raw": {
+          "next": [
+            "209:177"
+          ],
+          "operations": [
+            "up2 = r3"
+          ]
+        }
+      },
+      {
+        "K": 0,
+        "L": 0,
+        "o": 0,
+        "pc": 177,
+        "q": 1,
+        "raw": {
+          "next": [],
+          "operations": [
+            "return"
+          ]
+        }
+      }
+    ],
+    "formula": "for d=1..K[191]: f=L[191]+d; n=(o[191] XOR d) mod 128; XOR n into o,L,K,q[f]; then q[191]=18",
+    "input": {
+      "K": 13,
+      "L": 164,
+      "o": 105,
+      "q": 96
+    },
+    "pc": 191,
+    "raw_cfg_match": true
+  },
+  "sources": {
+    "arrays": "artifacts/keygen_source_arrays.json",
+    "arrays_sha256": "5e996c9908f4e2386ea93f4cee52571dbffad54a27fc9e055a08e1b798eaea47",
+    "interpreter": "probes/payload_interpreter_495136.lua",
+    "interpreter_sha256": "ed24ae9c75a28e93c0b5dc991999ab82060ba0d1c7317a26a84c18fdd8b8ee86",
+    "raw5": "probes/raw_5.txt",
+    "raw5_sha256": "07bd790f71f4c2bbf50ab5fe07069f4610cddb5b4a99d9b827fc8647ddcb9f6c"
+  },
+  "standalone_replays": {
+    "mode52_159_block": {
+      "formula": "output=(765311*initial+110501699) mod 268435456",
+      "path": [
+        159,
+        160,
+        161,
+        162,
+        163,
+        164
+      ],
+      "results": [
+        {
+          "initial": 0,
+          "pair": [
+            0,
+            110501699
+          ],
+          "path": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 1,
+          "pair": [
+            1,
+            111267010
+          ],
+          "path": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 128508,
+          "pair": [
+            128508,
+            211710791
+          ],
+          "path": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 167496318,
+          "pair": [
+            167496318,
+            96516549
+          ],
+          "path": [
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "raw_cfg_path_match": true
+        }
+      ],
+      "runtime_validated": false
+    },
+    "mode52_181_to_164_block": {
+      "formula": "first=(r15+41107069) mod 268435456; second=(400761*first+193142997) mod 268435456; third=(765311*second+110501699) mod 268435456; pair=[second,third]",
+      "path": [
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        257,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164
+      ],
+      "results": [
+        {
+          "initial": 0,
+          "pair": [
+            150852330,
+            68674393
+          ],
+          "path": [
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            257,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "r15": 0,
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 1,
+          "pair": [
+            151253091,
+            222185312
+          ],
+          "path": [
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            257,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "r15": 1,
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 53701770,
+          "pair": [
+            112207128,
+            152157739
+          ],
+          "path": [
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            257,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "r15": 19998,
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 53701770,
+          "pair": [
+            128508,
+            211710791
+          ],
+          "path": [
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            257,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164
+          ],
+          "r15": 13580801720610,
+          "raw_cfg_path_match": true
+        }
+      ],
+      "runtime_validated": false
+    },
+    "rewritten_209_block": {
+      "formula": "first=(245219*initial+39957039) mod 268435456; second=(689279*first+33436153) mod 268435456",
+      "path": [
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        251,
+        174,
+        175,
+        176,
+        177
+      ],
+      "results": [
+        {
+          "initial": 0,
+          "pair": [
+            39957039,
+            103535434
+          ],
+          "path": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            251,
+            174,
+            175,
+            176,
+            177
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 1,
+          "pair": [
+            40202258,
+            13505255
+          ],
+          "path": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            251,
+            174,
+            175,
+            176,
+            177
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 128508,
+          "pair": [
+            145611939,
+            73446102
+          ],
+          "path": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            251,
+            174,
+            175,
+            176,
+            177
+          ],
+          "raw_cfg_path_match": true
+        },
+        {
+          "initial": 167496318,
+          "pair": [
+            10438121,
+            203949200
+          ],
+          "path": [
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            251,
+            174,
+            175,
+            176,
+            177
+          ],
+          "raw_cfg_path_match": true
+        }
+      ],
+      "runtime_validated": false
+    }
+  },
+  "unresolved": [
+    "actual up3/up4/up6/up7 helper values and call results",
+    "whether raw-5 up3 is recursive or another helper",
+    "terminal caller propagation and PC-506 producer",
+    "PC-1780/1781 handoff and complete 265-byte construction"
+  ]
+}

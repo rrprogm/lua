@@ -1,0 +1,122 @@
+{
+  "derived_initial_state": 135223155,
+  "derived_seed_status": "derived by modular inversion from the preserved frame chain; not independent encoder-randomness recovery",
+  "entry_event_count": 19998,
+  "entry_values_sha256": "53e4a4fa87eb847f3ecdc95da4c21d50982222be682e32d6708e45b65ac8b8d7",
+  "first_serialized_word": {
+    "little_endian_hex": "789e4d01",
+    "setlist_pair": [
+      21864056,
+      4
+    ],
+    "setlist_sequence": 1554109,
+    "value": 21864056
+  },
+  "frame_chain": [
+    {
+      "initial": 157896930,
+      "level": 3,
+      "outputs": [
+        112216433,
+        16508204
+      ]
+    },
+    {
+      "initial": 16508204,
+      "level": 2,
+      "outputs": [
+        180547503,
+        167496318
+      ]
+    },
+    {
+      "initial": 167496318,
+      "level": 1,
+      "outputs": [
+        122146949,
+        21864056
+      ]
+    }
+  ],
+  "later_word_producers_recovered": false,
+  "model": "up3 is modeled as a self-recursive continuation from vararg 1 through 19998; its target identity is not independently recovered",
+  "modulus": 268435456,
+  "recursive_call_count": 19997,
+  "root_output": [
+    122146949,
+    21864056
+  ],
+  "root_vararg": 1,
+  "runtime_validated": false,
+  "schema": 1,
+  "scope": "Bounded offline consistency replay of the raw-5 recursive-counter model; not runtime validation, a complete 265-byte replay, or a parity claim",
+  "sources": {
+    "arrays": "artifacts/keygen_source_arrays.json",
+    "arrays_sha256": "5e996c9908f4e2386ea93f4cee52571dbffad54a27fc9e055a08e1b798eaea47",
+    "counter": "artifacts/setlist_counter_run.json",
+    "counter_sha256": "ea2cb69532877214c5579c6d8bb1a39f7d6955c8db08fe07abeaa62261305e32",
+    "guest_replay": "artifacts/keygen_guest_vm_replay.json",
+    "guest_replay_sha256": "f7813132b2e1167cb72a80ac3757d1e85c309f5ed474cb138ffada470388f91c",
+    "key": "artifacts/keygen_265_key_verified.bin",
+    "key_sha256": "bba3b9a7ada315bd6bf50e79d0d9835450a766d7cdcae8eed8764e37a8de4691",
+    "raw5": "probes/raw_5.txt",
+    "raw5_sha256": "07bd790f71f4c2bbf50ab5fe07069f4610cddb5b4a99d9b827fc8647ddcb9f6c"
+  },
+  "terminal_examples": {
+    "19997_at_167496318": [
+      10438121,
+      203949200
+    ],
+    "19998_at_167496318": [
+      128508,
+      211710791
+    ]
+  },
+  "terminal_vararg": 19998,
+  "transitions": {
+    "ordinary": {
+      "coefficients": [
+        35571,
+        35565291,
+        56059189,
+        242678882
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "vararg": 1
+    },
+    "terminal_19997": {
+      "coefficients": [
+        245219,
+        39957039,
+        178405277,
+        103535434
+      ],
+      "return": [
+        209,
+        177
+      ],
+      "vararg": 19997
+    },
+    "terminal_19998": {
+      "coefficients": [
+        149139685,
+        148190022,
+        22446747,
+        187645
+      ],
+      "return": [
+        52,
+        164
+      ],
+      "vararg": 19998
+    }
+  },
+  "unresolved": [
+    "independent identity and initialization of up3 and the other helper upvalues",
+    "the later instruction-array overlay and L/K/O values at index 1496",
+    "Pg16 byte production, later full-width words, final entry 265, and encoder randomness"
+  ]
+}

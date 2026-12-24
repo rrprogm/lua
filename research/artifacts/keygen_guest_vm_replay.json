@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "scope": "preserved mode-114 local affine frame chain only; not a complete 265-byte replay or parity claim",
+  "lua_semantics": "0 is truthy; nil and false are falsey; comparison results remain booleans",
+  "nested_cell_model": "the preserved R[2] cell value is represented by up[2]; helper side effects are not modeled",
+  "modulus": 268435456,
+  "baseline": [
+    {
+      "initial": 0,
+      "outputs": [
+        35565291,
+        242678882
+      ],
+      "steps": 83
+    },
+    {
+      "initial": 1,
+      "outputs": [
+        35600862,
+        30302615
+      ],
+      "steps": 83
+    }
+  ],
+  "chain": [
+    {
+      "initial": 157896930,
+      "outputs": [
+        112216433,
+        16508204
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83,
+      "calls": [
+        [
+          24,
+          null,
+          1
+        ]
+      ]
+    },
+    {
+      "initial": 16508204,
+      "outputs": [
+        180547503,
+        167496318
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83,
+      "calls": [
+        [
+          24,
+          null,
+          1
+        ]
+      ]
+    },
+    {
+      "initial": 167496318,
+      "outputs": [
+        122146949,
+        21864056
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83,
+      "calls": [
+        [
+          24,
+          null,
+          1
+        ]
+      ]
+    }
+  ],
+  "next_frame_probe": {
+    "initial": 21864056,
+    "outputs": [
+      104385235,
+      97919802
+    ],
+    "return": [
+      209,
+      76
+    ],
+    "steps": 83
+  },
+  "unresolved": [
+    "actual runtime initialization and helper call results",
+    "recursive up3 continuation and later full-width-word producer",
+    "Pg16 upstream byte recurrence and complete table construction"
+  ]
+}

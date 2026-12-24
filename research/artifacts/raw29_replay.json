@@ -1,0 +1,94 @@
+{
+  "archive_records": {
+    "ambiguous_records_excluded": 3,
+    "mismatch_count": 0,
+    "record_count": 389,
+    "results_sha256": "3a849dd9ee74eb26701971cd331891fb5111413640d90db19cc334c973d7c27e"
+  },
+  "entry_groups": {
+    "contiguous": {
+      "entry_count": 593,
+      "mismatch_count": 0,
+      "results_sha256": "6bb1abcf93741edca5da31e1b69102b21c11273572d5c78edf73ec2f273cbeac",
+      "solution_replay_count": 1238
+    },
+    "expanded": {
+      "entry_count": 346,
+      "mismatch_count": 0,
+      "results_sha256": "e0cdff2bd2d6d67c757efb505bb11e39335661dc0cb89ad11800dbe34b14675e",
+      "solution_replay_count": 742
+    },
+    "nonwrite": {
+      "entry_count": 50,
+      "mismatch_count": 0,
+      "results_sha256": "04a8db304de37edcc99c6aac3720f994deafb3dbfcb374f0e966d76e330117ce",
+      "solution_replay_count": 96
+    }
+  },
+  "known_ur": {
+    "expected_sha256": "c4944ef0e12170cba9b66982ea36408b32ed2600fe973d25d52e0d68ec1a9267",
+    "input_sha256": "4cc6d25cce15e5ac13448735d6d3fc1e665e7b76b29b19dd1d1f783cc043179f",
+    "length": 2087,
+    "solution_replay_count": 2,
+    "solutions": [
+      {
+        "adjusted_initial": 192,
+        "c0": 71,
+        "matches_recovered_2087": true,
+        "output_sha256": "c4944ef0e12170cba9b66982ea36408b32ed2600fe973d25d52e0d68ec1a9267",
+        "t": 135
+      },
+      {
+        "adjusted_initial": 192,
+        "c0": 199,
+        "matches_recovered_2087": true,
+        "output_sha256": "c4944ef0e12170cba9b66982ea36408b32ed2600fe973d25d52e0d68ec1a9267",
+        "t": 7
+      }
+    ],
+    "source_offset": 173441
+  },
+  "model": {
+    "initial_state": "s0=(t+adjusted_initial) mod 256",
+    "legacy_equivalence": "raw29_transform(data,t,(c0-t) mod 256) == legacy_transform(data,K,y,c0) when t=K XOR y",
+    "mapping": "t=K XOR y; adjusted_initial=(c0-t) mod 256",
+    "original_parameter_pairs_recovered": false,
+    "output": "output_byte=input_byte XOR t XOR s",
+    "recurrence": "s=(133*s+15) mod 256 before each output byte"
+  },
+  "runtime_validated": false,
+  "schema": 1,
+  "scope": "raw-29 buffer-transform replay using reduced (c0,t=K XOR y) representations; original K/y parameter pairs and encoder randomness are not recovered",
+  "sources": [
+    {
+      "path": "artifacts/large_buffer_copy_source.bin",
+      "sha256": "7fb695a64b8dc381e5e34e5ef86ecc555665603657e251f567158d3b668c6c3c"
+    },
+    {
+      "path": "artifacts/archive_record_map.json",
+      "sha256": "7deaaabc0ded4ad4780fa9d240e3cf9f2360888468095c0668a6f55cd53f7def"
+    },
+    {
+      "path": "artifacts/nonwrite_recovery.json",
+      "sha256": "ebc7259ce9394db085bfbb8aaa8a9f3fa9eced5f87e1b73f1e07b5f7fe9c1476"
+    },
+    {
+      "path": "artifacts/expanded_string_recovery.json",
+      "sha256": "cb08d714cc1c196f6f544a3121751ab2761e4b5b0defdb9db0eccf67b86e662f"
+    },
+    {
+      "path": "artifacts/contiguous_archive_chains.json",
+      "sha256": "ee4751810c8aa3c8cef960d02c845aaadfd048c36a7c7060e914ebc68542f4a3"
+    },
+    {
+      "path": "artifacts/ur_input_2087.bin",
+      "sha256": "4cc6d25cce15e5ac13448735d6d3fc1e665e7b76b29b19dd1d1f783cc043179f"
+    },
+    {
+      "path": "artifacts/recovered_2087.bin",
+      "sha256": "c4944ef0e12170cba9b66982ea36408b32ed2600fe973d25d52e0d68ec1a9267"
+    }
+  ],
+  "total_mismatches": 0,
+  "total_solution_replays": 2467
+}

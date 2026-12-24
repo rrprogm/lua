@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "title": "Luraph v15.0 structural helper evidence",
+  "scope": {
+    "source": "Deobfuscator/samples/001_vm_like_dispatch-obfuscated.lua in the preserved reference clone",
+    "source_sha256": "838a5ec65dde4b22399d88b4dc86d6c87dcdb6c1fe18f3c8dc54cd1b366af925",
+    "header": "This file was protected using Luraph Obfuscator v15.0",
+    "sample_role": "Pure-math stack-VM regression sample; structural analogue only, not Speed or Luraph v15.2 ground truth.",
+    "included_source_sample": false,
+    "note": "Only selected field text and metadata are preserved here. The original sample and executable harness are not included."
+  },
+  "extraction": {
+    "method": "Static Luau AST source-span extraction; no Lua execution.",
+    "outer_table_items": 282,
+    "selected_field_indices": [
+      59,
+      232,
+      40,
+      279,
+      176
+    ]
+  },
+  "fields": {
+    "59": {
+      "key": "JW",
+      "location": "2,23496 - 2,23532",
+      "text": "function(K,K)return K%4294967296;end",
+      "text_sha256": "727c265563d41e9e5a0c3dd3016240966b8c38d087c05321fc2e6301b4369518"
+    },
+    "232": {
+      "key": "OW",
+      "location": "2,220992 - 2,221191",
+      "text": "function(K,J,r)local B=K[114];J,r=B(J,4294967295),B(r,4294967295);local l,j=B(J,65535),K[56];local d,Y,N=j(J,16),B(r,65535),j(r,16);return B(l*Y+K[116](B(l*N+d*Y,65535),16),4294967295)%4294967296;end",
+      "text_sha256": "ea2d1952a43e121a87173438230ce915789a66ee8acef0aa39de03d59d931240"
+    },
+    "40": {
+      "key": 115,
+      "location": "2,16716 - 2,18827",
+      "text": "function(K,K,K,K)return function()local J,r,B=6;while true do if J<=3 then if J<=1 then if J<=0 then K[1][5][K[1][4]]=r;K[1][5][K[1][4]]=(560815*K[1][5][K[1][4]]+165036247)%268435456;K[1][5][K[1][4]]=(3677*K[1][5][K[1][4]]+72657253)%268435456;K[1][5][K[1][4]]=(440749*K[1][5][K[1][4]]+214712173)%268435456;J,r,B=4,357559*K[1][5][K[1][4]],108759451;else return;end;elseif J<=2 then K[1][5][K[1][4]]=(r*B+258943681)%268435456;K[1][5][K[1][4]]=(478849*K[1][5][K[1][4]]+73925511)%268435456;K[1][5][K[1][4]]=(795303*K[1][5][K[1][4]]+174835861)%268435456;J,r=0,(133705*K[1][5][K[1][4]]+110470455)%268435456;else K[1][5][K[1][4]]=(r*K[1][5][K[1][4]]+197840525)%268435456;K[1][5][K[1][4]]=(48423*K[1][5][K[1][4]]+103933441)%268435456;K[1][5][K[1][4]]=(797719*K[1][5][K[1][4]]+70780603)%268435456;J,r,B=7,187567*K[1][5][K[1][4]]+97395009,268435456;end;elseif J<=5 then if J<=4 then K[1][5][K[1][4]]=(r+B)%268435456;K[1][5][K[1][4]]=(673677*K[1][5][K[1][4]]+40884725)%268435456;K[1][5][K[1][4]]=(613941*K[1][5][K[1][4]]+64232275)%268435456;K[1][5][K[1][4]],J,r=(214787*K[1][5][K[1][4]]+69720943)%268435456,3,342589;else K[1][5][K[1][4]]=(r+53088245)%268435456;K[1][5][K[1][4]]=(214459*K[1][5][K[1][4]]+68074015)%268435456;K[1][5][K[1][4]]=(186619*K[1][5][K[1][4]]+75905383)%268435456;K[1][5][K[1][4]],J=(268787*K[1][5][K[1][4]]+176522619)%268435456,1;end;elseif J<=6 then K[1][5][K[1][4]]=(696927*K[1][5][K[1][4]]+178412111)%268435456;K[1][5][K[1][4]]=(679815*K[1][5][K[1][4]]+7579007)%268435456;K[1][5][K[1][4]]=(394545*K[1][5][K[1][4]]+56843813)%268435456;J,r=8,109817*K[1][5][K[1][4]]+176515111;elseif J<=7 then K[1][5][K[1][4]]=r%B;K[1][5][K[1][4]]=(310249*K[1][5][K[1][4]]+229262199)%268435456;K[1][5][K[1][4]]=(67811*K[1][5][K[1][4]]+261831007)%268435456;K[1][5][K[1][4]]=(75947*K[1][5][K[1][4]]+233169441)%268435456;J,r=5,580899*K[1][5][K[1][4]];else K[1][5][K[1][4]]=r%268435456;K[1][5][K[1][4]]=(42673*K[1][5][K[1][4]]+140837445)%268435456;K[1][5][K[1][4]]=(971743*K[1][5][K[1][4]]+142772711)%268435456;K[1][5][K[1][4]]=(546655*K[1][5][K[1][4]]+78170651)%268435456;J,r,B=2,771471,K[1][5][K[1][4]];end;end;end;end",
+      "text_sha256": "4d29af1f18e834341d3b9ac290000578dd944bdb7bce83f1c98d42dbef41e0cf"
+    },
+    "279": {
+      "key": 100,
+      "location": "2,233529 - 2,235072",
+      "text": "function(K,J,J,J)return function()local r,B,l,j,d,Y,N,c,f,M,z,S,_=3;while true do if r<=4 then if r<=1 then if r<=0 then return z;else local C,Q,P=B[3],B[1],B[4];local V,h=C+Q,Q<=0;local Q,i,L=not h,V>=P,V<=P;C=h and i or Q and L;B[3]=V;if C then r,l=8,V;else r=5;end;end;elseif r<=2 then M[j],M[d]=Y,M[j];local C,Q=K[36](l,(K[116](M[K[114](M[j]+M[d],255)],8))),K[114](j+1,255);local P=K[114](d+M[Q],255);M[Q],M[P]=M[P],M[Q];r,l,j,d,Y=6,C,Q,P,M[K[114](M[Q]+M[P],255)];elseif r<=3 then local C=J[1][5][J[1][4]];local Q=J[2][5][J[2][4]];local P=K[37](C)-Q;local V,h,i=J[3][5][J[3][4]],K[79](P),P-P%4;local J,L=i-1,4+0;local q=0-L;r,B,d,Y,N,c,f,M,z,S=4,{J+0,nil,L,B,q},0,0,C,Q,P,V,h,i;else local J,C,Q=B[5],B[3],B[1];local P,V=J+C,C<=0;local J,C,h=not V,P>=Q,P<=Q;Q=V and C or J and h;B[5]=P;if Q then r,_=10,P;else r=7;end;end;elseif r<=7 then if r<=5 then r,B=0,B[2];elseif r<=6 then local J,C=K[116](Y,16),K[114](j+1,255);local Q=K[114](d+M[C],255);local P,V=M[Q],M[C];M[C]=P;M[Q]=V;V=K[36](l,J,(K[116](M[K[114](M[C]+M[Q],255)],24)));K[76](z,_,(K[31](K[69](N,c+_),V)));r,l,j,d,Y=4,C,Q,C,Q;else r,B=9,B[4];end;elseif r<=8 then local J=K[114](d+1,255);local _=K[114](Y+M[J],255);M[J],M[_]=M[_],M[J];local C=M[K[114](M[J]+M[_],255)];K[73](z,l,(K[31](K[90](N,c+l),C)));r,d,Y=1,J,_;elseif r<=9 then local J,N=f-1,1+0;r,B=1,{N,B,S-N,J+0,nil};else local J=K[114](d+1,255);local B=K[114](Y+M[J],255);M[J],M[B]=M[B],M[J];local N,c=K[36](0,(K[116](M[K[114](M[J]+M[B],255)],0))),K[114](J+1,255);J=K[114](B+M[c],255);r,l,j,d,Y=2,N,c,J,M[J];end;end;end;end",
+      "text_sha256": "338aebec43acaa6e67d34af58c2cfe5d59eb445a60858a7b1182392a1a71a231"
+    },
+    "176": {
+      "key": "G",
+      "location": "2,104739 - 2,104831",
+      "text": "{55434,132719906,180693667,710105060,2102345269,3776347144,2811353142,1449849749,2547305731}",
+      "text_sha256": "23a0d5c2613f543f4a1782c308a70667c28d7060f74c4437398e833e990a346b"
+    }
+  },
+  "findings": [
+    "JW is exactly a modulo-2^32 helper; OW is a 32-bit multiplication helper using 16-bit limbs.",
+    "Numeric field 115 is a closure state machine repeatedly updating K[1][5][K[1][4]] with (A*state+B) mod 268435456.",
+    "Numeric field 100 is a buffer-based RC4-like loop with nested frame cells and separate read/write phases.",
+    "Named field G contains nine numeric constants; its role is unresolved and it is not used as Speed evidence."
+  ],
+  "speed_relevance": [
+    "The Speed payload source contains analogous P:Vs/P:Cs anti-tamper arithmetic. The v15.0 helpers clarify that shape, but do not prove the Speed helper identities.",
+    "The field 115 nested-cell affine pattern is structurally related to Speed raw_5, but its constants and control flow must not be transferred.",
+    "The field 100 buffer loop is a lead for the separate Pg1261/output-pass investigation, not a recovered Speed algorithm."
+  ],
+  "portable_baseline_before_this_bundle": {
+    "verify_research.py": "OK 1382 checks; 5,934 buffers and 1,218 block solutions verified",
+    "verify_keygen.py": "OK 44 key-generation checks"
+  }
+}

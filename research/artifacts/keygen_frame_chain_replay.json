@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "scope": "initial raw-5 affine frame segment only; not a complete table replay or parity claim",
+  "lua_semantics": "0 is truthy; nil and false are falsey; temporary call results default to nil",
+  "modulus": 268435456,
+  "baseline": {
+    "zero": [
+      35565291,
+      242678882
+    ],
+    "one": [
+      35600862,
+      30302615
+    ],
+    "return": [
+      209,
+      76
+    ],
+    "steps": 83
+  },
+  "derived_transform": {
+    "first": [
+      35571,
+      35565291
+    ],
+    "second": [
+      56059189,
+      242678882
+    ],
+    "form": "output = (coefficient * initial + constant) % 268435456"
+  },
+  "derived_initial_validation_input": 157896930,
+  "chain": [
+    {
+      "initial": 157896930,
+      "outputs": [
+        112216433,
+        16508204
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83
+    },
+    {
+      "initial": 16508204,
+      "outputs": [
+        180547503,
+        167496318
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83
+    },
+    {
+      "initial": 167496318,
+      "outputs": [
+        122146949,
+        21864056
+      ],
+      "return": [
+        209,
+        76
+      ],
+      "steps": 83
+    }
+  ],
+  "next_frame_probe": {
+    "initial": 21864056,
+    "outputs": [
+      104385235,
+      97919802
+    ],
+    "return": [
+      209,
+      76
+    ]
+  },
+  "unresolved": [
+    "actual runtime initialization and call results",
+    "later full-width-word producer and Pg=1496 caller overlay",
+    "Pg16 byte recurrence and complete 265-byte construction"
+  ]
+}

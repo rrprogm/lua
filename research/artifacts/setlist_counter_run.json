@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "scope": "Exact PC-506 singleton-run evidence only; not proof of the up3 target, self-recursion, or byte-for-byte parity",
+  "source": "artifacts/keygen_setlist_source2_62423.txt",
+  "source_sha256": "f5b6169f560d20bc737db705fd86c4c92fefe4add28b768412cba6e112263b96",
+  "run": {
+    "event_count": 19998,
+    "first_seq": 1654,
+    "last_seq": 601565,
+    "first_value": 1,
+    "last_value": 19998,
+    "values_are_exact_1_through_19998": true,
+    "values_sha256": "53e4a4fa87eb847f3ecdc95da4c21d50982222be682e32d6708e45b65ac8b8d7",
+    "seq_delta_counts": {
+      "30": 19996,
+      "31": 1
+    }
+  },
+  "following_event": {
+    "seq": 1554109,
+    "key": 1,
+    "value": 21864056,
+    "count": 2,
+    "next_key": 2,
+    "next_value": 4,
+    "next_count": 2,
+    "seq_gap_from_counter_run": 952544
+  },
+  "raw5_correlation": {
+    "terminal_comparisons": [
+      19997,
+      19998
+    ],
+    "increment_operation": "r5 = r15 + 1",
+    "call_operation": "call r3(r5); result is stored in a temporary",
+    "interpretation": "The singleton domain matches the preserved raw-5 terminal comparisons and is consistent with an indexed continuation. It does not identify up3 or prove self-recursion."
+  },
+  "raw18_sequence_probe": {
+    "scope": "Negative probe only; the verified raw-18 hash was not a producer of the recovered words for these encodings",
+    "results": [
+      {
+        "encoding": "u32le",
+        "bytes": 79992,
+        "output": 3396369003,
+        "target_match": false
+      },
+      {
+        "encoding": "u32be",
+        "bytes": 79992,
+        "output": 2606612217,
+        "target_match": false
+      },
+      {
+        "encoding": "u16le",
+        "bytes": 39996,
+        "output": 3983028091,
+        "target_match": false
+      },
+      {
+        "encoding": "u16be",
+        "bytes": 39996,
+        "output": 2212378881,
+        "target_match": false
+      },
+      {
+        "encoding": "byte_mod256",
+        "bytes": 19998,
+        "output": 2477789245,
+        "target_match": false
+      },
+      {
+        "encoding": "decimal_comma",
+        "bytes": 108881,
+        "output": 2951757921,
+        "target_match": false
+      },
+      {
+        "encoding": "decimal_newline",
+        "bytes": 108881,
+        "output": 1614026003,
+        "target_match": false
+      },
+      {
+        "encoding": "decimal_concat",
+        "bytes": 88884,
+        "output": 1513170197,
+        "target_match": false
+      }
+    ]
+  }
+}
