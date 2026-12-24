@@ -5,6 +5,16 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Latest developments
 
+- `scripts/analyze_exact_buffers.py`, `artifacts/exact_buffer_containers.json`,
+  and `verify_exact_buffers.py` preserve the exact-buffer/container result:
+  all 281 mapped marker records match preserved buffers by SHA-256, and the
+  independent 2,087-byte record is buffer 622, for 282 marker buffers total.
+  Every record has an in-bounds `u32le` count region and exactly one tail
+  candidate satisfying the preserved `0x84`/six-symbol rule; every intermediate
+  region is four-byte aligned. Rank normalization gives the canonical header
+  and tail signature in all 282 records, but the mapping is constructed from
+  the tested positions and does not decode the body or prove prototype fields.
+  The verifier passes 2,845 checks; PR #5 is unchanged.
 - Earlier PR #3 commit `26ba904` adds selected raw research evidence in addition
   to the compact artifacts. New material includes source-frame dumps, targeted
   construction and register captures, resize/prefix traces, SETLIST output,
@@ -167,8 +177,9 @@ It is newer than that document; where the two conflict, this supplement wins.
   `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
   and 19,099 remain unclassified. This is a string-pool/map result, not a
   complete archive decoder or original `K`/`y` recovery.
-- Current portable verification results are `OK 5780 checks` from
-  `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
+- Current portable verification results are `OK 2845 checks` from
+  `verify_exact_buffers.py`, `OK 5783 checks` from `verify_research.py`,
+  `OK 83 key-generation checks` from `verify_keygen.py`,
   `OK 48 guest-mode checks` from `verify_guest_modes.py`,
   `OK 35 PC-506 caller checks` from `verify_pc506_caller.py`,
   `OK 36 upvalue-map checks` from `verify_upvalue_map.py`,
@@ -197,12 +208,13 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all eleven portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all twelve portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_recursive_counter.py`, `scripts/audit_guest_modes.py`,
    `scripts/analyze_pc506_caller.py`, `scripts/analyze_pc1780_handoff.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
-   `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
+   `scripts/analyze_archive_records.py`, `scripts/analyze_exact_buffers.py`,
+   `scripts/recover_nonwrite_entries.py`,
    `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
    `scripts/replay_serializer.py`, and `scripts/replay_raw29.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
@@ -223,12 +235,14 @@ It is newer than that document; where the two conflict, this supplement wins.
    do not combine the `19997` constants with PC-1780 arrays or treat the model as
    proof of self-recursion. The audit's terminal pairs remain exploratory until
    the helper values are recovered.
-4. Analyze `artifacts/archive_record_map.json`, the 281 marker records,
+4. Analyze `artifacts/exact_buffer_containers.json` together with
+   `artifacts/archive_record_map.json`, the 282 marker buffers,
    `artifacts/contiguous_archive_chains.json`, and
    `artifacts/expanded_string_recovery.json` to determine whether their
-   permutations and prefixes describe prototype serialization. Classify the
-   remaining 19,099 bytes without treating first occurrence as proven field
-   order or using ambiguous candidates as plaintext ground truth.
+   permutations, count regions, and prefixes describe prototype serialization.
+   Classify the remaining 19,099 bytes without treating the constructed
+   normalization as proven field order or using ambiguous candidates as
+   plaintext ground truth.
 5. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.

@@ -500,6 +500,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc1780_handoff.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_raw29.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_exact_buffers.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
@@ -515,6 +516,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_exact_buffers.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_expanded_strings.py
@@ -537,8 +539,10 @@ SETLIST/table corroboration without claiming recovery of runtime table contents.
 The PC-1780 verifier checks the nested-box write, operand conventions, live
 `Pg=144` entries, and mode-209 caller opcode without claiming runtime table
 identity or parity. The raw-29 verifier checks the reduced transform mapping and
-all preserved replay groups without claiming original parameter recovery. Successful
-runs start with `OK` and report the number of checks.
+all preserved replay groups without claiming original parameter recovery. The
+exact-buffer verifier checks all 282 container rows and their diagnostic
+normalization without claiming a record-body decoder. Successful runs start
+with `OK` and report the number of checks.
 
 The source project's existing tests were run in PR #1 with:
 
@@ -556,6 +560,34 @@ If a future exact-reproduction attempt produces a candidate reference file, the
 required final check is a byte comparison against the original
 `speed_obfuscated.lua` in an isolated environment, in addition to the hash above.
 Do not execute the sample outside the sandbox/deobfuscator environment.
+
+## Exact marker-buffer container evidence
+
+`artifacts/exact_buffer_containers.json` preserves an offline exact-match and
+container analysis of the packed final buffers. All 281 unambiguous marker
+records in `archive_record_map.json` match a preserved buffer by SHA-256; the
+independent 2,087-byte `recovered_2087.bin` is exactly buffer 622, giving 282
+marker-bearing buffers in total.
+
+For every one of those 282 buffers:
+
+```text
+bytes 0..10:    00 <seven distinct symbols in 17..32> 81 0a 29
+bytes 11..14:   little-endian u32 count N
+word region:    15 + 4*N bytes, in bounds
+tail:           exactly one candidate after the word region satisfying
+                buffer[p] == 0x84 and six symbols in 17..32 at p+3..p+8
+intermediate:   p - (15 + 4*N), divisible by four in every record
+```
+
+A diagnostic rank normalization maps the observed header/tail symbols to
+canonical ranks and produces header `0001020304050607810a29` and tail
+signature `84????08090a0b0c0d` for all 282 records. The mapping is constructed
+from the positions being tested; it is not independent proof of a substitution
+cipher, stock Luau instructions, prototype fields, or a complete archive
+decoder. The record body and original encoder parameters remain unresolved.
+Reproduce with `scripts/analyze_exact_buffers.py` and check with
+`verify_exact_buffers.py` (2,845 checks).
 
 ## Prioritized remaining work
 

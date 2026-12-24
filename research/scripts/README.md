@@ -73,6 +73,13 @@ permutations for records with plaintext marker `81 0a 29` at bytes `8..10`.
 It also checks the exact `0x3f`/`0xb8` partition and the aligned first-`0x84`
 boundaries, including the independent 193-group `ur` reference. It does not
 claim a complete archive decoder, stock instruction layout, or prototype layout.
+`analyze_exact_buffers.py` verifies the 282 marker-bearing preserved buffers,
+including the 281 archive-map SHA-256 matches and independent buffer 622. It
+checks the count-prefixed word region, unique tail candidate, four-byte
+intermediate alignment, and diagnostic rank normalization. It does not decode
+record bodies or establish prototype semantics; `verify_exact_buffers.py`
+regenerates and checks the complete report.
+
 `recover_nonwrite_entries.py` finds unique canonical header chains in the
 remaining gaps and applies the reduced `(c0, K XOR y)` transform solver to
 preserved buffers, reference literals, and binary-record invariants. It recovers
@@ -96,6 +103,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_exact_buffers.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
@@ -110,6 +118,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_exact_buffers.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_nonwrite_entries.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_contiguous_chains.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/recover_expanded_strings.py

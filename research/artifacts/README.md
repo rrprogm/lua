@@ -101,6 +101,13 @@ The newer stage-3 key-generation work is preserved in compact form:
   live arrays against `keygen_source_arrays.json`. It does not recover the
   runtime values at index `1496`. See `../scripts/extract_upvalue_map.py` and
   `../verify_upvalue_map.py`.
+- `exact_buffer_containers.json` — 282 exact marker-buffer rows with SHA-256
+  matches, count/word-region bounds, unique tail offsets, intermediate lengths,
+  and diagnostic rank normalization. It includes 281 archive-map matches plus
+  independent buffer 622 (`recovered_2087.bin`). The normalization is constructed
+  from the tested positions and does not decode the record body or prove
+  prototype semantics. Reproduce with `../scripts/analyze_exact_buffers.py` and
+  check with `../verify_exact_buffers.py`.
 - `raw29_replay.json` — exact raw-29 reduced-transform replay for the known
   2,087-byte record, 389 unambiguous archive records, and 2,076 additional
   preserved solution replays. It verifies `t=K XOR y` and

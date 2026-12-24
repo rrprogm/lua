@@ -25,6 +25,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc1780_handoff.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_raw29.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_exact_buffers.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
@@ -49,6 +50,11 @@ recover runtime table identities or the original value producer.
 `verify_raw29.py` checks the raw-29 reduced buffer-transform mapping and all
 2,467 preserved solution replays, including the independent 2,087-byte record.
 It does not recover original K/y pairs or the parameter generator.
+
+`verify_exact_buffers.py` regenerates and checks 282 exact marker-buffer
+container rows, including 281 archive-map matches and the independent buffer
+622 reference. It verifies the count region, unique tail rule, alignment, and
+diagnostic normalization without claiming to decode the record body.
 
 The verifiers and replay need only Python 3 and the files in this directory. The first
 checks the outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all
@@ -79,6 +85,8 @@ executes the reference sample or any probe.
   archive-chain map and coverage accounting.
 - `verify_expanded_strings.py` — portable verification of the expanded
   corroborated string map and preserved binary record.
+- `verify_exact_buffers.py` — portable exact-buffer and marker-container
+  invariant verification; it does not decode record bodies.
 - `REJECTED_APPROACHES.md` — failed experiments and superseded interpretations.
 - `scripts/active/` — analysis and probe scripts from the investigation.
 - `scripts/rejected/` — superseded scripts; do not treat their conclusions as
