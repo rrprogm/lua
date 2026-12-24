@@ -110,3 +110,22 @@ mean the underlying observation was useless.
   `Expected identifier when parsing expression, got 'return'` because a bare
   `return` was inserted before existing statements and because of invalid
   `... == "R"` syntax. Those patch mistakes were fixed; do not repeat them.
+
+## Latest key-generation capture limitations
+
+- Broad prefix-signature captures selected unrelated tables because
+  `key=1,value=120` was not specific enough. Candidate-based traces also matched
+  false positives such as 136-slot register tables.
+- Filtering construction traces only by 512-slot tables missed early writes:
+  the key table grows through 64, 128, 256, and 512 slots. The successful
+  approach was resize tracing followed by unique target-table selection.
+- Narrow SETLIST, `table.pack`, `table.clone`/`table.move`, and candidate
+  `lua_rawseti` traces did not recover the prefix. They were filtered attempts,
+  not proof that every possible C bulk path is excluded; do not repeat the same
+  filters unchanged.
+- Raw scratch captures and the modified Luau runtime are not included in this
+  research PR. A future session must not assume `/tmp/luraph-work` exists. Use
+  the compact JSON/binary artifacts and `verify_keygen.py` for offline work.
+- The targeted call-stack capture for the PC `506` value `3338305603` was
+  interrupted. Its producer remains unresolved; no call-stack result is
+  available in this bundle.

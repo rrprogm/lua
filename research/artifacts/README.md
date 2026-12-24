@@ -40,6 +40,33 @@ contents.
   71.
 - `recovered_2087.bin` — recovered plaintext for that `ur` operation.
 
+## Key-generation evidence
+
+The newer stage-3 key-generation work is preserved in compact form:
+
+- `keygen_265_key_verified.bin` — exact 265-byte recovered table.
+- `keygen_265_key_verified.txt` — the same table as hexadecimal.
+- `keygen_265_final_s.bin` — final S-box after the verified 265-round KSA.
+- `stage2_key.txt` — exact 44-byte stage-2 key recovered for the preserved Speed
+  sample.
+- `keygen_source_arrays.json` — live one-based `o`, `L`, `K`, and `q` arrays,
+  each with 257 entries, captured at the PC `1780` source-frame read. Runtime
+  pointers and raw trace rows are intentionally excluded.
+- `keygen_construction_summary.json` — construction runs, writer register
+  roles, serialization runs, recurrence examples, and unresolved-path notes.
+
+The table SHA-256 is
+`bba3b9a7ada315bd6bf50e79d0d9835450a766d7cdcae8eed8764e37a8de4691`.
+The final S-box SHA-256 is
+`284476d6a93ad247c1757c9be5395255c42e08c2453d660710ff0396a530ef3c`.
+The stage-2 key SHA-256 is
+`18bd077df1b9ffb8114805bb1698a1936636d632e89726c0ee626f23f5874567`.
+
+These files support offline replay and verification. They are not a general
+encoder key: do not hardcode the table or runtime pointers. The raw dynamic
+captures and modified scratch Luau runtime are not included in this research
+bundle.
+
 ## Block solutions and reports
 
 - `block_solutions_general.json` — 1,218 candidate solutions covering 391
@@ -47,8 +74,10 @@ contents.
   representations are intentionally preserved.
 - `block_recovery_summary.json` — solutions grouped by source offset and length,
   with header candidates and XOR constants.
-- `unmatched_blocks_general.json` — the one remaining unmatched run: offset
-  189, length 86, with seven same-length candidate buffers.
+- `unmatched_blocks_general.json` — the initial solver's unmatched run at offset
+  189, length 86, with seven same-length candidate buffers. This run was
+  resolved later as documented in `../HANDOFF.md`; the JSON is retained as
+  initial-solver provenance, not as the current gap list.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian

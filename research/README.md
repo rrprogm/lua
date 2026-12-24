@@ -5,25 +5,35 @@ Luraph FiveM obfuscator investigation. It is **not** a claim of complete Luraph
 v15.2 compatibility, byte-for-byte parity, or a finished obfuscator.
 
 Start with [HANDOFF.md](HANDOFF.md) for the recovered formats, current state,
-and prioritized next steps. [REJECTED_APPROACHES.md](REJECTED_APPROACHES.md)
-records approaches that were tried and why they were abandoned.
+and prioritized next steps. For the next session, use
+[NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md); it is self-contained and uses
+repository-relative artifacts rather than requiring `/tmp/luraph-work`.
+[REJECTED_APPROACHES.md](REJECTED_APPROACHES.md) records approaches that were
+tried and why they were abandoned.
 
 ## Verify the preserved evidence
 
 From the repository root:
 
 ```bash
-python3 research/verify_research.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 ```
 
-The verifier needs only Python 3 and the files in this directory. It checks the
-outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all packed
-buffer hashes, and every recovered large-buffer block solution. It does not
-execute the reference sample or any probe.
+Both verifiers need only Python 3 and the files in this directory. The first
+checks the outer decoder, RC4 stream, both XOR stages, the `ur` recurrence, all
+packed buffer hashes, and every recovered large-buffer block solution. The
+second checks the recovered 265-byte table, final S-box, stage-2 key, live
+key-generation arrays, recurrence examples, and serialization coverage. Neither
+executes the reference sample or any probe.
 
 ## Contents
 
 - `HANDOFF.md` — goals, exact findings, repository state, and next steps.
+- `NEXT_VERSION_PROMPT.md` — copy/paste prompt for a session without scratch
+  paths; includes the current checklist and immediate offline actions.
+- `verify_keygen.py` — portable verification of the compact key-generation
+  evidence.
 - `REJECTED_APPROACHES.md` — failed experiments and superseded interpretations.
 - `scripts/active/` — analysis and probe scripts from the investigation.
 - `scripts/rejected/` — superseded scripts; do not treat their conclusions as

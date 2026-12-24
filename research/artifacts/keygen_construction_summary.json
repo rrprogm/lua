@@ -1,0 +1,290 @@
+{
+  "byte_writer": {
+    "observed_operations": [
+      "PC 4409: read X[15]",
+      "PC 4412: MOD",
+      "PC 4413: write X[5]",
+      "PC 4047: read X[5]"
+    ],
+    "status": "unresolved",
+    "warning": "Do not assume X[15] % 256 without recovering the modulus and initialization."
+  },
+  "cleanup": [
+    {
+      "index": 265,
+      "pc": 7651,
+      "value": 197
+    },
+    {
+      "index": 265,
+      "pc": 7651,
+      "value": 0
+    },
+    {
+      "first": 1,
+      "last": 264,
+      "pc": 7651,
+      "value": 0
+    }
+  ],
+  "construction_runs": [
+    {
+      "first": 1,
+      "last": 3,
+      "pc": 3245
+    },
+    {
+      "first": 4,
+      "last": 4,
+      "pc": 3244
+    },
+    {
+      "first": 5,
+      "last": 5,
+      "pc": 4049
+    },
+    {
+      "first": 6,
+      "last": 8,
+      "pc": 4048
+    },
+    {
+      "first": 9,
+      "last": 9,
+      "pc": 4049
+    },
+    {
+      "first": 10,
+      "last": 16,
+      "pc": 4048
+    },
+    {
+      "first": 17,
+      "last": 17,
+      "pc": 4049
+    },
+    {
+      "first": 18,
+      "last": 32,
+      "pc": 4048
+    },
+    {
+      "first": 33,
+      "last": 33,
+      "pc": 4049
+    },
+    {
+      "first": 34,
+      "last": 64,
+      "pc": 4048
+    },
+    {
+      "first": 65,
+      "last": 65,
+      "pc": 4049
+    },
+    {
+      "first": 66,
+      "last": 81,
+      "pc": 4048
+    },
+    {
+      "first": 82,
+      "last": 128,
+      "pc": 3244
+    },
+    {
+      "first": 129,
+      "last": 129,
+      "pc": 3245
+    },
+    {
+      "first": 130,
+      "last": 149,
+      "pc": 3244
+    },
+    {
+      "first": 150,
+      "last": 174,
+      "pc": 4048
+    },
+    {
+      "first": 175,
+      "last": 222,
+      "pc": 3244
+    },
+    {
+      "first": 223,
+      "last": 228,
+      "pc": 4048
+    },
+    {
+      "first": 229,
+      "last": 256,
+      "pc": 3244
+    },
+    {
+      "first": 257,
+      "last": 257,
+      "pc": 3245,
+      "value": 183
+    },
+    {
+      "first": 258,
+      "last": 264,
+      "pc": 3244
+    }
+  ],
+  "description": "Compact verified summary of the same-run key-generation capture; raw traces and runtime pointers are intentionally excluded.",
+  "key_table": {
+    "allocated_slots": 512,
+    "file": "keygen_265_key_verified.bin",
+    "index_base": 1,
+    "index_last": 265,
+    "length": 265,
+    "sha256": "bba3b9a7ada315bd6bf50e79d0d9835450a766d7cdcae8eed8764e37a8de4691"
+  },
+  "later_word_path": {
+    "bytecode": [
+      "PC 503: NEWTABLE",
+      "PC 505: GETVARARGS",
+      "PC 506: SETLIST"
+    ],
+    "example": {
+      "bytes_hex": "4380fac6",
+      "table_first": 82,
+      "table_last": 85,
+      "varargs": [
+        3338305603,
+        4
+      ],
+      "word": 3338305603
+    },
+    "pc": 506,
+    "status": "producer unresolved; the targeted call-stack capture was interrupted"
+  },
+  "schema": 1,
+  "serialization": {
+    "byte_runs": [
+      {
+        "bytes": 77,
+        "first": 5,
+        "last": 81
+      },
+      {
+        "bytes": 25,
+        "first": 150,
+        "last": 174
+      },
+      {
+        "bytes": 6,
+        "first": 223,
+        "last": 228
+      }
+    ],
+    "byte_writer": "Pg16",
+    "final_byte": {
+      "index": 265,
+      "value": 197
+    },
+    "word_endianness": "little",
+    "word_runs": [
+      {
+        "first": 1,
+        "last": 4,
+        "words": 1
+      },
+      {
+        "first": 82,
+        "last": 129,
+        "words": 12
+      },
+      {
+        "first": 130,
+        "last": 149,
+        "words": 5
+      },
+      {
+        "first": 175,
+        "last": 222,
+        "words": 12
+      },
+      {
+        "first": 229,
+        "last": 264,
+        "words": 9
+      }
+    ],
+    "word_writer": "Pg23"
+  },
+  "word_recurrence": {
+    "examples": [
+      {
+        "K": 35571,
+        "L": 35565291,
+        "pg_add": 135,
+        "pg_mod": 136,
+        "pg_mul": 134,
+        "previous_word": 167496318,
+        "product": 5958011527578,
+        "q": 268435456,
+        "result": 122146949,
+        "sum": 5958047092869
+      },
+      {
+        "K": 854327,
+        "L": 63579365,
+        "pg_add": 142,
+        "pg_mod": 143,
+        "pg_mul": 141,
+        "previous_word": 122146949,
+        "product": 104353436498323,
+        "q": 268435456,
+        "result": 21864056,
+        "sum": 104353500077688
+      }
+    ],
+    "formula": "result = (K[pg_mul] * previous_word + L[pg_add]) % q[pg_mod]",
+    "frame_chain": [
+      {
+        "frame_suffix": "9040",
+        "outputs": [
+          112216433,
+          16508204
+        ]
+      },
+      {
+        "frame_suffix": "90a0",
+        "initial": 16508204,
+        "outputs": [
+          180547503,
+          167496318
+        ]
+      },
+      {
+        "frame_suffix": "9100",
+        "initial": 167496318,
+        "outputs": [
+          122146949,
+          21864056
+        ]
+      }
+    ],
+    "modulus_for_verified_word_steps": 268435456,
+    "scope_warning": "Verified for the initial word-generation segment only; do not apply to the complete table."
+  },
+  "writer_registers": {
+    "Pg16": {
+      "X2": "destination table",
+      "X4": "destination index",
+      "X5_X15": "emitted byte"
+    },
+    "Pg23": {
+      "X10": "byte counter",
+      "X14": 20,
+      "X3": "emitted byte",
+      "X4_X5": "destination index",
+      "X9": "remaining shifted word"
+    }
+  }
+}
