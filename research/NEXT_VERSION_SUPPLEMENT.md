@@ -44,6 +44,14 @@ It is newer than that document; where the two conflict, this supplement wins.
   handoff to `(209,76)` is also confirmed. Terminal full-VM propagation remains
   exploratory only: raw-5's `up3` and other helper values are not modeled, so
   the quoted terminal pairs are not runtime ground truth or a parity claim.
+- `scripts/analyze_pc506_caller.py`, `artifacts/keygen_pc506_caller.json`, and
+  `verify_pc506_caller.py` preserve the static caller dataflow for the captured
+  `(3338305603, 4)` pair. PC `7880..7888` computes `fn=R11[up7[1496]]`,
+  `arg1=R11[up8[1496]]`, and `arg2=up31[1496]`, then calls `R18(R19,R20)`.
+  The SETLIST events and recovered table entries `82..85` independently match
+  the pair. The PC-coordinate saved-PC reading is supported by adjacent
+  instructions but is not assumed universal; runtime upvalue/table contents and
+  the original generator remain unresolved.
 - `scripts/replay_raw18.py` and `artifacts/raw18_replay.json` preserve four
   exact raw-18 CFG replays. The simplified formula is FNV-1a-style multiplication
   by `16777619` modulo `2^32`, with initial value `2166136261` and final XOR
@@ -122,9 +130,10 @@ It is newer than that document; where the two conflict, this supplement wins.
   `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
   and 19,099 remain unclassified. This is a string-pool/map result, not a
   complete archive decoder or original `K`/`y` recovery.
-- Current portable verification results are `OK 5765 checks` from
+- Current portable verification results are `OK 5768 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
   `OK 48 guest-mode checks` from `verify_guest_modes.py`,
+  `OK 34 PC-506 caller checks` from `verify_pc506_caller.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
   `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
@@ -146,18 +155,21 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all six portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all seven portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
-   `scripts/audit_guest_modes.py`, `scripts/replay_raw18.py`,
-   `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
+   `scripts/audit_guest_modes.py`, `scripts/analyze_pc506_caller.py`,
+   `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
    `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
    `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
    and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
-   producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
-   writer-specific replay to follow all word candidates, but do not assume the
-   `(4, 4)` candidate is a table word or that serialization proves the producer.
+   producer of `(3338305603, 4)`. Use the static caller dataflow in
+   `artifacts/keygen_pc506_caller.json`, the SETLIST stream, and the verified
+   raw-9 writer-specific replay to follow all word candidates, but do not assume
+   the `(4, 4)` candidate is a table word or that serialization proves the
+   producer. Recover the runtime `up7`, `up8`, `up31`, and `R11` contents at
+   index `1496`; do not treat the static call-site expression as their values.
 3. Trace the raw-5 `up3(vararg + 1)` continuation and the `19997`/`19998`
    terminal paths using `generator_index_evidence.json`,
    `artifacts/setlist_counter_run.json`, and the standalone block audit in

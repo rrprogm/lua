@@ -120,6 +120,11 @@ mean the underlying observation was useless.
   unmodeled. The standalone mode-52/mode-209 block replays are valid only for
   their explicitly supplied inputs; they do not validate the terminal caller,
   the PC-506 producer, or byte-for-byte parity.
+- Do not treat the PC-coordinate saved-PC reading as a universal mapping or
+  infer the contents of `up7`, `up8`, `up31`, and `R11` from the captured pair.
+  `artifacts/keygen_pc506_caller.json` verifies the static call-site dataflow
+  and SETLIST corroboration only; the runtime table initialization and original
+  value generator remain open.
 
 ## Obfuscator implementations that were reverted
 

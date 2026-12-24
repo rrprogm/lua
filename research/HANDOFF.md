@@ -422,6 +422,19 @@ terminal pairs are retained as exploratory probes, not runtime ground truth,
 because raw-5's `up3` and other helper call values remain unknown. See
 `artifacts/keygen_guest_mode_audit.json` and `verify_guest_modes.py`.
 
+`scripts/analyze_pc506_caller.py` now decodes the static caller for the captured
+`(3338305603, 4)` pair. Under the PC-coordinate reading supported by the adjacent
+instructions, frame 0 is immediately after the PC `506` SETLIST and frame 1 is
+immediately after the PC `7888` CALLFB. The caller at PC `7880..7888` uses
+`R13=1496` to compute `fn=R11[up7[1496]]`, `arg1=R11[up8[1496]]`, and
+`arg2=up31[1496]`, then calls `R18(R19,R20)`. The captured values make the
+arguments `3338305603` and `4`; the SETLIST events at sequences `1558064` and
+`1558066` and recovered table entries `82..85` independently match them. This
+identifies the call-site dataflow, not the runtime contents or original generator
+of `up7`, `up8`, `up31`, and `R11`. The saved-PC coordinate interpretation is not
+assumed to be universal, and frame 2 is excluded because it has a different
+proto. See `artifacts/keygen_pc506_caller.json` and `verify_pc506_caller.py`.
+
 `scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
 add a separate exact extraction from the preserved PC-506 trace: 19,998
 singleton events contain every integer from `1` through `19998` in order
@@ -448,12 +461,14 @@ From the repository root, with no Luau installation required:
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc506_caller.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
@@ -475,7 +490,9 @@ verifiers check all recovered header chains, plaintext transforms, reference
 or buffer corroboration, ambiguity exclusion, interval non-overlap, and
 coverage accounting. The guest-mode verifier regenerates the mode audit
 byte-for-byte and checks the rewrite, standalone affine formulas, and raw CFG
-paths. Successful runs start with `OK` and report the number of checks.
+paths. The PC-506 caller verifier checks the static `1496` dataflow and its
+SETLIST/table corroboration without claiming recovery of runtime table contents.
+Successful runs start with `OK` and report the number of checks.
 
 The source project's existing tests were run in PR #1 with:
 
@@ -497,10 +514,12 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 ## Prioritized remaining work
 
 1. Identify the producer of the PC-506 input values and decode the PC
-   `1780`/`1781` handoff. Resolve raw-5's `up3` and other helper call values
-   before promoting the exploratory terminal paths. The raw-9 serializer replay
-   now covers entries `1..264`, but it does not generate those input values or
-   entry `265`.
+   `1780`/`1781` handoff. The static PC `7888` caller dataflow is preserved in
+   `artifacts/keygen_pc506_caller.json`; recover the runtime `up7`, `up8`,
+   `up31`, and `R11` contents at index `1496`, and resolve raw-5's `up3` and
+   other helper call values before promoting exploratory terminal paths. The
+   raw-9 serializer replay now covers entries `1..264`, but it does not generate
+   those input values or entry `265`.
 2. Identify the upstream `Pg16` byte producer and run initialization, then
    generalize the verified RC4/KSA/PRGA
    results to Blox and additional preserved samples.

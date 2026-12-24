@@ -72,6 +72,14 @@ The newer stage-3 key-generation work is preserved in compact form:
   formula byte-for-byte. Terminal caller propagation remains exploratory because
   the raw-5 `up3` and other helper values are unresolved. See
   `../scripts/audit_guest_modes.py` and `../verify_guest_modes.py`.
+- `keygen_pc506_caller.json` — static caller dataflow for the captured
+  `(3338305603, 4)` pair. It maps the PC-coordinate saved-PC evidence to the
+  `506` SETLIST neighborhood and decodes PC `7880..7888` as
+  `fn=R11[up7[1496]]`, `arg1=R11[up8[1496]]`, and `arg2=up31[1496]`, followed by
+  `R18(R19,R20)` at PC `7888`. The SETLIST events and recovered table word are
+  independently corroborated. Runtime upvalue/table contents and a universal
+  saved-PC mapping remain unresolved. See
+  `../scripts/analyze_pc506_caller.py` and `../verify_pc506_caller.py`.
 - `raw18_replay.json` — four raw-18 CFG replays and the independently checked
   simplified formula `h=2166136261`, then `h=((h XOR b)*16777619) mod 2^32`
   per input byte, with final `h XOR 1902236191`. It is a separate hash lead,
