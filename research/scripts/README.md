@@ -45,7 +45,11 @@ preserved annotations and call-stack registers, including the `R13=1496`
 lookups and the `R18(R19,R20)` call at PC `7888`. `verify_pc506_caller.py`
 regenerates its artifact byte-for-byte and checks the SETLIST/table corroboration;
 it does not recover the runtime upvalue/table contents or prove a universal
-saved-PC mapping. `extract_upvalue_map.py` and `verify_upvalue_map.py` extract and
+saved-PC mapping. `analyze_pc1780_handoff.py` extracts the pointer-free PC `1772..1783`
+nested-box handoff and mode-209 opcode-22 caller from the preserved annotations,
+source frame, live arrays, and call stack. Its verifier checks the exact
+`f[5][129]=21864056` write and operand-order cross-check without recovering
+runtime table identities. `extract_upvalue_map.py` and `verify_upvalue_map.py` extract and
 check the pointer-free names of all 32 upvalue slots and the local register slots,
 including `U7=L`, `U8=K`, `U31=O`, and `R11=X`; they do not infer values at index
 `1496`. `extract_setlist_stream.py` recreates the pointer-free PC-506 stream report and
@@ -98,6 +102,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc506_caller.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc1780_handoff.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py

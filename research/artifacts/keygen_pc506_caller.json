@@ -207,7 +207,7 @@
     "contents and initialization of U7, U8, U31, and R11 at index 1496",
     "the original generator of the table entries supplying 3338305603 and 4",
     "whether the PC-coordinate saved-PC interpretation holds for every frame",
-    "complete PC-1780/1781 handoff and 265-byte construction"
+    "complete 265-byte construction and runtime producer identities"
   ],
   "upvalue_naming": "U7, U8, and U31 denote annotated proto upvalue slots 7, 8, and 31; they are not raw-CFG symbolic upN box aliases."
 }

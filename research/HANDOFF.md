@@ -450,6 +450,17 @@ is not assumed to be universal, and frame 2 is excluded because it has a
 different proto. See `artifacts/keygen_pc506_caller.json` and
 `verify_pc506_caller.py`.
 
+`scripts/analyze_pc1780_handoff.py` and `artifacts/keygen_pc1780_handoff.json`
+add the static PC `1772..1783` nested-box handoff. The preserved operand convention
+is `SETTABLE A B C: R[B][R[C]] = R[A]` and `GETTABLEN A B C: R[A] = R[B][C+1]`;
+PC `1769..1770` independently corroborates it against the mode-114 `y=1` source.
+At `Pg=144`, the live arrays and frame decode to `f=U10[2]`, `f[4]=129`, and
+`f[5][129]=X[3]=21864056`, while `X[5]=122146949` remains the first result. The
+same artifact fixes the mode-209 caller as opcode `22`,
+`X[L[1496]](X[K[1496]],O[1496])`, with captured arguments `(3338305603,4)`.
+Runtime table identities, the `Pg=1496` overlay contents, and the original value
+producer remain unresolved. See `verify_pc1780_handoff.py`.
+
 `scripts/analyze_setlist_counter.py` and `artifacts/setlist_counter_run.json`
 add a separate exact extraction from the preserved PC-506 trace: 19,998
 singleton events contain every integer from `1` through `19998` in order
@@ -477,6 +488,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc506_caller.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_pc1780_handoff.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_upvalue_map.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_recursive_counter.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_nonwrite.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_contiguous.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/verify_expanded_strings.py
@@ -484,6 +498,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_frame_chain.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/audit_guest_modes.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc506_caller.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_pc1780_handoff.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
@@ -507,7 +522,9 @@ coverage accounting. The guest-mode verifier regenerates the mode audit
 byte-for-byte and checks the rewrite, standalone affine formulas, and raw CFG
 paths. The PC-506 caller verifier checks the static `1496` dataflow and its
 SETLIST/table corroboration without claiming recovery of runtime table contents.
-Successful runs start with `OK` and report the number of checks.
+The PC-1780 verifier checks the nested-box write, operand conventions, live
+`Pg=144` entries, and mode-209 caller opcode without claiming runtime table
+identity or parity. Successful runs start with `OK` and report the number of checks.
 
 The source project's existing tests were run in PR #1 with:
 
@@ -528,10 +545,10 @@ Do not execute the sample outside the sandbox/deobfuscator environment.
 
 ## Prioritized remaining work
 
-1. Identify the producer of the PC-506 input values and decode the PC
-   `1780`/`1781` handoff. The static PC `7888` caller dataflow is preserved in
-   `artifacts/keygen_pc506_caller.json`; recover the runtime `U7`, `U8`,
-   `U31`, and `R11` contents at index `1496`, and resolve raw-5's `up3` and
+1. Identify the producer of the PC-506 input values and the runtime destination
+   of the verified PC `1780`/`1781` handoff. The static PC `7888` caller dataflow
+   is preserved in `artifacts/keygen_pc506_caller.json`; recover the runtime `U7`,
+   `U8`, `U31`, and `R11` contents at index `1496`, and resolve raw-5's `up3` and
    other helper call values before promoting exploratory terminal paths. The
    raw-9 serializer replay now covers entries `1..264`, but it does not generate
    those input values or entry `265`.

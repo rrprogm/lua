@@ -89,6 +89,12 @@ The newer stage-3 key-generation work is preserved in compact form:
   independently corroborated. Runtime upvalue/table contents and a universal
   saved-PC mapping remain unresolved. See
   `../scripts/analyze_pc506_caller.py` and `../verify_pc506_caller.py`.
+- `keygen_pc1780_handoff.json` — pointer-free static decode of the PC `1772..1783`
+  nested-box handoff and mode-209 opcode-22 caller. It verifies the `SETTABLE` and
+  `GETTABLEN` operand conventions, the live `Pg=144` entries, and the exact write
+  `f[5][129]=21864056`; runtime table identities, the `Pg=1496` overlay contents,
+  and the original producer remain unresolved. See
+  `../scripts/analyze_pc1780_handoff.py` and `../verify_pc1780_handoff.py`.
 - `keygen_upvalue_map.json` — pointer-free extraction of all 32 annotated
   upvalue names and local register names from the preserved source-frame dump.
   It confirms `U7=L`, `U8=K`, `U31=O`, and `R11=X`, and cross-checks the four

@@ -66,6 +66,18 @@ It is newer than that document; where the two conflict, this supplement wins.
   upvalue names and local register names from the source-frame dump. They confirm
   `U7=L`, `U8=K`, `U31=O`, and `R11=X`, and cross-check the live `o`, `L`, `K`,
   and `q` arrays. The runtime values at index `1496` are still not recovered.
+- `scripts/analyze_pc1780_handoff.py`,
+  `artifacts/keygen_pc1780_handoff.json`, and `verify_pc1780_handoff.py` preserve
+  the static PC `1772..1783` nested-box handoff and its independent operand-order
+  cross-check. The preserved `SETTABLE A B C` convention is
+  `R[B][R[C]] = R[A]`, and `GETTABLEN` uses key `C+1`; PC `1769..1770` independently
+  corroborates this against the mode-114 `y=1` source. At `Pg=144`, the live arrays
+  and frame decode to `f=U10[2]`, `f[4]=129`, and `f[5][129]=X[3]=21864056`, with
+  `X[5]=122146949` retained as the first result. The mode-209 caller is likewise
+  fixed as opcode `22`, `X[L[1496]](X[K[1496]],O[1496])`, with captured arguments
+  `(3338305603,4)`. Runtime table identities, the `Pg=1496` overlay contents, and
+  the original value producer remain unresolved; this is not a complete table
+  replay or a parity claim.
 - `scripts/replay_raw18.py` and `artifacts/raw18_replay.json` preserve four
   exact raw-18 CFG replays. The simplified formula is FNV-1a-style multiplication
   by `16777619` modulo `2^32`, with initial value `2166136261` and final XOR
@@ -144,14 +156,16 @@ It is newer than that document; where the two conflict, this supplement wins.
   `recovered_2087.bin`. Including existing intervals, 201,498 bytes are covered
   and 19,099 remain unclassified. This is a string-pool/map result, not a
   complete archive decoder or original `K`/`y` recovery.
-- Current portable verification results are `OK 5768 checks` from
+- Current portable verification results are `OK 5777 checks` from
   `verify_research.py`, `OK 83 key-generation checks` from `verify_keygen.py`,
   `OK 48 guest-mode checks` from `verify_guest_modes.py`,
   `OK 35 PC-506 caller checks` from `verify_pc506_caller.py`,
+  `OK 36 upvalue-map checks` from `verify_upvalue_map.py`,
+  `OK 32 recursive-counter checks` from `verify_recursive_counter.py`,
+  `OK 67 PC-1780 handoff checks` from `verify_pc1780_handoff.py`,
   `OK 1027 non-write recovery checks` from `verify_nonwrite.py`,
   `OK 11665 contiguous-chain checks` from `verify_contiguous.py`, and
-  `OK 9114 expanded-string checks` from `verify_expanded_strings.py`, and
-  `OK 32 recursive-counter checks` from `verify_recursive_counter.py`.
+  `OK 9114 expanded-string checks` from `verify_expanded_strings.py`.
 
 ## Environment and scope
 
@@ -163,17 +177,18 @@ It is newer than that document; where the two conflict, this supplement wins.
   are not included.
 - PR #3 remains documentation/artifact-only. Implementation changes belong on
   the implementation branch/PR #5. PR #2 remains untouched.
-- The PC `506` input-value producer and PC `1780`/`1781` handoff remain open.
-  The writer-specific replay covers entries `1..264`, but the input-value
-  producer/run initialization and final entry `265` remain open. Do not
-  claim byte-for-byte parity.
+- The PC `506` input-value producer remains open. The static PC `1780`/`1781`
+  nested-box handoff is decoded and verified, but its runtime table identity and
+  the `Pg=1496` caller overlay contents remain open. The writer-specific replay
+  covers entries `1..264`, but the input-value producer/run initialization and
+  final entry `265` remain open. Do not claim byte-for-byte parity.
 
 ## Updated next actions
 
-1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all eight portable
+1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run all ten portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
    `scripts/replay_recursive_counter.py`, `scripts/audit_guest_modes.py`,
-   `scripts/analyze_pc506_caller.py`,
+   `scripts/analyze_pc506_caller.py`, `scripts/analyze_pc1780_handoff.py`,
    `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, `scripts/analyze_setlist_counter.py`,
    `scripts/analyze_archive_records.py`, `scripts/recover_nonwrite_entries.py`,
    `scripts/recover_contiguous_chains.py`, `scripts/recover_expanded_strings.py`,
@@ -205,10 +220,11 @@ It is newer than that document; where the two conflict, this supplement wins.
 5. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
-6. Decode the PC `1780`/`1781` handoff and identify the caller supplying each
-   `Pg16` `vararg[1]` byte and each run's initial `up1`/`up2`. The final writer
-   operation is verified by `replay_pg16.py`; do not infer an upstream recurrence
-   from the modulus alone.
+6. Use the verified static PC `1780`/`1781` handoff in
+   `artifacts/keygen_pc1780_handoff.json` to identify the runtime nested destination,
+   then identify the caller supplying each `Pg16` `vararg[1]` byte and each run's
+   initial `up1`/`up2`. The final writer operation is verified by `replay_pg16.py`;
+   do not infer an upstream recurrence from the modulus alone.
 7. For the three unresolved short non-write blocks, retain ambiguous candidates
    rather than promoting them to ground truth. Use the recovered 47-entry map
    for further archive analysis; do not treat unverified header candidates as

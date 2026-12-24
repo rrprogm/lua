@@ -192,7 +192,7 @@ def main():
             "contents and initialization of U7, U8, U31, and R11 at index 1496",
             "the original generator of the table entries supplying 3338305603 and 4",
             "whether the PC-coordinate saved-PC interpretation holds for every frame",
-            "complete PC-1780/1781 handoff and 265-byte construction",
+            "complete 265-byte construction and runtime producer identities",
         ],
     }
     print(json.dumps(report, indent=2, sort_keys=True))

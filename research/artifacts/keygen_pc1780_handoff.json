@@ -1,0 +1,405 @@
+{
+  "annotated_sequence": [
+    {
+      "A": 18,
+      "B": 10,
+      "C": 0,
+      "aux": 0,
+      "idx": 1455,
+      "opcode": "LOP_GETUPVAL",
+      "pc": 1772,
+      "word": "000a1209"
+    },
+    {
+      "A": 20,
+      "B": 7,
+      "C": 0,
+      "aux": 0,
+      "idx": 1456,
+      "opcode": "LOP_GETUPVAL",
+      "pc": 1773,
+      "word": "00071409"
+    },
+    {
+      "A": 19,
+      "B": 20,
+      "C": 13,
+      "aux": 0,
+      "idx": 1457,
+      "opcode": "LOP_GETTABLE",
+      "pc": 1774,
+      "word": "0d14130d"
+    },
+    {
+      "A": 9,
+      "B": 18,
+      "C": 19,
+      "aux": 0,
+      "idx": 1458,
+      "opcode": "LOP_GETTABLE",
+      "pc": 1775,
+      "word": "1312090d"
+    },
+    {
+      "A": 18,
+      "B": 9,
+      "C": 4,
+      "aux": 0,
+      "idx": 1459,
+      "opcode": "LOP_GETTABLEN",
+      "pc": 1776,
+      "word": "04091211"
+    },
+    {
+      "A": 19,
+      "B": 9,
+      "C": 3,
+      "aux": 0,
+      "idx": 1460,
+      "opcode": "LOP_GETTABLEN",
+      "pc": 1777,
+      "word": "03091311"
+    },
+    {
+      "A": 22,
+      "B": 9,
+      "C": 0,
+      "aux": 0,
+      "idx": 1461,
+      "opcode": "LOP_GETUPVAL",
+      "pc": 1778,
+      "word": "00091609"
+    },
+    {
+      "A": 21,
+      "B": 22,
+      "C": 13,
+      "aux": 0,
+      "idx": 1462,
+      "opcode": "LOP_GETTABLE",
+      "pc": 1779,
+      "word": "0d16150d"
+    },
+    {
+      "A": 20,
+      "B": 11,
+      "C": 21,
+      "aux": 0,
+      "idx": 1463,
+      "opcode": "LOP_GETTABLE",
+      "pc": 1780,
+      "word": "150b140d"
+    },
+    {
+      "A": 20,
+      "B": 18,
+      "C": 19,
+      "aux": 0,
+      "idx": 1464,
+      "opcode": "LOP_SETTABLE",
+      "pc": 1781,
+      "word": "1312140e"
+    },
+    {
+      "A": 13,
+      "B": 13,
+      "C": 2,
+      "aux": 0,
+      "idx": 1465,
+      "opcode": "LOP_ADDK",
+      "pc": 1782,
+      "word": "020d0d27"
+    },
+    {
+      "A": 0,
+      "B": 101,
+      "C": 249,
+      "aux": 0,
+      "idx": 1466,
+      "opcode": "LOP_JUMPBACK",
+      "pc": 1783,
+      "word": "f9650018"
+    }
+  ],
+  "caller": {
+    "annotated_expression": "R11[U7[1496]](R11[U8[1496]], U31[1496])",
+    "callee_mode": 114,
+    "callee_opcode": 27,
+    "callee_pg": 1,
+    "callee_source_expression": "f,n={...},K[1]; k(f,1,L[1],n,X)",
+    "captured_arguments": [
+      3338305603,
+      4
+    ],
+    "mode": 209,
+    "opcode": 22,
+    "pg": 1496,
+    "runtime_overlay_values_recovered": false,
+    "source_expression": "X[L[1496]](X[K[1496]], O[1496])",
+    "steps": [
+      {
+        "A": 20,
+        "B": 7,
+        "C": 0,
+        "aux": 0,
+        "idx": 6471,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7880,
+        "word": "00071409"
+      },
+      {
+        "A": 19,
+        "B": 20,
+        "C": 13,
+        "aux": 0,
+        "idx": 6472,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7881,
+        "word": "0d14130d"
+      },
+      {
+        "A": 18,
+        "B": 11,
+        "C": 19,
+        "aux": 0,
+        "idx": 6473,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7882,
+        "word": "130b120d"
+      },
+      {
+        "A": 21,
+        "B": 8,
+        "C": 0,
+        "aux": 0,
+        "idx": 6474,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7883,
+        "word": "00081509"
+      },
+      {
+        "A": 20,
+        "B": 21,
+        "C": 13,
+        "aux": 0,
+        "idx": 6475,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7884,
+        "word": "0d15140d"
+      },
+      {
+        "A": 19,
+        "B": 11,
+        "C": 20,
+        "aux": 0,
+        "idx": 6476,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7885,
+        "word": "140b130d"
+      },
+      {
+        "A": 21,
+        "B": 31,
+        "C": 0,
+        "aux": 0,
+        "idx": 6477,
+        "opcode": "LOP_GETUPVAL",
+        "pc": 7886,
+        "word": "001f1509"
+      },
+      {
+        "A": 20,
+        "B": 21,
+        "C": 13,
+        "aux": 0,
+        "idx": 6478,
+        "opcode": "LOP_GETTABLE",
+        "pc": 7887,
+        "word": "0d15140d"
+      },
+      {
+        "A": 18,
+        "B": 3,
+        "C": 1,
+        "aux": 4294967295,
+        "idx": 6479,
+        "opcode": "LOP_CALLFB",
+        "pc": 7888,
+        "word": "01031257"
+      }
+    ]
+  },
+  "callstack": {
+    "frame0": {
+      "base": 27,
+      "func": 24,
+      "registers": {
+        "13": 1,
+        "15": 114,
+        "17": 27,
+        "19": 3338305603,
+        "20": 4,
+        "23": 1,
+        "34": 205
+      },
+      "savedpc": 508,
+      "sizecode": 10879,
+      "top": 64
+    },
+    "frame1": {
+      "base": 6,
+      "func": 5,
+      "registers": {
+        "0": 3,
+        "2": 1,
+        "6": 1,
+        "9": 1,
+        "12": 2,
+        "13": 1496,
+        "14": 1,
+        "15": 209,
+        "17": 22,
+        "19": 3338305603,
+        "20": 4,
+        "34": 1,
+        "36": 114
+      },
+      "savedpc": 7890,
+      "sizecode": 10879,
+      "top": 43
+    },
+    "frame2": {
+      "mapping": "excluded; different proto sizecode",
+      "savedpc": 870,
+      "sizecode": 871
+    }
+  },
+  "decoded_handoff": {
+    "destination": "f[5]",
+    "f": "U10[L[144]] = U10[2]",
+    "first_result_remaining_in_X5": 122146949,
+    "key": "f[4] = 129",
+    "mode": 114,
+    "opcode": 0,
+    "pg": 144,
+    "pg_after_pc_1782": 146,
+    "register_after_pc_1780": {
+      "R20": 21864056
+    },
+    "runtime_table_identity_recovered": false,
+    "upvalue_R_slot": 10,
+    "value": "X[q[144]] = X[3] = 21864056",
+    "write": "f[5][129] = 21864056"
+  },
+  "operand_convention": {
+    "corroboration": "PC 1769 computes R19=R20%R21 and PC 1770 stores it through R11/R18, matching the preserved mode-114 y=1 source X[K[Pg]]=X[L[Pg]]%q[Pg].",
+    "gettablen": "R[A] = R[B][C + 1]",
+    "settable": "R[A] is the value, R[B] is the destination table, and R[C] is the key: R[B][R[C]] = R[A]",
+    "source_needles": {
+      "mode114_y0": "f=R[L[Pg]];f[5][f[4]]=X[q[Pg]]",
+      "mode114_y1": "X[K[Pg]]=X[L[Pg]]%q[Pg]",
+      "mode114_y27": "f,n={...},K[Pg];k(f,1,L[Pg],n,X)",
+      "mode209_y22": "X[L[Pg]](X[K[Pg]],O[Pg])"
+    }
+  },
+  "runtime_validated": false,
+  "schema": 1,
+  "scope": "static PC-1780/PC-1781 nested-box handoff and mode-209 caller opcode from preserved evidence; runtime table identities, Pg=1496 overlay contents, original value producer, and parity remain unresolved",
+  "source_frame": {
+    "array_cross_check": {
+      "K": {
+        "entries": 257,
+        "matches_source_frame": true
+      },
+      "L": {
+        "entries": 257,
+        "matches_source_frame": true
+      },
+      "o": {
+        "entries": 257,
+        "matches_source_frame": true
+      },
+      "q": {
+        "entries": 257,
+        "matches_source_frame": true
+      }
+    },
+    "array_entries_at_pg": {
+      "144": {
+        "K": 0,
+        "L": 2,
+        "o": 0,
+        "q": 3
+      }
+    },
+    "local_registers": {
+      "0": "F",
+      "1": "Y",
+      "10": "u",
+      "11": "X",
+      "12": "n",
+      "13": "Pg",
+      "14": "zg",
+      "15": "J",
+      "16": "Rg",
+      "17": "y",
+      "2": "a",
+      "3": "i",
+      "4": "H",
+      "5": "V",
+      "6": "U",
+      "7": "h",
+      "8": "T",
+      "9": "f"
+    },
+    "pc": 1780,
+    "registers": {
+      "12": 62,
+      "13": 144,
+      "15": 114,
+      "17": 0,
+      "19": 129,
+      "21": 3,
+      "32": 15,
+      "33": 76,
+      "35": 209
+    },
+    "table_sizes": {
+      "11": 16,
+      "16": 0,
+      "18": 136,
+      "20": 257,
+      "22": 257,
+      "23": 257,
+      "29": 0,
+      "31": 16,
+      "36": 0,
+      "9": 0
+    },
+    "x_values": {
+      "1": 9,
+      "15": 1,
+      "2": 139,
+      "3": 21864056,
+      "5": 122146949
+    }
+  },
+  "sources": {
+    "annotations": "artifacts/x_proto_decoded_annotated.txt",
+    "annotations_sha256": "02634824fee853d4d62fbc20ffab79dd8de140a83f2e27e1601560138db89aba",
+    "arrays": "artifacts/keygen_source_arrays.json",
+    "arrays_sha256": "5e996c9908f4e2386ea93f4cee52571dbffad54a27fc9e055a08e1b798eaea47",
+    "callstack": "artifacts/keygen_callstack_callstack1_62646.txt",
+    "callstack_sha256": "86925272f4fc54f314e6d2c1ac5f8cd304c7804b950bb3bb671838cee9f5c60e",
+    "interpreter": "probes/payload_interpreter_494798.lua",
+    "interpreter_sha256": "de323829a7fe399eeec25dfea42f0d70de4b8f69d9900a901443c9e4a9f7f22f",
+    "source_frame": "artifacts/keygen_source_source2_62423.txt",
+    "source_frame_sha256": "981bcba9a493b7f7e2632a28649588b11684665da4f156a48b1d999bb3ccd372"
+  },
+  "unresolved": [
+    "runtime identities and contents of U10[2], f[5], and the destination table",
+    "contents and initialization of L[1496], K[1496], O[1496], and X[L[1496]]",
+    "the original producer of the captured (word, 4) inputs",
+    "complete 265-byte construction and encoder randomness"
+  ]
+}
