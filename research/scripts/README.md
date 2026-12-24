@@ -13,17 +13,21 @@ to these external clones:
 /workspace/github__larpcorrupt__luraph-v15-v14.x-deobfuscator
 ```
 
-They are not self-contained regression tests. In particular, do not run the
-rejected archive parser as a source of truth: its little-endian varint decoding
-was wrong. Use `active/parse_archive_headers.py` and
-`artifacts/archive_headers_corrected.txt` instead.
+They are not self-contained regression tests. `active/run_table_trace_capture.py`
+is preserved as capture provenance, but it requires the original scratch Luau
+runtime, sample, and harness layout; do not run it expecting a portable result.
+In particular, do not run the rejected archive parser as a source of truth: its
+little-endian varint decoding was wrong. Use `active/parse_archive_headers.py`
+and `artifacts/archive_headers_corrected.txt` instead.
 
 For a portable check of the preserved evidence, run from the repository root:
 
 ```bash
-python3 research/verify_research.py
-python3 research/scripts/active/parse_archive_headers.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_research.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/verify_keygen.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
 ```
 
-The second command prints the corrected header candidates and gaps; it does not
-execute Lua or modify artifacts.
+The first two commands verify preserved evidence without executing Lua. The
+third prints the corrected header candidates and gaps; it does not execute Lua
+or modify artifacts.

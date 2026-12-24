@@ -37,6 +37,7 @@ def main() -> int:
     stage2_key = bytes.fromhex((ARTIFACTS / "stage2_key.txt").read_text().strip())
     source = read_json("keygen_source_arrays.json")
     summary = read_json("keygen_construction_summary.json")
+    callstack = (ARTIFACTS / "keygen_callstack_callstack1_62646.txt").read_text()
 
     v.equal("key table length", len(key), 265)
     v.equal(
@@ -64,6 +65,16 @@ def main() -> int:
         v.equal(f"{name} array length", len(arrays[name]), 257)
     v.equal("source PC", source["source_pc"], 1780)
     v.equal("source index base", source["index_base"], 1)
+    v.equal(
+        "call-stack summary file",
+        summary["later_word_path"]["callstack_file"],
+        "keygen_callstack_callstack1_62646.txt",
+    )
+    v.check(
+        "call-stack FRAME records",
+        all(record in callstack for record in ("FRAME 0", "FRAME 1", "FRAME 2", "savedpc=508", "savedpc=7890", "savedpc=870")),
+    )
+    v.check("call-stack target value", "3338305603" in callstack)
 
     for number, example in enumerate(summary["word_recurrence"]["examples"], 1):
         product = arrays["K"][example["pg_mul"] - 1] * example["previous_word"]

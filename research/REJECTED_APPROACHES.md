@@ -123,9 +123,12 @@ mean the underlying observation was useless.
   `lua_rawseti` traces did not recover the prefix. They were filtered attempts,
   not proof that every possible C bulk path is excluded; do not repeat the same
   filters unchanged.
-- Raw scratch captures and the modified Luau runtime are not included in this
-  research PR. A future session must not assume `/tmp/luraph-work` exists. Use
-  the compact JSON/binary artifacts and `verify_keygen.py` for offline work.
-- The targeted call-stack capture for the PC `506` value `3338305603` was
-  interrupted. Its producer remains unresolved; no call-stack result is
-  available in this bundle.
+- Selected raw scratch captures are included in this research PR, but
+  multi-gigabyte traces and the modified Luau runtime are not. A future session
+  must not assume `/tmp/luraph-work` exists. Use the preserved artifacts and
+  `verify_keygen.py` for offline work.
+- The interrupted targeted call-stack run left an output file for the PC `506`
+  value `3338305603`; it is preserved as
+  `artifacts/keygen_callstack_callstack1_62646.txt`. It contains `FRAME`
+  records, but the producer remains unresolved and must be decoded rather than
+  treated as a completed answer.

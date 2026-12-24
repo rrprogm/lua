@@ -253,6 +253,17 @@ construction shape. The compact, repository-contained evidence is:
   `q` arrays (257 entries each), without runtime pointers or raw traces.
 - `artifacts/keygen_construction_summary.json` — construction runs, writer
   register roles, serialization runs, and verified recurrence examples.
+- `artifacts/keygen_target_target1_61828.txt` and
+  `artifacts/keygen_target_state_target2_62008.txt` — selected raw construction
+  and register-state captures.
+- `artifacts/keygen_source_source1_62288.txt` and
+  `artifacts/keygen_source_source2_62423.txt` — raw source-frame dumps; the
+  latter includes the complete live arrays.
+- `artifacts/keygen_callstack_callstack1_62646.txt` — call-stack `FRAME`
+  records for the PC `506` value `3338305603`. The producer still needs to be
+  decoded.
+- `artifacts/x_proto_decoded_annotated.txt`, `artifacts/keygen_setlist_source2_62423.txt`,
+  and the extracted files under `probes/` — additional VM/source evidence.
 
 A same-run targeted capture matched every first write for keys `1..265` to the
 recovered table. The table is assembled from 39 little-endian words through
@@ -269,9 +280,11 @@ Later full-width words arrive through a separate PC `506` vararg/SETLIST path,
 and the `Pg16` byte recurrence remains unresolved.
 
 See [NEXT_VERSION_PROMPT.md](NEXT_VERSION_PROMPT.md) for the complete checklist,
-next actions, rejected approaches, and delivery constraints. Raw dynamic traces
-and the modified scratch Luau runtime are intentionally not included; a future
-session must not assume `/tmp/luraph-work` exists.
+next actions, rejected approaches, and delivery constraints. Selected raw
+captures and extracted sources are included for offline analysis. Multi-gigabyte
+traces, duplicate capture variants, generated samples, and the modified scratch
+Luau runtime are not included; a future session must not assume
+`/tmp/luraph-work` exists.
 
 ## Verification
 

@@ -150,6 +150,7 @@
       "PC 505: GETVARARGS",
       "PC 506: SETLIST"
     ],
+    "callstack_file": "keygen_callstack_callstack1_62646.txt",
     "example": {
       "bytes_hex": "4380fac6",
       "table_first": 82,
@@ -160,8 +161,22 @@
       ],
       "word": 3338305603
     },
+    "observed_frames": [
+      {
+        "frame": 0,
+        "saved_pc": 508
+      },
+      {
+        "frame": 1,
+        "saved_pc": 7890
+      },
+      {
+        "frame": 2,
+        "saved_pc": 870
+      }
+    ],
     "pc": 506,
-    "status": "producer unresolved; the targeted call-stack capture was interrupted"
+    "status": "producer unresolved; call-stack FRAME records are preserved and require decoding"
   },
   "schema": 1,
   "serialization": {

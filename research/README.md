@@ -40,9 +40,9 @@ executes the reference sample or any probe.
   authoritative.
 - `probes/` — recovered Lua/Luau handlers, VM dumps, and instrumentation
   sources. These are untrusted research artifacts, not code to run casually.
-- `artifacts/` — compact recovered binaries, JSON solutions, reports, and
-  hashes. Large traces and executable sample harnesses are deliberately not
-  included.
+- `artifacts/` — recovered binaries, JSON solutions, reports, hashes, and
+  selected raw key-generation captures. Multi-gigabyte traces and executable
+  sample harnesses are deliberately not included.
 - `verify_research.py` — offline integrity and algorithm verifier.
 
 Many original scripts contain scratch paths under `/tmp/luraph-work` and

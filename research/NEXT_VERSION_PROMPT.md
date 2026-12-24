@@ -16,11 +16,12 @@ findings below.
 
 - The evidence bundle is the `research/` directory in this pull request.
 - Do **not** assume that `/tmp/luraph-work` or any other scratch path exists.
-  All data required for the immediate offline work is in
-  `research/artifacts/`.
-- Raw dynamic traces, runtime pointers, the modified scratch Luau runtime, Luau
-  build files, generated samples, and executable sample harnesses are not
-  included. Do not pretend they are available.
+  The preserved evidence is in `research/artifacts/` and `research/probes/`.
+- Selected raw captures, the call-stack output, decoded annotations, and
+  extracted VM sources are included. Multi-gigabyte traces, duplicate tag
+  variants, the modified scratch Luau runtime, Luau build files, generated
+  samples, executable sample harnesses, and secrets are not included. Runtime
+  pointers in raw captures are run-specific provenance, not values to hardcode.
 - The implementation repository is `/workspace/github__rrprogm__lua` when that
   checkout is available. The implementation branch at the last verified
   checkpoint was `vibe/luraph-byte-parity-1cb698`, HEAD
@@ -72,9 +73,11 @@ findings below.
 3. Use `research/artifacts/keygen_construction_summary.json` for the structured
    construction runs and `research/artifacts/keygen_source_arrays.json` for the
    live generator arrays.
-4. Do not start a new dynamic capture unless a new isolated environment and the
-   required sample/runtime are explicitly available. The interrupted call-stack
-   capture is not a solved result.
+4. Read `research/artifacts/keygen_callstack_callstack1_62646.txt` before
+   starting new analysis. It contains `FRAME` records for the PC `506` value;
+   the producer still needs to be decoded. Do not start a new dynamic capture
+   unless a new isolated environment and the required sample/runtime are
+   explicitly available.
 
 ## Verified baseline — do not redo
 
@@ -209,8 +212,9 @@ The complete recovered table is preserved as:
 
 The table has 512 allocated slots and numeric entries `1..265`. A same-run
 targeted capture found that every first write for keys `1..265` matched this
-file. The raw trace is deliberately not included; the compact verified summary
-is in `artifacts/keygen_construction_summary.json`.
+file. The selected raw capture is preserved as
+`artifacts/keygen_target_target1_61828.txt`; the compact verified summary is in
+`artifacts/keygen_construction_summary.json`.
 
 The table consists of 39 little-endian 32-bit words written through `Pg23`, 108
 raw byte writes through `Pg16`, and final byte `265 = 197`.
@@ -326,9 +330,11 @@ PC 505: GETVARARGS
 PC 506: SETLIST
 ```
 
-A targeted call-stack hook was added for `3338305603`, but that run was
-interrupted. The producer is unresolved; no call-stack result is available in
-this bundle.
+A targeted call-stack output file was preserved as
+`artifacts/keygen_callstack_callstack1_62646.txt`. It contains `FRAME` records
+at saved PCs `508`, `7890`, and `870`, with `3338305603` and `4` in the relevant
+register slots. The producer is still unresolved; the frame records must be
+decoded rather than treated as a completed answer.
 
 The `Pg16` byte-writer path is also unresolved. Observed operations are:
 
@@ -407,20 +413,23 @@ matches the verified 44-byte stage-2 key.
 ## Immediate next actions
 
 1. Run both portable verifiers and confirm the preserved files are intact.
-2. Build an offline replay using `artifacts/keygen_source_arrays.json` and the
+2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt`; map its saved PCs
+   through `artifacts/x_proto_decoded_annotated.txt` and identify the producer
+   of the `(3338305603, 4)` varargs.
+3. Build an offline replay using `artifacts/keygen_source_arrays.json` and the
    recurrence in `artifacts/keygen_construction_summary.json`.
-3. Validate the replay against all 265 bytes in
+4. Validate the replay against all 265 bytes in
    `artifacts/keygen_265_key_verified.bin`. Do not hardcode the table.
-4. Decode the PC `1780`/`1781` handoff using the preserved frame/array data:
-   which of the two words produced by each frame is serialized, how the nested
-   `R` destination is selected, and how temporary `(word, 4)` tables are
-   consumed by `Pg23`.
-5. Separately recover the `Pg16` byte recurrence. The required raw trace is not
-   included; if it cannot be reconstructed from the compact evidence, report
-   that precise blocker instead of inventing a formula.
-6. Generalize only after the preserved Speed replay is exact. Then compare
+5. Decode the PC `1780`/`1781` handoff using the preserved raw source dumps,
+   frame/array data, and annotated proto: which of the two words produced by
+   each frame is serialized, how the nested `R` destination is selected, and
+   how temporary `(word, 4)` tables are consumed by `Pg23`.
+6. Separately recover the `Pg16` byte recurrence using the preserved target
+   state and raw captures. If it cannot be reconstructed from the included
+   evidence, report that precise blocker instead of inventing a formula.
+7. Generalize only after the preserved Speed replay is exact. Then compare
    against Blox and other preserved samples.
-7. Only after verified format behavior is understood, implement focused
+8. Only after verified format behavior is understood, implement focused
    obfuscator changes on the implementation branch/PR #5 and add focused tests.
 
 ## Rejected approaches — do not retry

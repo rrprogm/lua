@@ -55,6 +55,25 @@ The newer stage-3 key-generation work is preserved in compact form:
 - `keygen_construction_summary.json` — construction runs, writer register
   roles, serialization runs, recurrence examples, and unresolved-path notes.
 
+Selected raw evidence is also preserved for the next offline analysis:
+
+- `keygen_callstack_callstack1_62646.txt` — `FRAME` records for the PC `506`
+  value `3338305603`; the producer remains to be decoded.
+- `keygen_source_source1_62288.txt` and `keygen_source_source2_62423.txt` —
+  raw source-frame dumps, including the complete live arrays in the latter.
+- `keygen_target_target1_61828.txt` and
+  `keygen_target_state_target2_62008.txt` — construction writes and register
+  states from the targeted captures.
+- `keygen_resize_resize1_61482.txt` and `keygen_prefix_prefix1_61703.txt` —
+  resize and prefix evidence used to recover the early table writes.
+- `keygen_construction_state_clean4_56186.txt` and
+  `keygen_all_writes_clean4_56186.txt` — older clean capture provenance; do not
+  mix their register snapshots with a different run.
+- `keygen_setlist_source2_62423.txt` — SETLIST trace containing the two
+  relevant `(word, 4)` observations.
+- `x_proto_decoded_annotated.txt` — decoded/annotated prototype instructions
+  for mapping saved PCs and VM transitions.
+
 The table SHA-256 is
 `bba3b9a7ada315bd6bf50e79d0d9835450a766d7cdcae8eed8764e37a8de4691`.
 The final S-box SHA-256 is
@@ -63,9 +82,10 @@ The stage-2 key SHA-256 is
 `18bd077df1b9ffb8114805bb1698a1936636d632e89726c0ee626f23f5874567`.
 
 These files support offline replay and verification. They are not a general
-encoder key: do not hardcode the table or runtime pointers. The raw dynamic
-captures and modified scratch Luau runtime are not included in this research
-bundle.
+encoder key: do not hardcode the table or runtime pointers. Selected raw
+captures are included, but their pointers and paths are run-specific provenance.
+Multi-gigabyte traces, duplicate capture variants, generated samples, and the
+modified scratch Luau runtime are not included in this research bundle.
 
 ## Block solutions and reports
 
@@ -87,7 +107,7 @@ bundle.
   comparisons. The live-versus-dump delta is contaminated by the deobfuscator
   restoration pass and is not a payload key.
 
-`SHA256SUMS.txt` records sizes and hashes for the compact artifacts and the
+`SHA256SUMS.txt` records sizes and hashes for the preserved artifacts and the
 reference hashes. `reference_recovered.lua` is the recovered reference source,
 not an executable harness. The original obfuscated sample and dynamic harnesses
 are not included.
