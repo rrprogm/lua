@@ -66,6 +66,14 @@ mean the underlying observation was useless.
 - The earlier archive parser used little-endian LEB128. Header lengths actually
   use big-endian 7-bit varint groups. Do not trust the old header candidates in
   `archive_gaps.out`; use the corrected parser and report.
+- Do not choose an arbitrary plaintext for the three two-byte archive runs at
+  offsets `34859`, `38050`, and `152969`: each has multiple hash-valid
+  candidates. `archive_record_map.json` preserves all candidate hashes and
+  leaves their parameters unselected.
+- Do not treat first occurrence of bytes `17..32` as proven field boundaries,
+  or scan only after the `81 0a 29` marker. The verified invariant scans the
+  complete decrypted record from offset `0`; it remains structural evidence,
+  not a prototype parser.
 
 ## VM/prototype and comparison dead ends
 

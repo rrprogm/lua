@@ -202,7 +202,7 @@ The general solver found:
 392 captured write runs
 391 runs with exact solutions in the initial solver pass
 1,218 candidate solutions (including duplicate/equivalent candidates)
-185,938 bytes in unique solved write blocks
+185,938 bytes in unique solved write blocks before the final run was resolved
 ```
 
 The initial unmatched run at offset `189`, length `86`, was subsequently
@@ -214,6 +214,21 @@ its plaintext is:
 ```text
 Low level detected - anti-cheat may flag you. Recommend leveling up before proceeding.
 ```
+
+With that run included, the portable map in `artifacts/archive_record_map.json`
+covers 392 candidate runs and 186,024 payload bytes. Three two-byte runs
+(offsets `34859`, `38050`, and `152969`) have multiple hash-valid plaintext
+candidates and are explicitly marked ambiguous; no parameters are selected for
+them. The map has no overlaps and partitions the source into 186,024 payload
+bytes, 947 record-header bytes, 33,604 bytes in 337 gaps, and 22 trailing bytes.
+The remaining 34,573 non-payload bytes are not thereby identified as metadata.
+
+The map also preserves a structural invariant for 281 decrypted records whose
+plaintext bytes `8..10` are `81 0a 29`. Scanning each complete plaintext from
+offset `0`, the first occurrence of every byte in `17..32` yields all 16 values
+once; all 281 resulting permutations are distinct. This is evidence for further
+format analysis, not proof of field boundaries, prototype identity, or a complete
+archive decoder. Reproduce it with `scripts/analyze_archive_records.py`.
 
 `buffer.fill` calls mostly scrub the large buffer after a block has been read;
 they are not evidence of decompression or of the payload cipher.

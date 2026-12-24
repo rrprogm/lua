@@ -141,6 +141,13 @@ modified scratch Luau runtime are not included in this research bundle.
   189, length 86, with seven same-length candidate buffers. This run was
   resolved later as documented in `../HANDOFF.md`; the JSON is retained as
   initial-solver provenance, not as the current gap list.
+- `archive_record_map.json` — portable map of all 392 hash-validated candidate
+  runs, including the resolved offset-189 run. It records source/header offsets,
+  candidate counts, transform parameters where the plaintext is unambiguous,
+  plaintext hashes, gaps, and the 281 marker-record first-occurrence
+  permutations. Three two-byte runs with multiple plaintext candidates remain
+  explicitly ambiguous. This is not a complete archive decoder or a proof of
+  prototype field order. Reproduce with `../scripts/analyze_archive_records.py`.
 - `archive_headers_corrected.txt` — header/gap report using big-endian 7-bit
   varint groups.
 - `archive_gaps_superseded.out` — old report with the incorrect little-endian

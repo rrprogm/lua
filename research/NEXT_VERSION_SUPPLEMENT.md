@@ -68,7 +68,16 @@ It is newer than that document; where the two conflict, this supplement wins.
   continuation, but does not identify `up3`, prove self-recursion, or establish
   the later-word producer. Simple raw-18 hash encodings of the new sequence were
   also checked and did not match a recovered word.
-- Current portable verification results are `OK 1409 checks` from
+- `scripts/analyze_archive_records.py` and `artifacts/archive_record_map.json`
+  preserve the completed archive run/gap check: 392 candidate runs, 186,024
+  covered payload bytes, no overlaps, 947 header bytes, 337 gaps totaling
+  33,604 bytes, and 22 trailing bytes. Three two-byte runs remain ambiguous
+  because multiple plaintext hashes are valid; their parameters are not
+  selected. For the 281 records with plaintext `81 0a 29` at bytes `8..10`,
+  first occurrences of bytes `17..32` scanned from plaintext offset `0` form
+  281 distinct complete 16-value permutations. This is structural evidence,
+  not a proven prototype layout or complete archive decoder.
+- Current portable verification results are `OK 4512 checks` from
   `verify_research.py` and `OK 83 key-generation checks` from `verify_keygen.py`.
 
 ## Environment and scope
@@ -90,8 +99,9 @@ It is newer than that document; where the two conflict, this supplement wins.
 
 1. Read `NEXT_VERSION_PROMPT.md` and this supplement, then run both portable
    verifiers plus `scripts/replay_frame_chain.py`, `scripts/replay_guest_vm.py`,
-   `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`, and
-   `scripts/replay_serializer.py`.
+   `scripts/replay_raw18.py`, `scripts/extract_setlist_stream.py`,
+   `scripts/analyze_setlist_counter.py`, `scripts/analyze_archive_records.py`,
+   and `scripts/replay_serializer.py`.
 2. Analyze `artifacts/keygen_callstack_callstack1_62646.txt` and map its saved
    PCs through `artifacts/x_proto_decoded_annotated.txt` to identify the
    producer of `(3338305603, 4)`. Use the SETLIST stream and the verified raw-9
@@ -102,12 +112,16 @@ It is newer than that document; where the two conflict, this supplement wins.
    `artifacts/setlist_counter_run.json`. Keep the different overlays separate;
    do not combine the `19997` constants with PC-1780 arrays or treat the exact
    counter run as proof of self-recursion.
-4. Build and validate an offline replay using `keygen_source_arrays.json`,
+4. Analyze `artifacts/archive_record_map.json` and the 281 marker records to
+   determine whether their permutations and prefixes describe prototype
+   serialization. Do not treat first occurrence as proven field order or use
+   the ambiguous two-byte candidates as plaintext ground truth.
+5. Build and validate an offline replay using `keygen_source_arrays.json`,
    `keygen_construction_summary.json`, and all 265 bytes in
    `keygen_265_key_verified.bin`; do not hardcode the table.
-5. Decode the PC `1780`/`1781` handoff and identify the caller supplying each
+6. Decode the PC `1780`/`1781` handoff and identify the caller supplying each
    `Pg16` `vararg[1]` byte and each run's initial `up1`/`up2`. The final writer
    operation is verified by `replay_pg16.py`; do not infer an upstream recurrence
    from the modulus alone.
-6. Only after the format behavior is verified, implement focused changes on
+7. Only after the format behavior is verified, implement focused changes on
    the implementation branch/PR #5 and rerun the required test matrices.

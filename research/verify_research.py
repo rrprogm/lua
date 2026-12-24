@@ -171,6 +171,132 @@ def verify_blocks(v: Verification, buffers: list[bytes]) -> None:
         v.equal(f"block {number} transform", expected, plain)
 
 
+def archive_recurrence(length: int, initial: int) -> bytes:
+    state = initial
+    output = bytearray()
+    for _ in range(length):
+        state = (15 + 133 * state) & 255
+        output.append(state)
+    return bytes(output)
+
+
+def archive_transform(source: bytes, row: dict, candidate: dict) -> bytes:
+    start = row["start"]
+    length = row["length"]
+    generated = archive_recurrence(length, candidate["c0"])
+    return bytes(
+        value ^ candidate["K"][0] ^ state ^ candidate["y"]
+        for value, state in zip(source[start : start + length], generated)
+    )
+
+
+def verify_archive_records(v: Verification) -> None:
+    report = read_json("archive_record_map.json")
+    source = read_artifact("large_buffer_copy_source.bin")
+    rows = read_json("block_recovery_summary.json")
+    rows.append(
+        {
+            "start": 189,
+            "length": 86,
+            "headers": [{"header_offset": 187, "header_hex": "b856"}],
+            "candidates": [
+                {
+                    "K": [140],
+                    "y": 57,
+                    "c0": 21,
+                    "plain_sha": "a1738ac4f3aa39e4391445b73ad56b8e0e8f4da5523d279fe84bd703c26b2b8f",
+                }
+            ],
+        }
+    )
+    by_run = {(row["start"], row["length"]): row for row in rows}
+    v.equal("archive source length", len(source), 220597)
+    v.equal(
+        "archive source hash",
+        hashlib.sha256(source).hexdigest(),
+        "7fb695a64b8dc381e5e34e5ef86ecc555665603657e251f567158d3b668c6c3c",
+    )
+    v.equal("archive report source hash", report["source_sha256"], hashlib.sha256(source).hexdigest())
+    v.equal("archive report run count", report["run_count"], 392)
+    v.equal("archive report records", len(report["records"]), 392)
+    v.equal("archive report ambiguous count", report["ambiguous_run_count"], 3)
+    v.equal("archive report overlap count", report["overlap_count"], 0)
+    v.equal("archive report payload coverage", report["payload_covered_bytes"], 186024)
+    v.equal("archive report uncovered bytes", report["uncovered_bytes"], 34573)
+    v.equal("archive report header bytes", report["record_header_bytes"], 947)
+    v.equal("archive report gap count", report["gaps_between_validated_runs"], 337)
+    v.equal("archive report gap bytes", report["gap_bytes"], 33604)
+    v.equal("archive report trailing bytes", report["trailing_bytes"], 22)
+    v.check(
+        "archive source partition",
+        report["payload_covered_bytes"]
+        + report["record_header_bytes"]
+        + report["gap_bytes"]
+        + report["trailing_bytes"]
+        == len(source),
+    )
+    marker_count = 0
+    permutations = []
+    for record in report["records"]:
+        row = by_run.get((record["data_offset"], record["length"]))
+        if row is None:
+            v.check(f"archive row missing at {record['data_offset']}", False)
+            continue
+        matches = []
+        for candidate in row["candidates"]:
+            if len(candidate.get("K", [])) != 1:
+                continue
+            plain = archive_transform(source, row, candidate)
+            if hashlib.sha256(plain).hexdigest() == candidate["plain_sha"]:
+                matches.append((candidate, plain))
+        v.check(f"archive candidate at {record['data_offset']}", bool(matches))
+        v.equal(f"archive candidate count at {record['data_offset']}", record["candidate_count"], len(matches))
+        header_offset = record["header_offset"]
+        data_offset = record["data_offset"]
+        v.equal(
+            f"archive header at {data_offset}",
+            source[header_offset:data_offset].hex(),
+            record["header_hex"],
+        )
+        plain_hashes = sorted({hashlib.sha256(plain).hexdigest() for _, plain in matches})
+        if record["plaintext_sha256"] is None:
+            v.check(f"archive ambiguous hash at {data_offset}", plain_hashes == record["plaintext_candidates_sha256"])
+            continue
+        v.equal(f"archive plaintext hash at {data_offset}", record["plaintext_sha256"], plain_hashes[0])
+        parameters = record["parameters"]
+        selected = [
+            plain
+            for candidate, plain in matches
+            if candidate["K"] == [parameters["K"]]
+            and candidate["y"] == parameters["y"]
+            and candidate["c0"] == parameters["c0"]
+        ]
+        v.check(f"archive selected parameters at {data_offset}", bool(selected))
+        if not selected:
+            continue
+        plain = selected[0]
+        if "first_occurrence_permutation" not in record:
+            continue
+        marker_count += 1
+        seen = set()
+        permutation = []
+        for value in plain:
+            if 17 <= value <= 32 and value not in seen:
+                seen.add(value)
+                permutation.append(value)
+        permutations.append(permutation)
+        v.equal(f"archive marker at {data_offset}", plain[8:11], bytes.fromhex("810a29"))
+        v.check(f"archive permutation at {data_offset}", permutation == record["first_occurrence_permutation"])
+        v.check(f"archive complete permutation at {data_offset}", sorted(permutation) == list(range(17, 33)))
+        expected_positions = {str(value): plain.index(value) for value in permutation}
+        v.check(f"archive positions at {data_offset}", expected_positions == record["first_occurrence_positions"])
+    v.equal("archive marker count", marker_count, 281)
+    v.equal("archive marker report count", report["marker_record_count"], marker_count)
+    v.equal("archive unique permutations", len({tuple(item) for item in permutations}), 281)
+    v.check("archive permutation report", report["all_marker_permutations_complete"])
+    v.check("archive scope", "not a complete archive decoder" in report["scope"])
+
+
 def verify_manifest(v: Verification) -> None:
     manifest = ARTIFACTS / "SHA256SUMS.txt"
     if not manifest.exists():
@@ -206,6 +332,7 @@ def main() -> int:
     verify_rc4_and_stage_two(verification, buffers)
     verify_ur(verification)
     verify_blocks(verification, buffers)
+    verify_archive_records(verification)
     verify_manifest(verification)
     if verification.failures:
         print(f"FAIL {len(verification.failures)} of {verification.checks} checks")

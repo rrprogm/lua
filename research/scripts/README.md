@@ -41,7 +41,11 @@ input-value producer or establish parity. `analyze_setlist_counter.py`
 extracts the exact `1..19998` singleton-counter run from the preserved SETLIST
 trace, checks its relationship to the raw-5 terminal comparisons, and records
 negative raw-18 probes for simple encodings of that run. It does not prove the
-`up3` target or self-recursion.
+`up3` target or self-recursion. `analyze_archive_records.py` recomputes the
+392-run archive map from the preserved source and block summary, marks the three
+ambiguous two-byte runs, and extracts the 281 complete first-occurrence
+permutations for records with plaintext marker `81 0a 29` at bytes `8..10`.
+It does not claim a complete archive decoder or prototype layout.
 
 For a portable check of the preserved evidence, run from the repository root:
 
@@ -53,6 +57,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_guest_vm.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_raw18.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/extract_setlist_stream.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_setlist_counter.py
+PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/analyze_archive_records.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_pg16.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/replay_serializer.py
 PYTHONDONTWRITEBYTECODE=1 python3 research/scripts/active/parse_archive_headers.py
